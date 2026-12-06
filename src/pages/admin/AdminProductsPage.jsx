@@ -499,11 +499,11 @@ export default function AdminProductsPage() {
       subCategoryId: defaultSub,
       childCategoryId: "",
       categoryId: defaultSub || defaultParent?.id || "",
-      primaryMaterial: "Seasoned Mahogany",
-      dimensions: "6.5 ft x 6.0 ft (King Size)",
-      finishType: "High-Gloss Italian PU",
-      hardware: "Hydraulic Soft-Closing German Fittings",
-      seasoningMethod: "Chemical vacuum-pressure impregnation + Kiln dried (10% moisture)",
+      primaryMaterial: "",
+      dimensions: "",
+      finishType: "",
+      hardware: "",
+      seasoningMethod: "",
       regularPrice: 35000,
       basePrice: 35000,
       oldPrice: "",
@@ -516,7 +516,7 @@ export default function AdminProductsPage() {
       isShowroomClassic: false,
       initialStock: 6,
       stockCount: 6,
-      description: "Handcrafted masterwork seasoned with chemical pressure vacuum autoclave.",
+      description: "",
       images: ["https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=80"],
       isActive: true,
       inStock: true,
@@ -706,9 +706,9 @@ export default function AdminProductsPage() {
         setModalTab("basic");
         throw new Error("SKU Code is required.");
       }
-      if (!formData.dimensions?.trim() || !formData.finishType?.trim()) {
+      if (!formData.primaryMaterial?.trim() || !formData.finishType?.trim() || !formData.dimensions?.trim()) {
         setModalTab("basic");
-        throw new Error("Finish Type and Dimensions are required.");
+        throw new Error("Primary Timber, Finish Type, and Dimensions are required.");
       }
       if (!formData.regularPrice || Number(formData.regularPrice) <= 0) {
         setModalTab("pricing");
@@ -2149,13 +2149,43 @@ export default function AdminProductsPage() {
                       </div>
                     </div>
 
-                    {/* Craftsmanship & Materials Specs */}
+                    {/* Craftsmanship & Materials Specs (100% Free-Typing Form + Quick Auto-Fill) */}
                     <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-                        <span style={{ fontSize: "12.5px", fontWeight: 800, color: "#0f172a" }}>Craftsmanship & Materials Specs</span>
-                        <span style={{ fontSize: "11px", fontWeight: 700, color: "#2563eb", background: "#dbeafe", padding: "2px 8px", borderRadius: "5px" }}>
-                          Synced to Product Page
-                        </span>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "12px" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                          <span style={{ fontSize: "12.5px", fontWeight: 800, color: "#0f172a" }}>Craftsmanship & Materials Specs</span>
+                          <span style={{ fontSize: "10.5px", fontWeight: 700, color: "#2563eb", background: "#dbeafe", padding: "2px 8px", borderRadius: "5px" }}>
+                            Synced to Product Page
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFormData((prev) => ({
+                              ...prev,
+                              primaryMaterial: prev.primaryMaterial || "Seasoned Mahogany",
+                              finishType: prev.finishType || "High-Gloss Italian PU",
+                              dimensions: prev.dimensions || "6.5 ft x 6.0 ft (King Size)",
+                              hardware: prev.hardware || "Hydraulic Soft-Closing German Fittings",
+                              seasoningMethod:
+                                prev.seasoningMethod || "Chemical vacuum-pressure impregnation + Kiln dried (10% moisture)",
+                              description:
+                                prev.description || "Handcrafted masterwork seasoned with chemical pressure vacuum autoclave.",
+                            }))
+                          }
+                          style={{
+                            padding: "4px 10px",
+                            fontSize: "11px",
+                            fontWeight: 700,
+                            borderRadius: "6px",
+                            border: "1px solid #cbd5e1",
+                            background: "#ffffff",
+                            color: "#334155",
+                            cursor: "pointer",
+                          }}
+                        >
+                          ⚡ Auto-Fill Default Specs
+                        </button>
                       </div>
 
                       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", alignItems: "end", marginBottom: "12px" }}>
@@ -2163,15 +2193,21 @@ export default function AdminProductsPage() {
                           <label style={{ display: "block", fontSize: "11.5px", fontWeight: 700, color: "#334155", marginBottom: "4px", whiteSpace: "nowrap" }}>
                             Primary Timber *
                           </label>
-                          <select
+                          <input
+                            type="text"
+                            list="kinglet-timber-suggestions"
                             value={formData.primaryMaterial}
                             onChange={(e) => setFormData({ ...formData, primaryMaterial: e.target.value })}
+                            placeholder="e.g. Seasoned Mahogany / Segun"
                             style={{ width: "100%", padding: "9px 10px", border: "1px solid #cbd5e1", borderRadius: "7px", fontSize: "13px", background: "#fff", boxSizing: "border-box", outline: "none" }}
-                          >
+                          />
+                          <datalist id="kinglet-timber-suggestions">
                             {AUTHENTIC_WOODS.map((w) => (
-                              <option key={w} value={w}>{w}</option>
+                              <option key={w} value={w} />
                             ))}
-                          </select>
+                            <option value="Chittagong Teak (Segun)" />
+                            <option value="Burma Teak (বার্মা সেগুন)" />
+                          </datalist>
                         </div>
 
                         <div>
@@ -2180,11 +2216,18 @@ export default function AdminProductsPage() {
                           </label>
                           <input
                             type="text"
+                            list="kinglet-finish-suggestions"
                             value={formData.finishType}
                             onChange={(e) => setFormData({ ...formData, finishType: e.target.value })}
-                            placeholder="High-Gloss Italian PU"
+                            placeholder="e.g. High-Gloss Italian PU"
                             style={{ width: "100%", padding: "9px 10px", border: "1px solid #cbd5e1", borderRadius: "7px", fontSize: "13px", background: "#fff", boxSizing: "border-box", outline: "none" }}
                           />
+                          <datalist id="kinglet-finish-suggestions">
+                            <option value="High-Gloss Italian PU" />
+                            <option value="Natural Matte Polish" />
+                            <option value="Satin Smooth Lacquer" />
+                            <option value="Hand-Rubbed Teak Lacquer" />
+                          </datalist>
                         </div>
 
                         <div>
@@ -2193,11 +2236,18 @@ export default function AdminProductsPage() {
                           </label>
                           <input
                             type="text"
+                            list="kinglet-dimension-suggestions"
                             value={formData.dimensions}
                             onChange={(e) => setFormData({ ...formData, dimensions: e.target.value })}
-                            placeholder="6.5 ft x 6.0 ft (King Size)"
+                            placeholder="e.g. 6.5 ft x 6.0 ft (King Size)"
                             style={{ width: "100%", padding: "9px 10px", border: "1px solid #cbd5e1", borderRadius: "7px", fontSize: "13px", background: "#fff", boxSizing: "border-box", outline: "none" }}
                           />
+                          <datalist id="kinglet-dimension-suggestions">
+                            <option value="6.5 ft x 6.0 ft (King Size)" />
+                            <option value="6.5 ft x 5.0 ft (Queen Size)" />
+                            <option value="Standard Sofa (3+2+1)" />
+                            <option value="6 Seater (6.0 ft x 3.5 ft)" />
+                          </datalist>
                         </div>
                       </div>
 
@@ -2208,11 +2258,17 @@ export default function AdminProductsPage() {
                           </label>
                           <input
                             type="text"
+                            list="kinglet-hardware-suggestions"
                             value={formData.hardware}
                             onChange={(e) => setFormData({ ...formData, hardware: e.target.value })}
-                            placeholder="Hydraulic Soft-Closing German Fittings"
+                            placeholder="e.g. Hydraulic Soft-Closing German Fittings"
                             style={{ width: "100%", padding: "9px 10px", border: "1px solid #cbd5e1", borderRadius: "7px", fontSize: "13px", background: "#fff", boxSizing: "border-box", outline: "none" }}
                           />
+                          <datalist id="kinglet-hardware-suggestions">
+                            <option value="Hydraulic Soft-Closing German Fittings" />
+                            <option value="Heavy-Duty Brass Hinges & Locks" />
+                            <option value="Stainless Steel Ball-Bearing Channels" />
+                          </datalist>
                         </div>
 
                         <div>
@@ -2221,11 +2277,16 @@ export default function AdminProductsPage() {
                           </label>
                           <input
                             type="text"
+                            list="kinglet-seasoning-suggestions"
                             value={formData.seasoningMethod}
                             onChange={(e) => setFormData({ ...formData, seasoningMethod: e.target.value })}
-                            placeholder="Chemical vacuum-pressure impregnation + Kiln dried"
+                            placeholder="e.g. Chemical vacuum-pressure + Kiln dried"
                             style={{ width: "100%", padding: "9px 10px", border: "1px solid #cbd5e1", borderRadius: "7px", fontSize: "13px", background: "#fff", boxSizing: "border-box", outline: "none" }}
                           />
+                          <datalist id="kinglet-seasoning-suggestions">
+                            <option value="Chemical vacuum-pressure impregnation + Kiln dried (10% moisture)" />
+                            <option value="Kiln Dried & Anti-Termite Treated" />
+                          </datalist>
                         </div>
                       </div>
                     </div>
