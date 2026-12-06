@@ -968,7 +968,33 @@ router.get("/categories", async (req, res, next) => {
       };
     });
 
-    return sendSuccess(res, formatted);
+    // Sort in true hierarchical DFS tree order (Root -> Subcategory -> Child Category by displayOrder)
+    const byParent = new Map();
+    for (const item of formatted) {
+      const key = item.parentId || "__ROOT__";
+      if (!byParent.has(key)) byParent.set(key, []);
+      byParent.get(key).push(item);
+    }
+    const sortBucket = (arr) =>
+      arr.sort((a, b) => (a.displayOrder - b.displayOrder) || a.name.localeCompare(b.name));
+
+    const ordered = [];
+    const visited = new Set();
+    const walkTree = (parentId) => {
+      const bucket = sortBucket(byParent.get(parentId) || []);
+      for (const node of bucket) {
+        if (visited.has(node.id)) continue;
+        visited.add(node.id);
+        ordered.push(node);
+        walkTree(node.id);
+      }
+    };
+    walkTree("__ROOT__");
+    for (const item of formatted) {
+      if (!visited.has(item.id)) ordered.push(item);
+    }
+
+    return sendSuccess(res, ordered);
   } catch (err) {
     next(err);
   }

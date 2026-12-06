@@ -4,9 +4,11 @@ import { adminAuthService } from "../../utils/adminAuthService";
 
 export default function AdminCategoriesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = searchParams.get("tab") === "sub" ? "sub" : "all";
+  const tabParam = searchParams.get("tab");
+  const activeTab = tabParam === "sub" ? "sub" : tabParam === "child" ? "child" : tabParam === "root" ? "root" : "all";
 
   const [categories, setCategories] = useState([]);
+  const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -104,6 +106,7 @@ export default function AdminCategoriesPage() {
 
       setIsModalOpen(false);
       fetchCategories();
+      window.dispatchEvent(new CustomEvent("kinglet:categories-updated"));
     } catch (err) {
       setModalError(err.message || "Failed to save category");
     } finally {
@@ -119,10 +122,11 @@ export default function AdminCategoriesPage() {
       if (!confirmForce) return;
 
       try {
-        const res = await adminAuthService.fetch(`/api/v1/admin/categories/${id}?force=true`, {
+        await adminAuthService.fetch(`/api/v1/admin/categories/${id}?force=true`, {
           method: "DELETE",
         });
         fetchCategories();
+        window.dispatchEvent(new CustomEvent("kinglet:categories-updated"));
       } catch (err) {
         alert(err.message || "Cannot delete category");
       }
@@ -138,12 +142,26 @@ export default function AdminCategoriesPage() {
         method: "DELETE",
       });
       fetchCategories();
+      window.dispatchEvent(new CustomEvent("kinglet:categories-updated"));
     } catch (err) {
       alert(err.message || "Cannot delete category");
     }
   };
 
-  const displayedCategories = activeTab === "sub" ? categories.filter((c) => c.parentId) : categories;
+  const displayedCategories = categories.filter((c) => {
+    if (activeTab === "root" && c.level !== 1) return false;
+    if (activeTab === "sub" && c.level !== 2) return false;
+    if (activeTab === "child" && c.level !== 3) return false;
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.slug.toLowerCase().includes(q) ||
+        (c.categoryPath || "").toLowerCase().includes(q)
+      );
+    }
+    return true;
+  });
 
   return (
     <div>
@@ -180,38 +198,50 @@ export default function AdminCategoriesPage() {
         </button>
       </div>
 
-      {/* Tabs */}
-      <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid #e2e8f0", marginBottom: "20px" }}>
-        <button
-          onClick={() => setSearchParams({})}
+      {/* Tabs & Search */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", borderBottom: "1px solid #e2e8f0", marginBottom: "20px", paddingBottom: "4px" }}>
+        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+          {[
+            { key: "all", label: `All (${categories.length})` },
+            { key: "root", label: `Root Departments (${categories.filter((c) => c.level === 1).length})` },
+            { key: "sub", label: `Subcategories (${categories.filter((c) => c.level === 2).length})` },
+            { key: "child", label: `Child Categories (${categories.filter((c) => c.level === 3).length})` },
+          ].map((t) => (
+            <button
+              key={t.key}
+              onClick={() => setSearchParams(t.key === "all" ? {} : { tab: t.key })}
+              style={{
+                padding: "10px 14px",
+                border: "none",
+                background: "transparent",
+                borderBottom: activeTab === t.key ? "3px solid #ef4444" : "3px solid transparent",
+                color: activeTab === t.key ? "#ef4444" : "#64748b",
+                fontWeight: activeTab === t.key ? 800 : 600,
+                fontSize: "13px",
+                cursor: "pointer",
+              }}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Search category, parent, or slug..."
           style={{
-            padding: "10px 18px",
-            border: "none",
-            background: "transparent",
-            borderBottom: activeTab === "all" ? "3px solid #ef4444" : "3px solid transparent",
-            color: activeTab === "all" ? "#ef4444" : "#64748b",
-            fontWeight: activeTab === "all" ? 800 : 600,
-            fontSize: "14px",
-            cursor: "pointer",
+            padding: "8px 14px",
+            border: "1px solid #cbd5e1",
+            borderRadius: "8px",
+            fontSize: "13px",
+            minWidth: "240px",
+            outline: "none",
+            background: "#fff",
+            marginBottom: "6px",
           }}
-        >
-          🗂️ All Categories ({categories.length})
-        </button>
-        <button
-          onClick={() => setSearchParams({ tab: "sub" })}
-          style={{
-            padding: "10px 18px",
-            border: "none",
-            background: "transparent",
-            borderBottom: activeTab === "sub" ? "3px solid #ef4444" : "3px solid transparent",
-            color: activeTab === "sub" ? "#ef4444" : "#64748b",
-            fontWeight: activeTab === "sub" ? 800 : 600,
-            fontSize: "14px",
-            cursor: "pointer",
-          }}
-        >
-          📂 Subcategories Only ({categories.filter((c) => c.parentId).length})
-        </button>
+        />
       </div>
 
       {/* Categories Table */}
@@ -246,14 +276,29 @@ export default function AdminCategoriesPage() {
                       #{c.displayOrder}
                     </td>
                     <td style={{ padding: "14px 18px" }}>
-                      <div style={{ fontWeight: 700, color: "#0f172a" }}>{c.name}</div>
-                      {c.description && <div style={{ fontSize: "11px", color: "#64748b" }}>{c.description}</div>}
+                      <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingLeft: c.level === 3 ? "28px" : c.level === 2 ? "14px" : "0px" }}>
+                        {c.level > 1 && <span style={{ color: "#94a3b8", fontSize: "12px" }}>↳</span>}
+                        <span style={{ fontWeight: c.level === 1 ? 800 : 700, color: "#0f172a" }}>{c.name}</span>
+                        <span
+                          style={{
+                            fontSize: "10px",
+                            fontWeight: 700,
+                            padding: "2px 6px",
+                            borderRadius: "4px",
+                            background: c.level === 1 ? "#eff6ff" : c.level === 2 ? "#ecfdf5" : "#fffbeb",
+                            color: c.level === 1 ? "#1d4ed8" : c.level === 2 ? "#047857" : "#b45309",
+                          }}
+                        >
+                          {c.level === 1 ? "Root" : c.level === 2 ? "Sub" : "Child"}
+                        </span>
+                      </div>
+                      {c.description && <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px", paddingLeft: c.level === 3 ? "28px" : c.level === 2 ? "14px" : "0px" }}>{c.description}</div>}
                     </td>
                     <td style={{ padding: "14px 18px", fontFamily: "monospace", fontSize: "12px", color: "#475569" }}>
                       /{c.slug}
                     </td>
-                    <td style={{ padding: "14px 18px", color: "#475569" }}>
-                      {c.parentName}
+                    <td style={{ padding: "14px 18px", color: "#475569", fontSize: "12px" }}>
+                      {c.level === 3 && c.rootParentName ? `${c.rootParentName} › ${c.parentName}` : c.parentName}
                     </td>
                     <td style={{ padding: "14px 18px" }}>
                       <span style={{ background: "#f1f5f9", padding: "3px 8px", borderRadius: "12px", fontSize: "11px", fontWeight: 700, color: "#334155" }}>
@@ -343,9 +388,13 @@ export default function AdminCategoriesPage() {
                   style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", background: "#fff", boxSizing: "border-box" }}
                 >
                   <option value="">None (Top-Level Root Category)</option>
-                  {categories.filter((c) => !editingCategory || c.id !== editingCategory.id).map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
+                  {categories
+                    .filter((c) => (!editingCategory || c.id !== editingCategory.id) && c.level !== 3)
+                    .map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.level === 2 ? `↳ ${c.categoryPath || c.name}` : c.name}
+                      </option>
+                    ))}
                 </select>
               </div>
 

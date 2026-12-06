@@ -46,44 +46,52 @@ router.get("/", async (req, res, next) => {
     };
 
     // Category filter with slug variants & hierarchy
+    let cleanCatSlug = "";
     if (category && category !== "all") {
-      const cleanSlug = category.trim().toLowerCase();
-      const slugVariants = [cleanSlug];
-      if (cleanSlug === "bedroom") slugVariants.push("bed-room");
-      if (cleanSlug === "bed-room") slugVariants.push("bedroom");
-      if (cleanSlug === "living-room") slugVariants.push("livingroom", "living");
-      if (cleanSlug === "livingroom") slugVariants.push("living-room", "living");
-      if (cleanSlug === "kids-room") slugVariants.push("kidsroom", "kids");
-      if (cleanSlug === "kidsroom") slugVariants.push("kids-room", "kids");
+      cleanCatSlug = category.trim().toLowerCase();
+      const slugVariants = [cleanCatSlug];
+      if (cleanCatSlug === "bedroom") slugVariants.push("bed-room");
+      if (cleanCatSlug === "bed-room") slugVariants.push("bedroom");
+      if (cleanCatSlug === "living-room") slugVariants.push("livingroom", "living");
+      if (cleanCatSlug === "livingroom") slugVariants.push("living-room", "living");
+      if (cleanCatSlug === "kids-room") slugVariants.push("kidsroom", "kids");
+      if (cleanCatSlug === "kidsroom") slugVariants.push("kids-room", "kids");
 
       where.OR = [
         { category: { slug: { in: slugVariants } } },
         { category: { parent: { slug: { in: slugVariants } } } },
         { category: { parent: { parent: { slug: { in: slugVariants } } } } },
-        { category: { name: { contains: cleanSlug } } },
+        { category: { name: { contains: cleanCatSlug } } },
       ];
     }
 
     const subFilter = sub || subcategory;
+    let cleanSubSlug = "";
     if (subFilter && subFilter !== "all") {
       const cleanSub = subFilter.trim().toLowerCase();
-      const subSlug = cleanSub.replace(/\s+/g, "-");
-      const subVariants = Array.from(new Set([cleanSub, subSlug]));
-      if (cleanSub === "bed") subVariants.push("bed");
-      if (cleanSub === "dressing-table" || cleanSub === "dressing table") subVariants.push("dressing-table", "dressing table");
-      if (cleanSub === "almirah") subVariants.push("almirah", "almira");
-      if (cleanSub === "sofa-set" || cleanSub === "sofa set" || cleanSub === "sofa") subVariants.push("sofa-set", "sofa set", "sofa");
-      if (cleanSub === "center-table" || cleanSub === "center table") subVariants.push("center-table", "center table");
-      if (cleanSub === "dining-table-set" || cleanSub === "dining table set") subVariants.push("dining-table-set", "dining table set");
+      const subSlug = cleanSub.replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      cleanSubSlug = subSlug;
+      const subVariants = new Set([cleanSub, subSlug]);
+      if (cleanCatSlug) subVariants.add(`${cleanCatSlug}-${subSlug}`);
+      if (cleanSub === "bed") subVariants.add("bed");
+      if (cleanSub === "dressing-table" || cleanSub === "dressing table") subVariants.add("dressing-table").add("dressing table");
+      if (cleanSub === "almirah") subVariants.add("almirah").add("almira");
+      if (cleanSub === "sofa-set" || cleanSub === "sofa set" || cleanSub === "sofa") subVariants.add("sofa-set").add("sofa set").add("sofa");
+      if (cleanSub === "center-table" || cleanSub === "center table") subVariants.add("center-table").add("center table").add("table-center-table");
+      if (cleanSub === "reading-table" || cleanSub === "reading table") subVariants.add("reading-table").add("reading table").add("table-reading-table");
+      if (cleanSub === "dolona-cradle" || cleanSub === "cradle-dolona") subVariants.add("dolona-cradle").add("cradle-dolona");
+      if (cleanSub === "corner" || cleanSub === "corner-table") subVariants.add("corner").add("corner-table");
+      if (cleanSub === "dining-table-set" || cleanSub === "dining table set") subVariants.add("dining-table-set").add("dining table set");
+      const subList = Array.from(subVariants);
 
       where.AND = [
         ...(where.AND || []),
         {
           OR: [
-            { category: { slug: { in: subVariants } } },
-            { category: { name: { in: subVariants } } },
-            { category: { parent: { slug: { in: subVariants } } } },
-            { category: { parent: { name: { in: subVariants } } } },
+            { category: { slug: { in: subList } } },
+            { category: { name: { in: subList } } },
+            { category: { parent: { slug: { in: subList } } } },
+            { category: { parent: { name: { in: subList } } } },
           ],
         },
       ];
@@ -92,15 +100,18 @@ router.get("/", async (req, res, next) => {
     const childFilter = req.query.child || req.query.childCategory;
     if (childFilter && childFilter !== "all") {
       const cleanChild = childFilter.trim().toLowerCase();
-      const childSlug = cleanChild.replace(/\s+/g, "-");
-      const childVariants = Array.from(new Set([cleanChild, childSlug]));
+      const childSlug = cleanChild.replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      const childVariants = new Set([cleanChild, childSlug]);
+      if (cleanSubSlug) childVariants.add(`${cleanSubSlug}-${childSlug}`);
+      if (cleanCatSlug && cleanSubSlug) childVariants.add(`${cleanCatSlug}-${cleanSubSlug}-${childSlug}`);
+      const childList = Array.from(childVariants);
 
       where.AND = [
         ...(where.AND || []),
         {
           OR: [
-            { category: { slug: { in: childVariants } } },
-            { category: { name: { in: childVariants } } },
+            { category: { slug: { in: childList } } },
+            { category: { name: { in: childList } } },
           ],
         },
       ];

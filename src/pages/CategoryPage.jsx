@@ -121,18 +121,39 @@ export default function CategoryPage({
   const rawChild = paramChild || searchParams.get("child") || "";
   const searchQueryParam = (searchParams.get("search") || searchParams.get("q") || "").trim();
 
-  // Helper string normalizer
-  const norm = (s) => (s || "").toLowerCase().replace(/[-\s]/g, "");
+  // Helper string normalizer (ignores spaces, hyphens, slashes, apostrophes, parens)
+  const norm = (s) => (s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  // Live categories synchronized from DB with static fallback
+  const [liveCategories, setLiveCategories] = useState(NAV_CATEGORIES);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchCats = (force = false) => {
+      productService.getCategories(force).then((cats) => {
+        if (isMounted && Array.isArray(cats) && cats.length > 0) {
+          setLiveCategories(cats);
+        }
+      });
+    };
+    fetchCats(false);
+    const handleCatUpdate = () => fetchCats(true);
+    window.addEventListener("kinglet:categories-updated", handleCatUpdate);
+    return () => {
+      isMounted = false;
+      window.removeEventListener("kinglet:categories-updated", handleCatUpdate);
+    };
+  }, []);
 
   // Find category details - with fallback matching for subcategories entered as category slug
   const categoryInfo = useMemo(() => {
-    let found = NAV_CATEGORIES.find(
-      (c) => norm(c.slug) === norm(slug) || norm(c.id) === norm(slug)
+    let found = liveCategories.find(
+      (c) => norm(c.slug) === norm(slug) || norm(c.id) === norm(slug) || norm(c.name) === norm(slug)
     );
 
-    // If slug is not a category, check if it's a subcategory
+    // If slug is not a root category, check if it's a subcategory
     if (!found && slug && slug !== "all") {
-      for (const c of NAV_CATEGORIES) {
+      for (const c of liveCategories) {
         const hasSub = c.subcategories?.find(
           (s) => norm(s.slug) === norm(slug) || norm(s.name) === norm(slug)
         );
@@ -157,7 +178,7 @@ export default function CategoryPage({
         subcategories: [],
       }
     );
-  }, [slug]);
+  }, [slug, liveCategories]);
 
   // Determine active subcategory (accounting for slug possibly being subcategory)
   const activeSubcategory = useMemo(() => {
@@ -399,23 +420,16 @@ export default function CategoryPage({
     // 2. Child filter refinement if child param is present
     if (activeChild && results.length > 0) {
       const childNorm = norm(decodeURIComponent(activeChild));
-      const childMatches = results.filter((p) => {
-        return (
-          (p.childCategoryLabel && norm(p.childCategoryLabel) === childNorm) ||
-          (p.childCategory && norm(p.childCategory) === childNorm) ||
-          (p.childCategorySlug && norm(p.childCategorySlug) === childNorm) ||
-          norm(p.name).includes(childNorm)
-        );
+      results = results.filter((p) => {
+        if (p.childCategoryLabel || p.childCategory || p.childCategorySlug) {
+          return (
+            norm(p.childCategoryLabel) === childNorm ||
+            norm(p.childCategory) === childNorm ||
+            norm(p.childCategorySlug) === childNorm
+          );
+        }
+        return norm(p.name).includes(childNorm);
       });
-      // If specific child matches exist, use them; otherwise show all subcategory pieces
-      if (childMatches.length > 0) {
-        results = childMatches;
-      }
-    }
-
-    // 3. Fallback: if category has products but specific subcategory filter returned 0, show category products
-    if (!searchQueryParam && results.length === 0 && activeSubcategory !== "all") {
-      results = PRODUCTS.filter((p) => matchesCategory(p));
     }
 
     return results.sort((a, b) => {

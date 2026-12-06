@@ -170,47 +170,87 @@ async function main() {
     });
   }
 
-  // 4. Categories & Subcategories
+  // 4. Categories, Subcategories & Child Categories (Full 3-Level Hierarchy)
+  const slugifyCat = (str) =>
+    String(str || "")
+      .toLowerCase()
+      .replace(/['’]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+
   const categoryMap = new Map();
-  for (const cat of NAV_CATEGORIES) {
+  for (let rIdx = 0; rIdx < NAV_CATEGORIES.length; rIdx++) {
+    const cat = NAV_CATEGORIES[rIdx];
     const parent = await prisma.category.upsert({
       where: { slug: cat.slug },
       update: {
         name: cat.name,
         description: cat.description || null,
+        displayOrder: rIdx + 1,
+        parentId: null,
+        isActive: true,
       },
       create: {
         name: cat.name,
         slug: cat.slug,
         description: cat.description || null,
-        displayOrder: 1,
+        displayOrder: rIdx + 1,
+        isActive: true,
       },
     });
     categoryMap.set(cat.slug, parent.id);
     categoryMap.set(cat.id, parent.id);
 
-    // Seed child sections
-    if (cat.columns) {
-      for (const col of cat.columns) {
-        if (col.sections) {
-          for (const sec of col.sections) {
-            if (sec.slug && sec.slug !== cat.slug) {
-              const sub = await prisma.category.upsert({
-                where: { slug: sec.slug },
-                update: {
-                  name: sec.name,
-                  parentId: parent.id,
-                },
-                create: {
-                  name: sec.name,
-                  slug: sec.slug,
-                  parentId: parent.id,
-                },
-              });
-              categoryMap.set(sec.slug, sub.id);
-            }
-          }
+    // Seed Level 2 Subcategories & Level 3 Child Categories
+    const subs = cat.subcategories || [];
+    for (let sIdx = 0; sIdx < subs.length; sIdx++) {
+      const subDef = subs[sIdx];
+      const baseSubSlug = subDef.slug || slugifyCat(subDef.name);
+      const existingSubs = await prisma.category.findMany({ where: { parentId: parent.id } });
+      let sub = existingSubs.find(
+        (c) =>
+          c.slug === baseSubSlug ||
+          c.slug === `${cat.slug}-${baseSubSlug}` ||
+          c.name.toLowerCase().trim() === subDef.name.toLowerCase().trim()
+      );
+      if (sub) {
+        sub = await prisma.category.update({
+          where: { id: sub.id },
+          data: { name: subDef.name, parentId: parent.id, displayOrder: sIdx + 1, isActive: true },
+        });
+      } else {
+        const taken = await prisma.category.findUnique({ where: { slug: baseSubSlug } });
+        const subSlug = taken ? `${cat.slug}-${baseSubSlug}` : baseSubSlug;
+        sub = await prisma.category.create({
+          data: { name: subDef.name, slug: subSlug, parentId: parent.id, displayOrder: sIdx + 1, isActive: true },
+        });
+      }
+      categoryMap.set(subDef.slug, sub.id);
+
+      const children = subDef.children || [];
+      for (let cIdx = 0; cIdx < children.length; cIdx++) {
+        const childName = typeof children[cIdx] === "string" ? children[cIdx] : children[cIdx].name;
+        const baseChildSlug = slugifyCat(childName);
+        const existingChildren = await prisma.category.findMany({ where: { parentId: sub.id } });
+        let child = existingChildren.find(
+          (c) =>
+            c.slug === baseChildSlug ||
+            c.slug === `${sub.slug}-${baseChildSlug}` ||
+            c.name.toLowerCase().trim() === childName.toLowerCase().trim()
+        );
+        if (child) {
+          child = await prisma.category.update({
+            where: { id: child.id },
+            data: { name: childName, parentId: sub.id, displayOrder: cIdx + 1, isActive: true },
+          });
+        } else {
+          const taken = await prisma.category.findUnique({ where: { slug: baseChildSlug } });
+          const childSlug = taken ? `${sub.slug}-${baseChildSlug}` : baseChildSlug;
+          child = await prisma.category.create({
+            data: { name: childName, slug: childSlug, parentId: sub.id, displayOrder: cIdx + 1, isActive: true },
+          });
         }
+        categoryMap.set(`${subDef.slug}:${baseChildSlug}`, child.id);
       }
     }
   }

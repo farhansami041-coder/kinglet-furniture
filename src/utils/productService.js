@@ -5,11 +5,35 @@
 
 import { PRODUCTS as FALLBACK_PRODUCTS, NAV_CATEGORIES as FALLBACK_CATEGORIES } from "../data/kingletData";
 
-let productsCache = null;
-let lastFetchTime = 0;
-const CACHE_TTL = 30000; // 30 seconds fresh cache
+let categoriesCache = null;
+let categoriesLastFetch = 0;
 
 export const productService = {
+  /**
+   * Fetch hierarchical 3-level category tree from live DB with static NAV_CATEGORIES fallback
+   */
+  async getCategories(forceRefresh = false) {
+    const now = Date.now();
+    if (!forceRefresh && categoriesCache && now - categoriesLastFetch < 60000) {
+      return categoriesCache;
+    }
+
+    try {
+      const res = await fetch("/api/v1/categories", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        categoriesCache = json.data;
+        categoriesLastFetch = now;
+        return json.data;
+      }
+    } catch (err) {
+      console.warn("Live categories API unavailable, falling back to static catalog:", err.message);
+    }
+
+    return FALLBACK_CATEGORIES;
+  },
+
   /**
    * Fetch all active products with optional filters
    */
@@ -70,10 +94,11 @@ export const productService = {
    * Clear in-memory client cache and notify all subscriber components
    */
   invalidateCache() {
-    productsCache = null;
-    lastFetchTime = 0;
+    categoriesCache = null;
+    categoriesLastFetch = 0;
     if (typeof window !== "undefined") {
       window.dispatchEvent(new CustomEvent("kinglet:products-updated"));
+      window.dispatchEvent(new CustomEvent("kinglet:categories-updated"));
     }
   },
 };

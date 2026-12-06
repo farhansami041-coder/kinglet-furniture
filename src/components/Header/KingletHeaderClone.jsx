@@ -90,8 +90,29 @@ export default function KingletHeaderClone({
     setActiveSubIndex(null);
   }
 
-  // Dynamic Navigation Categories synchronized with Menu Builder in Admin
+  const [liveNavCategories, setLiveNavCategories] = useState(NAV_CATEGORIES);
+
+  useEffect(() => {
+    let isMounted = true;
+    const loadLiveCategories = (force = false) => {
+      productService.getCategories(force).then((cats) => {
+        if (isMounted && Array.isArray(cats) && cats.length > 0) {
+          setLiveNavCategories(cats);
+        }
+      });
+    };
+    loadLiveCategories(false);
+    const handleCatUpdate = () => loadLiveCategories(true);
+    window.addEventListener("kinglet:categories-updated", handleCatUpdate);
+    return () => {
+      isMounted = false;
+      window.removeEventListener("kinglet:categories-updated", handleCatUpdate);
+    };
+  }, []);
+
+  // Dynamic Navigation Categories synchronized with Menu Builder in Admin & Live DB Category Tree
   const activeNavCategories = useMemo(() => {
+    const normCatStr = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
     if (siteSettings?.site_navigation_menu) {
       try {
         const raw = siteSettings.site_navigation_menu;
@@ -101,14 +122,17 @@ export default function KingletHeaderClone({
             const label = item.label || item.title || item.name || "Item";
             const url = item.url || item.link || "/category/all";
             const normUrl = url.toLowerCase().replace(/\/$/, "");
+            const urlSlug = normUrl.startsWith("/category/") ? normUrl.replace("/category/", "") : "";
 
-            // Match with rich subcategories from NAV_CATEGORIES if category exists
-            const match = NAV_CATEGORIES.find((cat) => {
-              const catSlug = cat.slug?.toLowerCase();
-              const catName = cat.name?.toLowerCase();
+            // Match with live DB subcategories/children (or fallback NAV_CATEGORIES)
+            const match = liveNavCategories.find((cat) => {
+              const catSlugNorm = normCatStr(cat.slug);
+              const catNameNorm = normCatStr(cat.name);
+              const urlSlugNorm = normCatStr(urlSlug);
+              const labelNorm = normCatStr(label);
               return (
-                (catSlug && (normUrl.endsWith(catSlug) || normUrl.includes(`/category/${catSlug}`))) ||
-                (catName && label.toLowerCase().includes(catName))
+                (catSlugNorm && urlSlugNorm && (catSlugNorm === urlSlugNorm || normCatStr(normUrl).endsWith(catSlugNorm))) ||
+                (catNameNorm && labelNorm && labelNorm.includes(catNameNorm))
               );
             });
 
@@ -126,8 +150,8 @@ export default function KingletHeaderClone({
         console.warn("Could not parse site_navigation_menu:", err);
       }
     }
-    return NAV_CATEGORIES.map((c) => ({ ...c, url: `/category/${c.slug}` }));
-  }, [siteSettings?.site_navigation_menu]);
+    return liveNavCategories.map((c) => ({ ...c, url: `/category/${c.slug}` }));
+  }, [siteSettings?.site_navigation_menu, liveNavCategories]);
 
   const [isMobile, setIsMobile] = useState(() => {
     if (typeof window !== "undefined") return window.innerWidth < 1024;
