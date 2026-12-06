@@ -2,6 +2,7 @@ import crypto from "crypto";
 import prisma from "../db/prisma.js";
 import { notificationService } from "./notification.service.js";
 import { settingsService } from "./settings.service.js";
+import { pricingService } from "./pricing.service.js";
 
 export const ORDER_STATUSES = {
   PENDING: "PENDING",
@@ -19,10 +20,13 @@ export const ORDER_STATUSES = {
   DISPATCHED: "DISPATCHED",
   OUT_FOR_DELIVERY: "OUT_FOR_DELIVERY",
   DELIVERED: "DELIVERED",
+  COMPLETED: "COMPLETED",
   CANCELLED: "CANCELLED",
   ON_HOLD: "ON_HOLD",
   FAILED: "FAILED",
+  RETURN_REQUESTED: "RETURN_REQUESTED",
   RETURNED: "RETURNED",
+  REFUND_PENDING: "REFUND_PENDING",
   REFUNDED: "REFUNDED",
 };
 
@@ -104,10 +108,13 @@ export const VALID_STATUS_TRANSITIONS = {
   DISPATCHED: ["OUT_FOR_DELIVERY", "DELIVERED", "RETURNED", "FAILED", "ON_HOLD", "CANCELLED"],
   SHIPPED: ["OUT_FOR_DELIVERY", "DELIVERED", "RETURNED", "FAILED", "ON_HOLD", "CANCELLED"],
   OUT_FOR_DELIVERY: ["DELIVERED", "FAILED", "RETURNED", "ON_HOLD", "CANCELLED"],
-  DELIVERED: ["RETURNED", "REFUNDED"],
+  DELIVERED: ["COMPLETED", "RETURN_REQUESTED", "RETURNED", "REFUND_PENDING", "REFUNDED"],
+  COMPLETED: ["RETURN_REQUESTED", "RETURNED", "REFUND_PENDING", "REFUNDED"],
   ON_HOLD: ["PENDING", "AWAITING_PAYMENT", "PAYMENT_VERIFICATION", "CONFIRMED", "PROCESSING", "PREPARING", "READY_FOR_DISPATCH", "SHIPPED", "CANCELLED", "FAILED"],
   FAILED: ["PENDING", "AWAITING_PAYMENT", "CANCELLED"],
-  RETURNED: ["REFUNDED"],
+  RETURN_REQUESTED: ["RETURNED", "REFUND_PENDING", "REFUNDED", "COMPLETED"],
+  RETURNED: ["REFUND_PENDING", "REFUNDED"],
+  REFUND_PENDING: ["REFUNDED"],
   CANCELLED: [], // Terminal unless explicitly reopened by admin with allowReopen
   REFUNDED: [],  // Terminal State
 };
@@ -274,39 +281,28 @@ export const orderInventoryService = {
       });
     }
 
-    // 6. Recalculate Coupon Discount on Server (Coupons apply ONLY to Fixed Price products)
+    // 6. Recalculate Coupon Discount on Server via centralized pricingService
     let discountAmount = 0;
     let validCoupon = null;
+    let normalizedCouponPhone = null;
 
     if (couponCode && couponCode.trim()) {
-      const code = couponCode.trim().toUpperCase();
-      const coupon = await prisma.coupon.findUnique({ where: { code } });
+      const couponEval = await pricingService.evaluateCoupon({
+        code: couponCode,
+        items: preparedItems,
+        dbProducts,
+        orderTotal: subtotal,
+        customerPhone,
+        customerId,
+      });
 
-      // Determine eligible subtotal from Fixed Price items only (products with no oldPrice or oldPrice <= basePrice)
-      const eligibleFixedSubtotal = preparedItems.reduce((acc, it) => {
-        const prod = dbProducts.find((p) => p.id === it.productId);
-        const isFixed = !prod || !prod.oldPrice || prod.oldPrice <= prod.basePrice;
-        return isFixed ? acc + it.totalPrice : acc;
-      }, 0);
-
-      const couponExpiry = coupon?.expiresAt || coupon?.endDate;
-      const isNotExpired = couponExpiry ? new Date(couponExpiry) > new Date() : true;
-      const minThreshold = coupon?.minOrderAmount || coupon?.minOrderValue || 0;
-      const maxUsage = coupon?.maxUsageCount || coupon?.usageLimit || Infinity;
-
-      if (coupon && coupon.isActive && isNotExpired && eligibleFixedSubtotal > 0) {
-        if (coupon.usedCount < maxUsage && subtotal >= minThreshold) {
-          validCoupon = coupon;
-          if (coupon.discountType === "PERCENTAGE" || coupon.discountType === "PERCENT") {
-            discountAmount = Math.min(
-              (eligibleFixedSubtotal * coupon.discountValue) / 100,
-              coupon.maxDiscountAmount || coupon.maxDiscount || Infinity
-            );
-          } else {
-            discountAmount = Math.min(coupon.discountValue, eligibleFixedSubtotal);
-          }
-        }
+      if (!couponEval.valid) {
+        throw new Error(couponEval.message || "Invalid or inapplicable coupon code.");
       }
+
+      validCoupon = couponEval.coupon;
+      discountAmount = couponEval.discount;
+      normalizedCouponPhone = couponEval.normalizedPhone;
     }
 
     const grandTotal = Math.max(0, subtotal - discountAmount + deliveryFee);
@@ -492,7 +488,7 @@ export const orderInventoryService = {
         });
       }
 
-      // Update coupon usage
+      // Update coupon usage atomically with customer tracking
       if (validCoupon) {
         await tx.coupon.update({
           where: { id: validCoupon.id },
@@ -502,6 +498,8 @@ export const orderInventoryService = {
           data: {
             couponId: validCoupon.id,
             orderId: ord.id,
+            customerPhone: normalizedCouponPhone || null,
+            customerId: customerId || null,
             discount: discountAmount,
           },
         });

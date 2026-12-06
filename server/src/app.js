@@ -23,6 +23,7 @@ import reportRoutes from "./routes/report.routes.js";
 import courierRoutes from "./routes/courier.routes.js";
 import systemRoutes from "./routes/system.routes.js";
 import { seoService } from "./services/seo.service.js";
+import { openApiSpec, renderSwaggerHtml } from "./docs/openapi.js";
 
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import {
@@ -145,11 +146,21 @@ app.get("/", (req, res) => {
       <a class="btn btn-primary" href="http://localhost:5174/">🛍️ Open Website Storefront (Port 5174)</a>
       <a class="btn btn-secondary" href="http://localhost:5174/admin">⚙️ Open Admin Dashboard</a>
       <a class="btn btn-secondary" href="/health">📡 API Health Status (/health)</a>
+      <a class="btn btn-secondary" href="/api/docs">📚 Interactive Swagger API Docs (/api/docs)</a>
       <a class="btn btn-secondary" href="/api/v1/products">📦 Products API (/api/v1/products)</a>
     </div>
   </div>
 </body>
 </html>`);
+});
+
+// OpenAPI 3.0 & Interactive Swagger Documentation
+app.get("/api/openapi.json", (req, res) => {
+  res.json(openApiSpec);
+});
+
+app.get("/api/docs", (req, res) => {
+  res.type("html").send(renderSwaggerHtml());
 });
 
 // Dynamic 301 / 302 Redirection Middleware for Permanently Changed URLs

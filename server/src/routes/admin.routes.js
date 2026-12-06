@@ -1,7 +1,7 @@
 import express from "express";
 import { z } from "zod";
 import prisma from "../db/prisma.js";
-import { requireAuth, requireRole } from "../middleware/auth.js";
+import { requireAuth, requireRole, requirePermission } from "../middleware/auth.js";
 import { sendSuccess, sendError, sendPaginated } from "../utils/response.js";
 import { orderInventoryService, ORDER_STATUSES } from "../services/orderInventory.service.js";
 import { settingsService } from "../services/settings.service.js";
@@ -10,8 +10,8 @@ import cache from "../utils/cache.js";
 
 const router = express.Router();
 
-// Enforce admin privileges
-router.use(requireAuth, requireRole(["SUPER_ADMIN", "STORE_MANAGER", "DISPATCH_OFFICER"]));
+// Enforce admin/staff authentication boundary (granular permissions checked per route)
+router.use(requireAuth, requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER", "DISPATCH_OFFICER", "STAFF"]));
 
 // -------------------------------------------------------------
 // 1. ADVANCED REAL-TIME BUSINESS KPI METRICS & SALES TRENDS
@@ -784,7 +784,7 @@ router.patch("/products/:id/toggle-placement", requireRole(["SUPER_ADMIN", "STOR
  * DELETE /api/v1/admin/products/:id
  * Safeguarded Deletion or Archive
  */
-router.delete("/products/:id", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
+router.delete("/products/:id", requireRole(["SUPER_ADMIN", "ADMIN"]), requirePermission("products:delete"), async (req, res, next) => {
   try {
     const { id } = req.params;
     const { permanent = "false" } = req.query;

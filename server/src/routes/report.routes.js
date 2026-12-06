@@ -47,12 +47,13 @@ router.get("/analytics", async (req, res, next) => {
       orderBy: { createdAt: "desc" },
     });
 
-    // 3. Sales & Revenue Calculations
+    // 3. Sales & Revenue Calculations (Exclude CANCELLED / FAILED from completed/gross revenue)
     let grossSales = 0;
     let totalDiscounts = 0;
     let totalDeliveryFees = 0;
     let totalRefunds = 0;
     let completedDeliveredRevenue = 0;
+    let verifiedRevenue = 0;
 
     const statusBreakdown = {
       PENDING: { count: 0, totalAmount: 0 },
@@ -61,17 +62,24 @@ router.get("/analytics", async (req, res, next) => {
       READY_FOR_DISPATCH: { count: 0, totalAmount: 0 },
       SHIPPED: { count: 0, totalAmount: 0 },
       DELIVERED: { count: 0, totalAmount: 0 },
+      COMPLETED: { count: 0, totalAmount: 0 },
       CANCELLED: { count: 0, totalAmount: 0 },
       REFUNDED: { count: 0, totalAmount: 0 },
     };
 
     orders.forEach((o) => {
-      grossSales += o.subtotal;
-      totalDiscounts += o.discountAmount || 0;
-      totalDeliveryFees += o.deliveryFee || 0;
+      if (o.orderStatus !== "CANCELLED" && o.orderStatus !== "FAILED" && o.orderStatus !== "REFUNDED") {
+        grossSales += o.subtotal;
+        totalDiscounts += o.discountAmount || 0;
+        totalDeliveryFees += o.deliveryFee || 0;
+
+        if (o.paymentStatus === "PAID" || o.paymentStatus === "PARTIAL" || o.orderStatus === "DELIVERED" || o.orderStatus === "COMPLETED") {
+          verifiedRevenue += o.paymentStatus === "PAID" ? o.grandTotal : Number(o.advanceAmount || o.grandTotal);
+        }
+      }
       totalRefunds += o.refundAmount || 0;
 
-      if (o.orderStatus === "DELIVERED") {
+      if (o.orderStatus === "DELIVERED" || o.orderStatus === "COMPLETED") {
         completedDeliveredRevenue += o.grandTotal;
       }
 
@@ -81,11 +89,12 @@ router.get("/analytics", async (req, res, next) => {
       }
     });
 
-    const netRevenue = grossSales + totalDeliveryFees - totalDiscounts - totalRefunds;
+    const netRevenue = Math.max(0, grossSales + totalDeliveryFees - totalDiscounts - totalRefunds);
 
     // 4. Daily Sales Timeline in Range
     const timelineMap = {};
     orders.forEach((o) => {
+      if (o.orderStatus === "CANCELLED" || o.orderStatus === "FAILED") return;
       const dateKey = o.createdAt.toISOString().split("T")[0];
       if (!timelineMap[dateKey]) {
         timelineMap[dateKey] = { date: dateKey, ordersCount: 0, salesAmount: 0 };
@@ -186,6 +195,7 @@ router.get("/analytics", async (req, res, next) => {
         totalDiscounts,
         totalRefunds,
         netRevenue,
+        verifiedRevenue,
         completedDeliveredRevenue,
         totalOrdersCount: orders.length,
         averageOrderValue: orders.length > 0 ? Math.round(netRevenue / orders.length) : 0,
@@ -196,6 +206,7 @@ router.get("/analytics", async (req, res, next) => {
         totalDiscounts,
         totalRefunds,
         netRevenue,
+        verifiedRevenue,
         completedDeliveredRevenue,
         totalOrdersCount: orders.length,
         averageOrderValue: orders.length > 0 ? Math.round(netRevenue / orders.length) : 0,

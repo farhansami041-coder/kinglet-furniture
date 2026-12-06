@@ -31,6 +31,8 @@ model User {
 
   customer      Customer?
   roles         UserRole[]
+  refreshTokens RefreshToken[]
+  loginHistory  LoginHistory[]
   auditLogs     AuditLog[]
   statusChanges OrderStatusHistory[]
   reviews       ProductReview[]
@@ -38,6 +40,40 @@ model User {
 
   @@index([phone])
   @@index([email])
+}
+
+model RefreshToken {
+  id              String    @id @default(uuid())
+  userId          String
+  tokenHash       String    @unique
+  expiresAt       DateTime
+  revokedAt       DateTime?
+  replacedByToken String?
+  ipAddress       String?
+  userAgent       String?   @db.Text
+  createdAt       DateTime  @default(now())
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model LoginHistory {
+  id            String   @id @default(uuid())
+  userId        String?
+  identifier    String
+  success       Boolean  @default(true)
+  failureReason String?
+  ipAddress     String?
+  userAgent     String?  @db.Text
+  createdAt     DateTime @default(now())
+
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([identifier])
+  @@index([createdAt])
 }
 
 model Role {
@@ -598,11 +634,15 @@ model Coupon {
   endDate       DateTime
   usageLimit             Int           @default(100)
   usedCount              Int           @default(0)
-  perCustomerLimit       Int           @default(1)
-  applicableCategoryIds  String?
-  applicableProductIds   String?
-  isActive               Boolean       @default(true)
-  createdAt              DateTime      @default(now())
+  perCustomerLimit        Int           @default(1)
+  applicableCategoryIds   String?
+  applicableProductIds    String?
+  excludedCategoryIds     String?
+  excludedProductIds      String?
+  firstOrderOnly          Boolean       @default(false)
+  allowDiscountedProducts Boolean       @default(false)
+  isActive                Boolean       @default(true)
+  createdAt               DateTime      @default(now())
 
   usages        CouponUsage[]
 

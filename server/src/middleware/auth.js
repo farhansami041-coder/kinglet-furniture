@@ -96,3 +96,39 @@ export function requireRole(allowedRoles = []) {
   };
 }
 
+/**
+ * Granular Permission Guard: Checks DB RolePermission assignments.
+ * SUPER_ADMIN retains global permission override.
+ */
+export function requirePermission(action) {
+  return async (req, res, next) => {
+    try {
+      if (!req.user) {
+        return sendError(res, "Authentication required.", 401);
+      }
+      if (req.user.roles.includes("SUPER_ADMIN")) {
+        return next();
+      }
+
+      const granted = await prisma.rolePermission.findFirst({
+        where: {
+          role: { name: { in: req.user.roles } },
+          permission: { action },
+        },
+      });
+
+      if (!granted) {
+        return sendError(
+          res,
+          `Access forbidden. Missing required permission: ${action}`,
+          403
+        );
+      }
+
+      next();
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+

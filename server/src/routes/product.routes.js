@@ -578,6 +578,13 @@ router.get("/filters/attributes", async (req, res, next) => {
 router.get("/:idOrSlug/related", async (req, res, next) => {
   try {
     const { idOrSlug } = req.params;
+    const cacheKey = `products:related:${idOrSlug}`;
+    const cached = cache.get(cacheKey);
+    if (cached) {
+      res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+      return sendSuccess(res, cached);
+    }
+
     const product = await prisma.product.findFirst({
       where: {
         OR: [

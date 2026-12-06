@@ -27,8 +27,10 @@ export function backupDatabase() {
   const backupFileName = `kinglet-backup-${timestamp}.db`;
   const backupFilePath = path.join(BACKUP_DIR, backupFileName);
 
-  // Copy file atomically
+  // Copy file atomically and update timestamps so newly created backup is not treated as 30+ days old
   fs.copyFileSync(DB_PATH, backupFilePath);
+  const nowTime = new Date();
+  fs.utimesSync(backupFilePath, nowTime, nowTime);
 
   const stats = fs.statSync(backupFilePath);
   if (stats.size === 0) {
@@ -40,13 +42,13 @@ export function backupDatabase() {
   console.log(`   Path: ${backupFilePath}`);
   console.log(`   Size: ${(stats.size / 1024).toFixed(2)} KB`);
 
-  // Prune backups older than 30 days
+  // Prune backups older than 30 days (never prune the just-created backup)
   const files = fs.readdirSync(BACKUP_DIR);
   const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
   let pruned = 0;
 
   files.forEach((file) => {
-    if (file.startsWith("kinglet-backup-") && file.endsWith(".db")) {
+    if (file !== backupFileName && file.startsWith("kinglet-backup-") && file.endsWith(".db")) {
       const filePath = path.join(BACKUP_DIR, file);
       const fileStat = fs.statSync(filePath);
       if (fileStat.mtimeMs < cutoff) {

@@ -27,6 +27,33 @@ async function main() {
     },
   });
 
+  const adminRole = await prisma.role.upsert({
+    where: { name: "ADMIN" },
+    update: {},
+    create: {
+      name: "ADMIN",
+      description: "Full administrative access across store operations",
+    },
+  });
+
+  const dispatchRole = await prisma.role.upsert({
+    where: { name: "DISPATCH_OFFICER" },
+    update: {},
+    create: {
+      name: "DISPATCH_OFFICER",
+      description: "Manage courier dispatch and fulfillment updates",
+    },
+  });
+
+  const staffRole = await prisma.role.upsert({
+    where: { name: "STAFF" },
+    update: {},
+    create: {
+      name: "STAFF",
+      description: "Read-only showroom and customer support staff",
+    },
+  });
+
   const customerRole = await prisma.role.upsert({
     where: { name: "CUSTOMER" },
     update: {},
@@ -35,6 +62,47 @@ async function main() {
       description: "Standard registered furniture buyer",
     },
   });
+
+  // Seed granular RBAC Permissions
+  const permDefs = [
+    { action: "products:view", module: "products" },
+    { action: "products:create", module: "products" },
+    { action: "products:edit", module: "products" },
+    { action: "products:delete", module: "products" },
+    { action: "orders:view", module: "orders" },
+    { action: "orders:edit", module: "orders" },
+    { action: "orders:delete", module: "orders" },
+    { action: "inventory:manage", module: "inventory" },
+    { action: "coupons:manage", module: "coupons" },
+    { action: "settings:manage", module: "settings" },
+    { action: "reports:view", module: "reports" },
+  ];
+
+  const permMap = {};
+  for (const p of permDefs) {
+    permMap[p.action] = await prisma.permission.upsert({
+      where: { action: p.action },
+      update: {},
+      create: p,
+    });
+  }
+
+  const roleAssignments = [
+    { role: adminRole, actions: permDefs.map((p) => p.action) },
+    { role: managerRole, actions: ["products:view", "products:create", "products:edit", "orders:view", "orders:edit", "inventory:manage", "reports:view"] },
+    { role: dispatchRole, actions: ["orders:view", "orders:edit"] },
+    { role: staffRole, actions: ["products:view", "orders:view"] },
+  ];
+
+  for (const ra of roleAssignments) {
+    for (const action of ra.actions) {
+      await prisma.rolePermission.upsert({
+        where: { roleId_permissionId: { roleId: ra.role.id, permissionId: permMap[action].id } },
+        update: {},
+        create: { roleId: ra.role.id, permissionId: permMap[action].id },
+      });
+    }
+  }
 
   // 2. Default Admin User
   const salt = await bcrypt.genSalt(10);

@@ -11,6 +11,37 @@ import { notificationService } from "../services/notification.service.js";
 const router = express.Router();
 const JWT_SECRET = process.env.JWT_SECRET || "kinglet_super_secure_jwt_secret_token_key_2026_xyz";
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
+const REFRESH_TOKEN_DAYS = Number(process.env.REFRESH_TOKEN_DAYS || 30);
+
+function hashRefreshToken(token) {
+  return crypto.createHash("sha256").update(String(token)).digest("hex");
+}
+
+function issueAccessToken(user) {
+  return jwt.sign(
+    { userId: user.id, phone: user.phone, roles: user.roles.map((r) => r.role.name) },
+    JWT_SECRET,
+    { expiresIn: JWT_EXPIRES_IN }
+  );
+}
+
+async function issueRefreshToken(userId, req) {
+  const rawToken = crypto.randomBytes(48).toString("hex");
+  const tokenHash = hashRefreshToken(rawToken);
+  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000);
+
+  await prisma.refreshToken.create({
+    data: {
+      userId,
+      tokenHash,
+      expiresAt,
+      ipAddress: req.ip || null,
+      userAgent: req.headers["user-agent"] || null,
+    },
+  });
+
+  return rawToken;
+}
 
 // Validation Schemas
 const registerSchema = z
@@ -173,16 +204,14 @@ router.post("/register", async (req, res, next) => {
       },
     });
 
-    const token = jwt.sign(
-      { userId: user.id, phone: user.phone, roles: user.roles.map((r) => r.role.name) },
-      JWT_SECRET,
-      { expiresIn: JWT_EXPIRES_IN }
-    );
+    const token = issueAccessToken(user);
+    const refreshToken = await issueRefreshToken(user.id, req);
 
     return sendSuccess(
       res,
       {
         token,
+        refreshToken,
         user: {
           id: user.id,
           fullName: user.fullName,
@@ -235,34 +264,72 @@ router.post("/login", async (req, res, next) => {
     });
 
     if (!user) {
+      await prisma.loginHistory.create({
+        data: {
+          identifier: cleanPhone,
+          success: false,
+          failureReason: "User not found",
+          ipAddress: req.ip || null,
+          userAgent: req.headers["user-agent"] || null,
+        },
+      }).catch(() => {});
       return sendError(res, "Invalid phone number or password.", 401);
     }
 
     if (!user.isActive) {
+      await prisma.loginHistory.create({
+        data: {
+          userId: user.id,
+          identifier: cleanPhone,
+          success: false,
+          failureReason: "Account deactivated",
+          ipAddress: req.ip || null,
+          userAgent: req.headers["user-agent"] || null,
+        },
+      }).catch(() => {});
       return sendError(res, "Your account has been deactivated. Please contact support.", 403);
     }
 
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
+      await prisma.loginHistory.create({
+        data: {
+          userId: user.id,
+          identifier: cleanPhone,
+          success: false,
+          failureReason: "Invalid password",
+          ipAddress: req.ip || null,
+          userAgent: req.headers["user-agent"] || null,
+        },
+      }).catch(() => {});
       return sendError(res, "Invalid phone number or password.", 401);
     }
 
-    // Update last login
-    await prisma.user.update({
-      where: { id: user.id },
-      data: { lastLoginAt: new Date() },
-    });
+    // Update last login and log audit entry
+    await Promise.all([
+      prisma.user.update({
+        where: { id: user.id },
+        data: { lastLoginAt: new Date() },
+      }),
+      prisma.loginHistory.create({
+        data: {
+          userId: user.id,
+          identifier: cleanPhone,
+          success: true,
+          ipAddress: req.ip || null,
+          userAgent: req.headers["user-agent"] || null,
+        },
+      }),
+    ]);
 
-    const token = jwt.sign(
-      { userId: user.id, phone: user.phone, roles: user.roles.map((r) => r.role.name) },
-      JWT_SECRET,
-      { expiresIn: JWT_EXPIRES_IN }
-    );
+    const token = issueAccessToken(user);
+    const refreshToken = await issueRefreshToken(user.id, req);
 
     return sendSuccess(
       res,
       {
         token,
+        refreshToken,
         user: {
           id: user.id,
           fullName: user.fullName,
@@ -509,6 +576,102 @@ router.post("/reset-password", async (req, res, next) => {
     });
 
     return sendSuccess(res, null, "Password reset successfully! You can now log in with your new password.");
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/v1/auth/refresh
+ * Refresh Token Rotation with reuse-detection security
+ */
+router.post("/refresh", async (req, res, next) => {
+  try {
+    const schema = z.object({
+      refreshToken: z.string().min(10, "Refresh token is required"),
+    });
+    const { refreshToken } = schema.parse(req.body);
+    const tokenHash = hashRefreshToken(refreshToken);
+
+    const stored = await prisma.refreshToken.findUnique({
+      where: { tokenHash },
+      include: {
+        user: {
+          include: { roles: { include: { role: true } } },
+        },
+      },
+    });
+
+    if (!stored || !stored.user || !stored.user.isActive) {
+      return sendError(res, "Invalid refresh token.", 401);
+    }
+
+    if (stored.revokedAt) {
+      // Security: Refresh token reuse detected -> revoke all active sessions for this user
+      await prisma.refreshToken.updateMany({
+        where: { userId: stored.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      return sendError(res, "Refresh token reuse detected. All sessions revoked.", 401);
+    }
+
+    if (new Date(stored.expiresAt) < new Date()) {
+      return sendError(res, "Refresh token expired. Please sign in again.", 401);
+    }
+
+    const newRawRefresh = crypto.randomBytes(48).toString("hex");
+    const newHash = hashRefreshToken(newRawRefresh);
+    const newExpiresAt = new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000);
+
+    await prisma.$transaction([
+      prisma.refreshToken.update({
+        where: { id: stored.id },
+        data: { revokedAt: new Date(), replacedByToken: newHash },
+      }),
+      prisma.refreshToken.create({
+        data: {
+          userId: stored.userId,
+          tokenHash: newHash,
+          expiresAt: newExpiresAt,
+          ipAddress: req.ip || null,
+          userAgent: req.headers["user-agent"] || null,
+        },
+      }),
+    ]);
+
+    const newAccessToken = issueAccessToken(stored.user);
+
+    return sendSuccess(res, {
+      token: newAccessToken,
+      refreshToken: newRawRefresh,
+      user: {
+        id: stored.user.id,
+        fullName: stored.user.fullName,
+        phone: stored.user.phone,
+        email: stored.user.email,
+        roles: stored.user.roles.map((r) => r.role.name),
+      },
+    }, "Token rotated successfully.");
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/v1/auth/logout
+ * Revoke active refresh token session cleanly
+ */
+router.post("/logout", async (req, res, next) => {
+  try {
+    const refreshToken = req.body?.refreshToken;
+    if (refreshToken) {
+      const tokenHash = hashRefreshToken(refreshToken);
+      await prisma.refreshToken.updateMany({
+        where: { tokenHash, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+    }
+    return sendSuccess(res, null, "Logged out successfully.");
   } catch (err) {
     next(err);
   }
