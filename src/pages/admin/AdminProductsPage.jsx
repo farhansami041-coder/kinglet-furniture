@@ -1424,12 +1424,12 @@ export default function AdminProductsPage() {
                           checked={selectedIds.length === products.length && products.length > 0}
                         />
                       </th>
-                      <th style={{ padding: "13px 12px" }}>Product & SKU</th>
-                      <th style={{ padding: "13px 12px" }}>Category & Timber</th>
-                      <th style={{ padding: "13px 12px" }}>Price (BDT)</th>
-                      <th style={{ padding: "13px 12px" }}>Factory Stock</th>
-                      <th style={{ padding: "13px 12px" }}>Status & Showcase</th>
-                      <th style={{ padding: "13px 16px", textAlign: "right" }}>Actions</th>
+                      <th style={{ padding: "12px 10px" }}>Product & SKU</th>
+                      <th style={{ padding: "12px 10px" }}>Category & Timber</th>
+                      <th style={{ padding: "12px 10px" }}>Price (BDT)</th>
+                      <th style={{ padding: "12px 10px" }}>Factory Stock</th>
+                      <th style={{ padding: "12px 10px" }}>Status & Showcase</th>
+                      <th style={{ padding: "12px 14px", textAlign: "right", position: "sticky", right: 0, background: "#f8fafc", zIndex: 5, boxShadow: "-4px 0 10px rgba(15, 23, 42, 0.04)" }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1442,8 +1442,8 @@ export default function AdminProductsPage() {
                       const prodHasDiscount = Boolean(oldPrice && oldPrice > price);
 
                       return (
-                        <tr key={p.id} style={{ borderBottom: "1px solid #f1f5f9", background: isSelected ? "#fef2f2" : "transparent", transition: "background 0.12s ease" }}>
-                          <td style={{ padding: "12px 14px" }}>
+                        <tr key={p.id} style={{ borderBottom: "1px solid #f1f5f9", background: isSelected ? "#fef2f2" : "#ffffff", transition: "background 0.12s ease" }}>
+                          <td style={{ padding: "11px 12px" }}>
                             <input
                               type="checkbox"
                               checked={isSelected}
@@ -1452,19 +1452,28 @@ export default function AdminProductsPage() {
                           </td>
 
                           {/* 1. Product Thumbnail + Name + SKU + Dimensions */}
-                          <td style={{ padding: "12px 12px", minWidth: "250px" }}>
-                            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                          <td style={{ padding: "11px 10px", minWidth: "210px" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                               <img
                                 src={p.image}
                                 alt={p.name}
-                                width="48"
-                                height="48"
+                                width="46"
+                                height="46"
                                 loading="lazy"
-                                style={{ width: "48px", height: "48px", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: "8px", border: "1px solid #e2e8f0", flexShrink: 0 }}
+                                onClick={() => handleOpenEditModal(p)}
+                                title="Click to edit product"
+                                style={{ width: "46px", height: "46px", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: "8px", border: "1px solid #e2e8f0", flexShrink: 0, cursor: "pointer" }}
                               />
                               <div style={{ minWidth: 0 }}>
-                                <div style={{ fontWeight: 700, color: "#0f172a", fontSize: "13.5px", display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
-                                  <span>{p.name}</span>
+                                <div style={{ fontWeight: 700, color: "#0f172a", fontSize: "13px", display: "flex", alignItems: "center", gap: "5px", flexWrap: "wrap" }}>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenEditModal(p)}
+                                    title="Click to edit product"
+                                    style={{ background: "none", border: "none", padding: 0, font: "inherit", fontWeight: 700, color: "#0f172a", cursor: "pointer", textAlign: "left" }}
+                                  >
+                                    {p.name}
+                                  </button>
                                   {p.badge && (
                                     <span style={{ background: "#0f172a", color: "#ffffff", fontSize: "9px", fontWeight: 800, padding: "1px 6px", borderRadius: "4px", textTransform: "uppercase" }}>
                                       {p.badge}
@@ -1476,7 +1485,7 @@ export default function AdminProductsPage() {
                                     </span>
                                   )}
                                 </div>
-                                <div style={{ fontSize: "11.5px", color: "#64748b", marginTop: "3px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                                <div style={{ fontSize: "11px", color: "#64748b", marginTop: "3px", display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
                                   <span style={{ fontFamily: "monospace", background: "#f1f5f9", color: "#334155", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
                                     {p.sku}
                                   </span>
@@ -1487,25 +1496,25 @@ export default function AdminProductsPage() {
                           </td>
 
                           {/* 2. Category + Timber Pill */}
-                          <td style={{ padding: "12px 12px", minWidth: "175px" }}>
-                            <div style={{ fontWeight: 700, color: "#1e293b", fontSize: "12.5px", whiteSpace: "nowrap" }}>
+                          <td style={{ padding: "11px 10px", minWidth: "150px" }}>
+                            <div style={{ fontWeight: 700, color: "#1e293b", fontSize: "12px", whiteSpace: "nowrap" }}>
                               {p.category}
                             </div>
                             {p.categoryPath && (
                               <div
                                 title={p.categoryPath}
-                                style={{ fontSize: "11px", color: "#64748b", marginTop: "2px", maxWidth: "185px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                                style={{ fontSize: "10.5px", color: "#64748b", marginTop: "2px", maxWidth: "160px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
                               >
                                 {p.categoryPath}
                               </div>
                             )}
-                            <span style={{ display: "inline-block", marginTop: "4px", background: "#f1f5f9", padding: "2px 8px", borderRadius: "5px", fontSize: "10.5px", fontWeight: 600, color: "#334155", whiteSpace: "nowrap" }}>
+                            <span style={{ display: "inline-block", marginTop: "4px", background: "#f1f5f9", padding: "2px 7px", borderRadius: "5px", fontSize: "10.5px", fontWeight: 600, color: "#334155", whiteSpace: "nowrap" }}>
                               {p.woodType}
                             </span>
                           </td>
 
                           {/* 3. Price (BDT) */}
-                          <td style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>
+                          <td style={{ padding: "11px 10px", whiteSpace: "nowrap" }}>
                             <div style={{ fontWeight: 800, color: "#0f172a", fontSize: "14px" }}>
                               ৳{price.toLocaleString()}
                             </div>
@@ -1634,31 +1643,23 @@ export default function AdminProductsPage() {
                             </div>
                           </td>
 
-                          {/* 6. Crisp Single-Row Action Buttons */}
-                          <td style={{ padding: "12px 16px", textAlign: "right", whiteSpace: "nowrap" }}>
-                            <div style={{ display: "inline-flex", justifyContent: "flex-end", gap: "6px", flexWrap: "nowrap" }}>
-                              <button
-                                onClick={() => handlePreviewFromRow(p)}
-                                style={{
-                                  padding: "6px 10px",
-                                  background: "#f0fdf4",
-                                  border: "1px solid #bbf7d0",
-                                  borderRadius: "6px",
-                                  fontSize: "12px",
-                                  cursor: "pointer",
-                                  color: "#15803d",
-                                  fontWeight: 700,
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: "4px",
-                                }}
-                                title="Preview product on storefront"
-                              >
-                                <Eye size={13} />
-                                <span>Preview</span>
-                              </button>
+                          {/* 6. Crisp Sticky Single-Row Action Buttons (Always visible on all screen widths) */}
+                          <td
+                            style={{
+                              padding: "11px 14px",
+                              textAlign: "right",
+                              whiteSpace: "nowrap",
+                              position: "sticky",
+                              right: 0,
+                              background: isSelected ? "#fef2f2" : "#ffffff",
+                              zIndex: 2,
+                              boxShadow: "-4px 0 10px rgba(15, 23, 42, 0.04)",
+                            }}
+                          >
+                            <div style={{ display: "inline-flex", justifyContent: "flex-end", alignItems: "center", gap: "5px", flexWrap: "nowrap" }}>
                               <button
                                 onClick={() => handleOpenEditModal(p)}
+                                title="Edit this product"
                                 style={{
                                   padding: "6px 10px",
                                   background: "#eff6ff",
@@ -1676,10 +1677,30 @@ export default function AdminProductsPage() {
                                 <Edit3 size={13} />
                                 <span>Edit</span>
                               </button>
+                              <button
+                                onClick={() => handlePreviewFromRow(p)}
+                                style={{
+                                  padding: "6px 9px",
+                                  background: "#f0fdf4",
+                                  border: "1px solid #bbf7d0",
+                                  borderRadius: "6px",
+                                  fontSize: "12px",
+                                  cursor: "pointer",
+                                  color: "#15803d",
+                                  fontWeight: 700,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                                title="Preview product on storefront"
+                              >
+                                <Eye size={13} />
+                                <span>Preview</span>
+                              </button>
                               {!p.isActive && (
                                 <button
                                   onClick={() => handleRestoreProduct(p.id, p.name)}
-                                  style={{ padding: "6px 10px", background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: "6px", fontSize: "12px", cursor: "pointer", color: "#059669", fontWeight: 700 }}
+                                  style={{ padding: "6px 9px", background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: "6px", fontSize: "12px", cursor: "pointer", color: "#059669", fontWeight: 700 }}
                                   title="Restore to Active Storefront"
                                 >
                                   Restore
@@ -1687,8 +1708,9 @@ export default function AdminProductsPage() {
                               )}
                               <button
                                 onClick={() => handleDeleteProduct(p.id, p.name, p.hasOrders)}
+                                title={p.hasOrders ? "Archive product (has orders)" : "Delete product"}
                                 style={{
-                                  padding: "6px 10px",
+                                  padding: "6px 8px",
                                   background: "#fef2f2",
                                   border: "1px solid #fecaca",
                                   borderRadius: "6px",
@@ -1698,11 +1720,10 @@ export default function AdminProductsPage() {
                                   fontWeight: 700,
                                   display: "inline-flex",
                                   alignItems: "center",
-                                  gap: "4px",
+                                  justifyContent: "center",
                                 }}
                               >
                                 <Trash2 size={13} />
-                                <span>Delete</span>
                               </button>
                             </div>
                           </td>
