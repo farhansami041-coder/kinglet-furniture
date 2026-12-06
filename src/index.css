@@ -56,6 +56,12 @@ img, picture, video, canvas, svg {
   max-width: 100%;
 }
 
+/* Prevent Lucide SVG icons from collapsing inside flex buttons or table cells */
+svg.lucide {
+  flex-shrink: 0;
+  display: inline-block;
+}
+
 img[loading="lazy"] {
   content-visibility: auto;
 }
