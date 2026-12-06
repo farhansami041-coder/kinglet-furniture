@@ -528,43 +528,60 @@ export default function AdminOrdersPage() {
             </div>
           </div>
 
-          {/* KPI Summary Strip */}
+          {/* Clickable KPI Quick-Filter Strip */}
           {kpiStats && (
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(145px, 1fr))", gap: "10px", marginBottom: "16px" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "10px", marginBottom: "16px" }}>
               {[
-                { label: "New Today", val: kpiStats.newOrdersToday || 0, bg: "#eff6ff", color: "#1d4ed8" },
-                { label: "Awaiting Verification", val: kpiStats.ordersByStatus?.paymentVerification || 0, bg: "#fef3c7", color: "#b45309" },
-                { label: "Confirmed", val: kpiStats.ordersByStatus?.confirmed || 0, bg: "#e0f2fe", color: "#0369a1" },
-                { label: "In Production", val: (kpiStats.ordersByStatus?.processing || 0) + (kpiStats.ordersByStatus?.preparing || 0), bg: "#f3e8ff", color: "#7e22ce" },
-                { label: "Shipped / Out", val: (kpiStats.ordersByStatus?.shipped || 0) + (kpiStats.ordersByStatus?.outForDelivery || 0), bg: "#eef2ff", color: "#4338ca" },
-                { label: "Delivered", val: kpiStats.ordersByStatus?.delivered || 0, bg: "#ecfdf5", color: "#047857" },
-                { label: "Pending Payments", val: kpiStats.pendingPaymentsCount || 0, bg: "#fff7ed", color: "#c2410c" },
-                { label: "Outstanding Due", val: `৳${Number(kpiStats.financials?.outstandingPayments || 0).toLocaleString()}`, bg: "#fef2f2", color: "#b91c1c" },
+                { label: "New Today", val: kpiStats.newOrdersToday || 0, bg: "#eff6ff", color: "#1d4ed8", targetStatus: "ALL", targetPay: "ALL" },
+                { label: "Awaiting Verification", val: kpiStats.ordersByStatus?.paymentVerification || 0, bg: "#fef3c7", color: "#b45309", targetStatus: "PAYMENT_VERIFICATION", targetPay: "ALL" },
+                { label: "Confirmed", val: kpiStats.ordersByStatus?.confirmed || 0, bg: "#e0f2fe", color: "#0369a1", targetStatus: "CONFIRMED", targetPay: "ALL" },
+                { label: "In Production", val: (kpiStats.ordersByStatus?.processing || 0) + (kpiStats.ordersByStatus?.preparing || 0), bg: "#f3e8ff", color: "#7e22ce", targetStatus: "PROCESSING", targetPay: "ALL" },
+                { label: "Shipped / Out", val: (kpiStats.ordersByStatus?.shipped || 0) + (kpiStats.ordersByStatus?.outForDelivery || 0), bg: "#eef2ff", color: "#4338ca", targetStatus: "SHIPPED", targetPay: "ALL" },
+                { label: "Delivered", val: kpiStats.ordersByStatus?.delivered || 0, bg: "#ecfdf5", color: "#047857", targetStatus: "DELIVERED", targetPay: "ALL" },
+                { label: "Pending Payments", val: kpiStats.pendingPaymentsCount || 0, bg: "#fff7ed", color: "#c2410c", targetStatus: "ALL", targetPay: "UNPAID" },
+                { label: "Outstanding Due", val: `৳${Number(kpiStats.financials?.outstandingPayments || 0).toLocaleString()}`, bg: "#fef2f2", color: "#b91c1c", targetStatus: "ALL", targetPay: "PARTIAL" },
               ].map((k) => (
-                <div key={k.label} style={{ background: k.bg, padding: "10px 12px", borderRadius: "8px", border: "1px solid rgba(0,0,0,0.05)" }}>
+                <button
+                  type="button"
+                  key={k.label}
+                  onClick={() => {
+                    setStatusFilter(k.targetStatus);
+                    setPaymentFilter(k.targetPay);
+                    setPage(1);
+                  }}
+                  style={{
+                    background: k.bg,
+                    padding: "11px 13px",
+                    borderRadius: "10px",
+                    border: "1px solid rgba(15,23,42,0.06)",
+                    textAlign: "left",
+                    cursor: "pointer",
+                  }}
+                >
                   <div style={{ fontSize: "10.5px", fontWeight: 700, color: k.color, textTransform: "uppercase" }}>{k.label}</div>
-                  <div style={{ fontSize: "16px", fontWeight: 800, color: "#0f172a", marginTop: "2px" }}>{k.val}</div>
-                </div>
+                  <div style={{ fontSize: "16px", fontWeight: 800, color: "#0f172a", marginTop: "3px" }}>{k.val}</div>
+                </button>
               ))}
             </div>
           )}
 
-          {/* Filter and Search Bar */}
-          <div style={{ background: "#ffffff", padding: "16px 20px", borderRadius: "12px", border: "1px solid #e2e8f0", marginBottom: "20px" }}>
-            <form onSubmit={handleSearchSubmit} style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
-              <div style={{ flexGrow: 1, minWidth: "240px" }}>
+          {/* Aligned Filter and Search Bar */}
+          <div style={{ background: "#ffffff", padding: "16px 18px", borderRadius: "12px", border: "1px solid #e2e8f0", marginBottom: "18px", boxShadow: "0 1px 3px rgba(15,23,42,0.03)" }}>
+            <form onSubmit={handleSearchSubmit} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px", alignItems: "center" }}>
+              <div style={{ gridColumn: "span 2" }}>
                 <input
                   type="text"
-                  placeholder="Search by Order ID (KL-TRK-...), Customer Name, or Phone..."
+                  placeholder="Search by Order ID (KL-ORD-...), Customer Name, or Phone..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   style={{
                     width: "100%",
-                    padding: "8px 14px",
+                    padding: "9px 14px",
                     border: "1px solid #cbd5e1",
-                    borderRadius: "6px",
+                    borderRadius: "8px",
                     fontSize: "13px",
                     boxSizing: "border-box",
+                    background: "#f8fafc",
                     outline: "none",
                   }}
                 />
@@ -622,17 +639,17 @@ export default function AdminOrdersPage() {
               <button
                 type="submit"
                 style={{
-                  padding: "8px 16px",
+                  padding: "9px 16px",
                   background: "#0f172a",
                   color: "#fff",
                   border: "none",
-                  borderRadius: "6px",
+                  borderRadius: "8px",
                   fontSize: "13px",
-                  fontWeight: 600,
+                  fontWeight: 700,
                   cursor: "pointer",
                 }}
               >
-                Filter
+                Apply Filter
               </button>
             </form>
           </div>

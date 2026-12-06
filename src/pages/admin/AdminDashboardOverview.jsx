@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import {
+  ShoppingBag,
+  Sparkles,
+  Clock,
+  CheckCircle2,
+  Hammer,
+  Truck,
+  PackageCheck,
+  XCircle,
+  RefreshCw,
+} from "lucide-react";
 import { adminAuthService } from "../../utils/adminAuthService";
 
 export default function AdminDashboardOverview() {
@@ -47,30 +58,36 @@ export default function AdminDashboardOverview() {
   return (
     <div>
       {/* Top Breadcrumb Bar */}
-      <div style={{ background: "#ffffff", padding: "16px 20px", borderRadius: "6px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)", marginBottom: "24px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <h2 style={{ fontSize: "18px", fontWeight: 700, color: "#2a2f5b", margin: 0 }}>
-          Operations & OMS Dashboard
-        </h2>
+      <div style={{ background: "#ffffff", padding: "16px 22px", borderRadius: "12px", border: "1px solid #e2e8f0", boxShadow: "0 1px 3px rgba(15,23,42,0.04)", marginBottom: "22px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" }}>
+        <div>
+          <h1 style={{ fontSize: "20px", fontWeight: 800, color: "#0f172a", margin: "0 0 2px" }}>
+            Operations & OMS Dashboard
+          </h1>
+          <p style={{ fontSize: "12.5px", color: "#64748b", margin: 0 }}>
+            Real-time 30-day revenue, collections & factory production pipeline
+          </p>
+        </div>
         <button
           type="button"
           onClick={fetchStats}
           disabled={loading}
-          style={{ padding: "6px 14px", borderRadius: "5px", border: "1px solid #cbd5e1", background: "#ffffff", fontSize: "12px", fontWeight: 700, cursor: "pointer", color: "#334155" }}
+          style={{ padding: "8px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", background: "#f8fafc", fontSize: "12.5px", fontWeight: 700, cursor: "pointer", color: "#0f172a", display: "inline-flex", alignItems: "center", gap: "6px" }}
         >
-          {loading ? "Refreshing..." : "↻ Refresh Metrics"}
+          <RefreshCw size={14} />
+          <span>{loading ? "Refreshing..." : "Refresh Metrics"}</span>
         </button>
       </div>
 
       {error && (
-        <div style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", padding: "12px 16px", borderRadius: "6px", marginBottom: "20px", fontSize: "13px" }}>
+        <div style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", padding: "12px 16px", borderRadius: "10px", marginBottom: "20px", fontSize: "13px" }}>
           {error}
         </div>
       )}
 
       {/* Row 1: Two Real-Time Sales & Revenue Charts */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(460px, 1fr))", gap: "24px", marginBottom: "24px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "20px", marginBottom: "22px" }}>
         {/* Graph 1: Daily Order Revenue Trend (Live DB) */}
-        <div style={{ background: "#ffffff", borderRadius: "6px", padding: "20px 24px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
+        <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", padding: "20px 22px", boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "16px" }}>
             <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#4d585f", margin: 0 }}>
               30-Day Order Revenue Trend (Live DB)
@@ -130,25 +147,25 @@ export default function AdminDashboardOverview() {
       </div>
 
       {/* Row 2: Complete OMS Pipeline KPI Cards */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "16px", marginBottom: "24px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "14px", marginBottom: "22px" }}>
         {[
-          { label: "Total Orders", val: totalCount, color: "#312783", icon: "🛍️", link: "/admin/orders" },
-          { label: "New Today", val: newOrdersToday, color: "#1572e8", icon: "✨", link: "/admin/orders" },
-          { label: "Pending / Verification", val: pendingCount, color: "#ff6a00", icon: "⌛", link: "/admin/orders?status=PENDING" },
-          { label: "Confirmed", val: confirmedCount, color: "#0ea5e9", icon: "✅", link: "/admin/orders?status=CONFIRMED" },
-          { label: "Processing & Prep", val: processingCount, color: "#8b5cf6", icon: "🪵", link: "/admin/orders?status=PROCESSING" },
-          { label: "Shipped / Out", val: shippedCount, color: "#6366f1", icon: "🚚", link: "/admin/orders?status=SHIPPED" },
-          { label: "Delivered", val: deliveredCount, color: "#2bb930", icon: "✓", link: "/admin/orders?status=DELIVERED" },
-          { label: "On Hold / Cancelled", val: onHoldCount + canceledCount, color: "#f3545d", icon: "✕", link: "/admin/orders?status=CANCELLED" },
-        ].map((kpi) => (
-          <Link key={kpi.label} to={kpi.link} style={{ textDecoration: "none" }}>
-            <div style={{ background: "#ffffff", borderRadius: "6px", padding: "16px 18px", display: "flex", alignItems: "center", gap: "14px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" }}>
-              <div style={{ width: "44px", height: "44px", borderRadius: "6px", background: kpi.color, display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffff", fontSize: "18px", flexShrink: 0 }}>
-                {kpi.icon}
+          { label: "Total Orders", val: totalCount, color: "#312783", Icon: ShoppingBag, link: "/admin/orders" },
+          { label: "New Today", val: newOrdersToday, color: "#2563eb", Icon: Sparkles, link: "/admin/orders" },
+          { label: "Pending / Verification", val: pendingCount, color: "#ea580c", Icon: Clock, link: "/admin/orders?status=PENDING" },
+          { label: "Confirmed", val: confirmedCount, color: "#0284c7", Icon: CheckCircle2, link: "/admin/orders?status=CONFIRMED" },
+          { label: "Processing & Prep", val: processingCount, color: "#7c3aed", Icon: Hammer, link: "/admin/orders?status=PROCESSING" },
+          { label: "Shipped / Out", val: shippedCount, color: "#4f46e5", Icon: Truck, link: "/admin/orders?status=SHIPPED" },
+          { label: "Delivered", val: deliveredCount, color: "#16a34a", Icon: PackageCheck, link: "/admin/orders?status=DELIVERED" },
+          { label: "On Hold / Cancelled", val: onHoldCount + canceledCount, color: "#dc2626", Icon: XCircle, link: "/admin/orders?status=CANCELLED" },
+        ].map(({ label, val, color, Icon, link }) => (
+          <Link key={label} to={link} style={{ textDecoration: "none" }}>
+            <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", padding: "16px 18px", display: "flex", alignItems: "center", gap: "14px", boxShadow: "0 1px 3px rgba(15,23,42,0.04)", transition: "transform 0.15s ease" }}>
+              <div style={{ width: "44px", height: "44px", borderRadius: "10px", background: color, display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffff", flexShrink: 0 }}>
+                <Icon size={20} strokeWidth={2.2} />
               </div>
               <div>
-                <div style={{ fontSize: "11.5px", color: "#8d9498", fontWeight: 600 }}>{kpi.label}</div>
-                <div style={{ fontSize: "20px", fontWeight: 700, color: "#2a2f5b" }}>{kpi.val}</div>
+                <div style={{ fontSize: "12px", color: "#64748b", fontWeight: 600 }}>{label}</div>
+                <div style={{ fontSize: "21px", fontWeight: 800, color: "#0f172a" }}>{val}</div>
               </div>
             </div>
           </Link>

@@ -1,6 +1,23 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams, useLocation } from "react-router-dom";
-import { Eye, ExternalLink } from "lucide-react";
+import {
+  Eye,
+  ExternalLink,
+  Plus,
+  Search,
+  RotateCcw,
+  LayoutGrid,
+  List,
+  Edit3,
+  Trash2,
+  CheckCircle2,
+  Package,
+  Flame,
+  Sparkles,
+  Landmark,
+  SlidersHorizontal,
+  Minus,
+} from "lucide-react";
 import { adminAuthService } from "../../utils/adminAuthService";
 import { productService } from "../../utils/productService";
 import ProductImageManager from "../../components/admin/ProductImageManager";
@@ -26,6 +43,13 @@ export default function AdminProductsPage() {
   const [limit, setLimit] = useState(12);
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
+  const [viewMode, setViewMode] = useState("table"); // "table" | "grid"
+  const [toastMsg, setToastMsg] = useState(null);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    setTimeout(() => setToastMsg(null), 2600);
+  };
 
   // Attributes State
   const [attributes, setAttributes] = useState([]);
@@ -368,7 +392,7 @@ export default function AdminProductsPage() {
         wood: woodFilter,
         stock: stockFilter,
         status: statusFilter,
-        placement: placementFilter !== "ALL" ? placementFilter : undefined,
+        ...(placementFilter !== "ALL" ? { placement: placementFilter } : {}),
         search,
       });
 
@@ -393,10 +417,60 @@ export default function AdminProductsPage() {
     fetchProducts();
   }, [page, limit, categoryFilter, woodFilter, stockFilter, statusFilter, placementFilter]);
 
+  // Live debounced search so admin doesn't need to manually click Filter
+  const searchMountedRef = useRef(false);
+  useEffect(() => {
+    if (!searchMountedRef.current) {
+      searchMountedRef.current = true;
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (page !== 1) {
+        setPage(1);
+      } else {
+        fetchProducts();
+      }
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     setPage(1);
     fetchProducts();
+  };
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setCategoryFilter("ALL");
+    setWoodFilter("ALL");
+    setStockFilter("ALL");
+    setStatusFilter("ALL");
+    setPlacementFilter("ALL");
+    setPage(1);
+  };
+
+  const handleQuickStockAdjust = async (product, delta) => {
+    const nextQty = Math.max(0, Number(product.stockCount || 0) + delta);
+    // Optimistic update
+    setProducts((prev) =>
+      prev.map((p) => (p.id === product.id ? { ...p, stockCount: nextQty, inStock: nextQty > 0 } : p))
+    );
+    try {
+      await adminAuthService.fetch("/api/v1/admin/inventory/adjust", {
+        method: "POST",
+        body: JSON.stringify({
+          productId: product.id,
+          newQuantity: nextQty,
+          reason: "ADMIN_INLINE_ADJUST",
+        }),
+      });
+      productService.invalidateCache();
+      showToast(`Stock for "${product.name}" updated to ${nextQty}`);
+    } catch (err) {
+      fetchProducts();
+      showToast(`Stock update failed: ${err.message}`);
+    }
   };
 
   const handleOpenCreateModal = () => {
@@ -728,9 +802,10 @@ export default function AdminProductsPage() {
           prev.map((p) => (p.id === productId ? { ...p, [field]: res.data[field] } : p))
         );
         productService.invalidateCache();
+        showToast("Storefront placement updated!");
       }
     } catch (err) {
-      alert(`Failed to update placement: ${err.message}`);
+      showToast(`Failed to update placement: ${err.message}`);
     }
   };
 
@@ -771,73 +846,159 @@ export default function AdminProductsPage() {
 
   return (
     <div>
-      {/* Title & Actions */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px", marginBottom: "20px" }}>
+      {/* Floating Live Feedback Toast */}
+      {toastMsg && (
+        <div
+          style={{
+            position: "fixed",
+            bottom: "24px",
+            right: "24px",
+            zIndex: 9999,
+            background: "#0f172a",
+            color: "#ffffff",
+            padding: "11px 16px",
+            borderRadius: "10px",
+            boxShadow: "0 14px 30px rgba(15,23,42,0.28)",
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+            fontSize: "13px",
+            fontWeight: 600,
+          }}
+        >
+          <CheckCircle2 size={16} color="#22c55e" />
+          <span>{toastMsg}</span>
+        </div>
+      )}
+
+      {/* Header Card */}
+      <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", padding: "18px 22px", marginBottom: "18px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "16px", boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}>
         <div>
-          <h1 style={{ fontSize: "24px", fontWeight: 800, color: "#0f172a", margin: "0 0 4px" }}>
-            {activeTab === "attributes" ? "Manage Product Attributes & Variants" : "Furniture Catalog & SKU Management"}
+          <h1 style={{ fontSize: "22px", fontWeight: 800, color: "#0f172a", margin: "0 0 3px", letterSpacing: "-0.3px" }}>
+            {activeTab === "attributes" ? "Product Attributes & Specifications" : "Furniture Catalog & SKU Management"}
           </h1>
-          <p style={{ fontSize: "14px", color: "#64748b", margin: 0 }}>
-            {activeTab === "attributes" ? "Configure Timber Species, Bed Dimensions, and Polish Finishes." : `${totalCount} Authentic Kinglet products loaded from real database records.`}
+          <p style={{ fontSize: "13px", color: "#64748b", margin: 0 }}>
+            {activeTab === "attributes"
+              ? "Configure timber species, dimensions, and polish finishes."
+              : `${totalCount} handcrafted Kinglet furniture pieces synced live with storefront & inventory.`}
           </p>
         </div>
 
-        {activeTab === "products" && (
-          <button
-            onClick={handleOpenCreateModal}
-            style={{
-              padding: "10px 18px",
-              background: "#ef4444",
-              color: "#ffffff",
-              border: "none",
-              borderRadius: "8px",
-              fontSize: "14px",
-              fontWeight: 700,
-              cursor: "pointer",
-              boxShadow: "0 2px 8px rgba(239, 68, 68, 0.3)",
-              display: "flex",
-              alignItems: "center",
-              gap: "8px",
-            }}
-          >
-            <span>➕</span>
-            <span>Add New Furniture Piece</span>
-          </button>
-        )}
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          {activeTab === "products" && (
+            <button
+              onClick={handleOpenCreateModal}
+              style={{
+                padding: "10px 18px",
+                background: "linear-gradient(135deg, #ec2226 0%, #c81e1e 100%)",
+                color: "#ffffff",
+                border: "none",
+                borderRadius: "9px",
+                fontSize: "13.5px",
+                fontWeight: 700,
+                cursor: "pointer",
+                boxShadow: "0 4px 12px rgba(236, 34, 38, 0.28)",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "8px",
+              }}
+            >
+              <Plus size={17} strokeWidth={2.6} color="#ffffff" />
+              <span>Add New Furniture Piece</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* Tabs */}
-      <div style={{ display: "flex", gap: "8px", borderBottom: "1px solid #e2e8f0", marginBottom: "20px" }}>
-        <button
-          onClick={() => setSearchParams({})}
-          style={{
-            padding: "10px 18px",
-            border: "none",
-            background: "transparent",
-            borderBottom: activeTab === "products" ? "3px solid #ef4444" : "3px solid transparent",
-            color: activeTab === "products" ? "#ef4444" : "#64748b",
-            fontWeight: activeTab === "products" ? 800 : 600,
-            fontSize: "14px",
-            cursor: "pointer",
-          }}
-        >
-          🅿️ All Products ({totalCount})
-        </button>
-        <button
-          onClick={() => setSearchParams({ tab: "attributes" })}
-          style={{
-            padding: "10px 18px",
-            border: "none",
-            background: "transparent",
-            borderBottom: activeTab === "attributes" ? "3px solid #ef4444" : "3px solid transparent",
-            color: activeTab === "attributes" ? "#ef4444" : "#64748b",
-            fontWeight: activeTab === "attributes" ? 800 : 600,
-            fontSize: "14px",
-            cursor: "pointer",
-          }}
-        >
-          ⚙️ Manage Attributes ({attributes.length})
-        </button>
+      {/* Modern Segmented Tabs */}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "16px" }}>
+        <div style={{ display: "inline-flex", gap: "6px", background: "#e2e8f0", padding: "4px", borderRadius: "10px" }}>
+          <button
+            onClick={() => setSearchParams({})}
+            style={{
+              padding: "8px 16px",
+              border: "none",
+              borderRadius: "7px",
+              background: activeTab === "products" ? "#ffffff" : "transparent",
+              color: activeTab === "products" ? "#0f172a" : "#475569",
+              fontWeight: activeTab === "products" ? 700 : 600,
+              fontSize: "13px",
+              cursor: "pointer",
+              boxShadow: activeTab === "products" ? "0 1px 3px rgba(15,23,42,0.12)" : "none",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "7px",
+            }}
+          >
+            <Package size={15} color={activeTab === "products" ? "#ec2226" : "#64748b"} />
+            <span>All Products ({totalCount})</span>
+          </button>
+          <button
+            onClick={() => setSearchParams({ tab: "attributes" })}
+            style={{
+              padding: "8px 16px",
+              border: "none",
+              borderRadius: "7px",
+              background: activeTab === "attributes" ? "#ffffff" : "transparent",
+              color: activeTab === "attributes" ? "#0f172a" : "#475569",
+              fontWeight: activeTab === "attributes" ? 700 : 600,
+              fontSize: "13px",
+              cursor: "pointer",
+              boxShadow: activeTab === "attributes" ? "0 1px 3px rgba(15,23,42,0.12)" : "none",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "7px",
+            }}
+          >
+            <SlidersHorizontal size={15} color={activeTab === "attributes" ? "#ec2226" : "#64748b"} />
+            <span>Manage Attributes ({attributes.length})</span>
+          </button>
+        </div>
+
+        {activeTab === "products" && (
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", background: "#ffffff", padding: "4px", borderRadius: "9px", border: "1px solid #e2e8f0" }}>
+            <button
+              type="button"
+              onClick={() => setViewMode("table")}
+              style={{
+                padding: "6px 12px",
+                borderRadius: "6px",
+                border: "none",
+                background: viewMode === "table" ? "#0f172a" : "transparent",
+                color: viewMode === "table" ? "#ffffff" : "#64748b",
+                fontSize: "12px",
+                fontWeight: 700,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+              }}
+            >
+              <List size={14} />
+              <span>Table</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode("grid")}
+              style={{
+                padding: "6px 12px",
+                borderRadius: "6px",
+                border: "none",
+                background: viewMode === "grid" ? "#0f172a" : "transparent",
+                color: viewMode === "grid" ? "#ffffff" : "#64748b",
+                fontSize: "12px",
+                fontWeight: 700,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+              }}
+            >
+              <LayoutGrid size={14} />
+              <span>Cards</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* ====================================================================== */}
@@ -907,477 +1068,619 @@ export default function AdminProductsPage() {
       {/* ====================================================================== */}
       {activeTab === "products" && (
         <div>
-          {/* Status Tabs Bar */}
-          <div style={{ display: "flex", gap: "8px", marginBottom: "14px", alignItems: "center" }}>
-            {[
-              { id: "ALL", label: "All Products" },
-              { id: "ACTIVE", label: "Active Only" },
-              { id: "ARCHIVED", label: "Archived / Inactive" },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setStatusFilter(tab.id);
+          {/* Filter and Search Toolbar (Single Clean Responsive Grid) */}
+          <div style={{ background: "#ffffff", padding: "16px 18px", borderRadius: "12px", border: "1px solid #e2e8f0", marginBottom: "16px", boxShadow: "0 1px 3px rgba(15,23,42,0.03)" }}>
+            {/* Top Status Quick Pills + Reset */}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "12px" }}>
+              <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", alignItems: "center" }}>
+                {[
+                  { id: "ALL", label: "All Products" },
+                  { id: "ACTIVE", label: "Active Only" },
+                  { id: "ARCHIVED", label: "Archived / Inactive" },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setStatusFilter(tab.id);
+                      setPage(1);
+                    }}
+                    style={{
+                      padding: "5px 13px",
+                      borderRadius: "999px",
+                      fontSize: "12px",
+                      fontWeight: 700,
+                      border: statusFilter === tab.id ? "1px solid #ec2226" : "1px solid #e2e8f0",
+                      background: statusFilter === tab.id ? "#fef2f2" : "#f8fafc",
+                      color: statusFilter === tab.id ? "#ec2226" : "#475569",
+                      cursor: "pointer",
+                      transition: "all 0.15s ease",
+                    }}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {(search || categoryFilter !== "ALL" || woodFilter !== "ALL" || stockFilter !== "ALL" || statusFilter !== "ALL" || placementFilter !== "ALL") && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  style={{
+                    padding: "5px 12px",
+                    borderRadius: "6px",
+                    border: "1px solid #cbd5e1",
+                    background: "#ffffff",
+                    color: "#334155",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                  }}
+                >
+                  <RotateCcw size={12} />
+                  <span>Reset Filters</span>
+                </button>
+              )}
+            </div>
+
+            <form
+              onSubmit={handleSearchSubmit}
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))",
+                gap: "10px",
+                alignItems: "center",
+              }}
+            >
+              {/* Live Search Input */}
+              <div style={{ position: "relative", gridColumn: "span 2" }}>
+                <Search size={15} color="#94a3b8" style={{ position: "absolute", left: "12px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
+                <input
+                  type="text"
+                  placeholder="Live search SKU, name or timber..."
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  style={{
+                    width: "100%",
+                    padding: "9px 30px 9px 36px",
+                    border: "1px solid #cbd5e1",
+                    borderRadius: "8px",
+                    fontSize: "13px",
+                    boxSizing: "border-box",
+                    outline: "none",
+                    background: "#f8fafc",
+                    color: "#0f172a",
+                  }}
+                />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "#64748b", cursor: "pointer", fontSize: "12px", fontWeight: 700 }}
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+
+              {/* Category Filter */}
+              <select
+                value={categoryFilter}
+                onChange={(e) => {
+                  setCategoryFilter(e.target.value);
+                  setPage(1);
+                }}
+                style={{ width: "100%", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "13px", background: "#ffffff", outline: "none", color: "#0f172a" }}
+              >
+                <option value="ALL">All Categories</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.slug}>
+                    {c.level === 3
+                      ? `\u00A0\u00A0\u00A0\u00A0↳ ${c.name}`
+                      : c.level === 2
+                      ? `\u00A0\u00A0↳ ${c.name}`
+                      : c.name}
+                  </option>
+                ))}
+              </select>
+
+              {/* Timber Filter */}
+              <select
+                value={woodFilter}
+                onChange={(e) => {
+                  setWoodFilter(e.target.value);
+                  setPage(1);
+                }}
+                style={{ width: "100%", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "13px", background: "#ffffff", outline: "none", color: "#0f172a" }}
+              >
+                <option value="ALL">All Timbers</option>
+                {AUTHENTIC_WOODS.map((w) => (
+                  <option key={w} value={w}>
+                    {w}
+                  </option>
+                ))}
+              </select>
+
+              {/* Stock Filter */}
+              <select
+                value={stockFilter}
+                onChange={(e) => {
+                  setStockFilter(e.target.value);
+                  setPage(1);
+                }}
+                style={{ width: "100%", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "13px", background: "#ffffff", outline: "none", color: "#0f172a" }}
+              >
+                <option value="ALL">All Stock Levels</option>
+                <option value="IN">In Stock (&gt;2)</option>
+                <option value="LOW">Low Stock (1-2)</option>
+                <option value="OUT">Out of Stock (0)</option>
+              </select>
+
+              {/* Storefront Placement Filter */}
+              <select
+                value={placementFilter}
+                onChange={(e) => {
+                  setPlacementFilter(e.target.value);
                   setPage(1);
                 }}
                 style={{
-                  padding: "6px 14px",
-                  borderRadius: "20px",
-                  fontSize: "12px",
-                  fontWeight: 700,
-                  border: statusFilter === tab.id ? "1px solid #ef4444" : "1px solid #e2e8f0",
-                  background: statusFilter === tab.id ? "#fef2f2" : "#ffffff",
-                  color: statusFilter === tab.id ? "#ef4444" : "#64748b",
-                  cursor: "pointer",
-                  transition: "all 0.15s ease",
+                  width: "100%",
+                  padding: "9px 12px",
+                  border: placementFilter !== "ALL" ? "1.5px solid #ec2226" : "1px solid #cbd5e1",
+                  borderRadius: "8px",
+                  fontSize: "13px",
+                  background: placementFilter !== "ALL" ? "#fef2f2" : "#ffffff",
+                  color: placementFilter !== "ALL" ? "#b91c1c" : "#0f172a",
+                  fontWeight: placementFilter !== "ALL" ? 700 : 500,
+                  outline: "none",
                 }}
               >
-                {tab.label}
-              </button>
-            ))}
+                <option value="ALL">All Placements</option>
+                <option value="OFFER">Flash Sale & Offers</option>
+                <option value="NEW_ARRIVAL">Curated New Arrivals</option>
+                <option value="SHOWROOM_CLASSIC">Showroom Classics</option>
+              </select>
+            </form>
+
+            {/* Bulk Actions Bar if items selected */}
+            {selectedIds.length > 0 && (
+              <div style={{ marginTop: "12px", display: "flex", alignItems: "center", flexWrap: "wrap", gap: "10px", background: "#f8fafc", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
+                <span style={{ fontSize: "12.5px", fontWeight: 700, color: "#0f172a" }}>
+                  {selectedIds.length} product(s) selected:
+                </span>
+                <button
+                  onClick={() => handleBulkAction("activate")}
+                  disabled={bulkLoading}
+                  style={{ padding: "5px 12px", background: "#10b981", color: "#fff", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
+                >
+                  Activate
+                </button>
+                <button
+                  onClick={() => handleBulkAction("deactivate")}
+                  disabled={bulkLoading}
+                  style={{ padding: "5px 12px", background: "#64748b", color: "#fff", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
+                >
+                  Archive
+                </button>
+                <button
+                  onClick={() => handleBulkAction("delete")}
+                  disabled={bulkLoading}
+                  style={{ padding: "5px 12px", background: "#ef4444", color: "#fff", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
+                >
+                  Delete Selected
+                </button>
+              </div>
+            )}
           </div>
 
-          {/* Filter and Search Bar */}
-          <div style={{ background: "#ffffff", padding: "16px 20px", borderRadius: "12px", border: "1px solid #e2e8f0", marginBottom: "20px" }}>
-            <form onSubmit={handleSearchSubmit} style={{ display: "flex", flexWrap: "wrap", gap: "12px", alignItems: "center" }}>
-              {/* Search Input */}
-              <div style={{ flexGrow: 1, minWidth: "220px" }}>
-            <input
-              type="text"
-              placeholder="Search by SKU, Product Name or Material..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              style={{
-                width: "100%",
-                padding: "8px 14px",
-                border: "1px solid #cbd5e1",
-                borderRadius: "6px",
-                fontSize: "13px",
-                boxSizing: "border-box",
-                outline: "none",
-              }}
-            />
-          </div>
-
-          {/* Category Filter */}
-          <select
-            value={categoryFilter}
-            onChange={(e) => {
-              setCategoryFilter(e.target.value);
-              setPage(1);
-            }}
-            style={{ padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", background: "#fff", outline: "none" }}
-          >
-            <option value="ALL">All Categories &amp; Subcategories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.slug}>
-                {c.level === 3
-                  ? `\u00A0\u00A0\u00A0\u00A0↳ 🏷️ ${c.name}`
-                  : c.level === 2
-                  ? `\u00A0\u00A0↳ 📂 ${c.name}`
-                  : `📁 ${c.name}`}
-              </option>
-            ))}
-          </select>
-
-          {/* Timber / Wood Filter */}
-          <select
-            value={woodFilter}
-            onChange={(e) => {
-              setWoodFilter(e.target.value);
-              setPage(1);
-            }}
-            style={{ padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", background: "#fff", outline: "none" }}
-          >
-            <option value="ALL">All Authentic Timbers</option>
-            {AUTHENTIC_WOODS.map((w) => (
-              <option key={w} value={w}>
-                {w}
-              </option>
-            ))}
-          </select>
-
-          {/* Stock Filter */}
-          <select
-            value={stockFilter}
-            onChange={(e) => {
-              setStockFilter(e.target.value);
-              setPage(1);
-            }}
-            style={{ padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", background: "#fff", outline: "none" }}
-          >
-            <option value="ALL">All Stock Levels</option>
-            <option value="IN">In Stock (&gt;2)</option>
-            <option value="LOW">Low Stock (1-2)</option>
-            <option value="OUT">Out of Stock (0)</option>
-          </select>
-
-          {/* Storefront Placement Filter */}
-          <select
-            value={placementFilter}
-            onChange={(e) => {
-              setPlacementFilter(e.target.value);
-              setPage(1);
-            }}
-            style={{
-              padding: "8px 12px",
-              border: placementFilter !== "ALL" ? "1.5px solid #ef4444" : "1px solid #cbd5e1",
-              borderRadius: "6px",
-              fontSize: "13px",
-              background: placementFilter !== "ALL" ? "#fef2f2" : "#fff",
-              color: placementFilter !== "ALL" ? "#b91c1c" : "#0f172a",
-              fontWeight: placementFilter !== "ALL" ? 700 : 500,
-              outline: "none",
-            }}
-          >
-            <option value="ALL">All Placements (সকল সেকশন)</option>
-            <option value="OFFER">🔥 Winter Flash Sale & Offers</option>
-            <option value="NEW_ARRIVAL">✨ Curated New Arrivals</option>
-            <option value="SHOWROOM_CLASSIC">🏛️ Trending Showroom Classics</option>
-          </select>
-
-          <button
-            type="submit"
-            style={{
-              padding: "8px 16px",
-              background: "#0f172a",
-              color: "#fff",
-              border: "none",
-              borderRadius: "6px",
-              fontSize: "13px",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
-          >
-            Filter
-          </button>
-        </form>
-
-        {/* Bulk Actions Bar if items selected */}
-        {selectedIds.length > 0 && (
-          <div style={{ marginTop: "14px", paddingTop: "12px", borderTop: "1px solid #f1f5f9", display: "flex", alignItems: "center", gap: "12px", background: "#f8fafc", padding: "8px 12px", borderRadius: "6px" }}>
-            <span style={{ fontSize: "12px", fontWeight: 700, color: "#0f172a" }}>
-              {selectedIds.length} products selected:
-            </span>
-            <button
-              onClick={() => handleBulkAction("activate")}
-              disabled={bulkLoading}
-              style={{ padding: "4px 10px", background: "#10b981", color: "#fff", border: "none", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
-            >
-              Activate
-            </button>
-            <button
-              onClick={() => handleBulkAction("deactivate")}
-              disabled={bulkLoading}
-              style={{ padding: "4px 10px", background: "#64748b", color: "#fff", border: "none", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
-            >
-              Deactivate / Archive
-            </button>
-            <button
-              onClick={() => handleBulkAction("delete")}
-              disabled={bulkLoading}
-              style={{ padding: "4px 10px", background: "#ef4444", color: "#fff", border: "none", borderRadius: "4px", fontSize: "12px", fontWeight: 600, cursor: "pointer" }}
-            >
-              Delete Selected
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* Products Table */}
-      <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden" }}>
-        {loading ? (
-          <div style={{ padding: "48px", textAlign: "center", color: "#64748b" }}>
-            <div style={{ width: "32px", height: "32px", border: "3px solid #ef4444", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 1s linear infinite", margin: "0 auto 12px" }} />
-            <div>Loading catalog items...</div>
-          </div>
-        ) : error ? (
-          <div style={{ padding: "32px", textAlign: "center", color: "#dc2626" }}>
-            Error: {error}
-          </div>
-        ) : products.length === 0 ? (
-          <div style={{ padding: "48px", textAlign: "center", color: "#94a3b8" }}>
-            No products found matching your search or filters.
-          </div>
-        ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "13px" }}>
-              <thead>
-                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", color: "#64748b", fontWeight: 600, textTransform: "uppercase", fontSize: "11px", letterSpacing: "0.5px" }}>
-                  <th style={{ padding: "12px 16px", width: "36px" }}>
-                    <input
-                      type="checkbox"
-                      onChange={toggleSelectAll}
-                      checked={selectedIds.length === products.length && products.length > 0}
-                    />
-                  </th>
-                  <th style={{ padding: "12px 16px" }}>Furniture Piece</th>
-                  <th style={{ padding: "12px 16px" }}>SKU</th>
-                  <th style={{ padding: "12px 16px" }}>Category</th>
-                  <th style={{ padding: "12px 16px" }}>Authentic Timber</th>
-                  <th style={{ padding: "12px 16px" }}>Price (BDT)</th>
-                  <th style={{ padding: "12px 16px" }}>Stock</th>
-                  <th style={{ padding: "12px 16px" }}>Status</th>
-                  <th style={{ padding: "12px 16px" }}>Storefront Placements</th>
-                  <th style={{ padding: "12px 16px", textAlign: "right" }}>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
+          {/* Products Container (Table OR Grid Cards) */}
+          <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden", boxShadow: "0 1px 3px rgba(15,23,42,0.04)" }}>
+            {loading ? (
+              <div style={{ padding: "56px", textAlign: "center", color: "#64748b" }}>
+                <div style={{ width: "34px", height: "34px", border: "3px solid #ec2226", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.9s linear infinite", margin: "0 auto 12px" }} />
+                <div style={{ fontWeight: 600 }}>Loading furniture catalog...</div>
+              </div>
+            ) : error ? (
+              <div style={{ padding: "36px", textAlign: "center", color: "#dc2626", fontWeight: 600 }}>
+                Error: {error}
+              </div>
+            ) : products.length === 0 ? (
+              <div style={{ padding: "56px", textAlign: "center", color: "#94a3b8" }}>
+                <div style={{ fontWeight: 700, fontSize: "15px", color: "#475569", marginBottom: "6px" }}>No furniture pieces match your current filters</div>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  style={{ padding: "7px 14px", borderRadius: "7px", border: "1px solid #cbd5e1", background: "#ffffff", color: "#0f172a", fontSize: "12.5px", fontWeight: 600, cursor: "pointer", marginTop: "6px" }}
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : viewMode === "grid" ? (
+              <div style={{ padding: "18px", display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(265px, 1fr))", gap: "16px", background: "#f8fafc" }}>
                 {products.map((p) => {
-                  const isSelected = selectedIds.includes(p.id);
                   const isLow = p.stockCount > 0 && p.stockCount <= 2;
                   const isOut = p.stockCount <= 0;
-                  const prodHasDiscount = Boolean(p.oldPriceBDT && Number(p.oldPriceBDT) > Number(p.priceBDT));
+                  const price = Number(p.priceBDT ?? p.basePrice ?? 0);
+                  const oldPrice = Number(p.oldPriceBDT || 0);
+                  const pctOff = oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
 
                   return (
-                    <tr key={p.id} style={{ borderBottom: "1px solid #f1f5f9", background: isSelected ? "#fef2f2" : "transparent" }}>
-                      <td style={{ padding: "12px 16px" }}>
-                        <input
-                          type="checkbox"
-                          checked={isSelected}
-                          onChange={() => toggleSelectProduct(p.id)}
-                        />
-                      </td>
-                      <td style={{ padding: "12px 16px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                          <img
-                            src={p.image}
-                            alt={p.name}
-                            width="44"
-                            height="44"
-                            loading="lazy"
-                            style={{ width: "44px", height: "44px", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: "6px", border: "1px solid #e2e8f0" }}
-                          />
-                          <div>
-                            <div style={{ fontWeight: 700, color: "#0f172a" }}>{p.name}</div>
-                            <div style={{ fontSize: "11px", color: "#64748b", display: "flex", alignItems: "center", gap: "6px", marginTop: "3px", flexWrap: "wrap" }}>
-                              <span>{p.dimensions}</span>
-                              {p.badge && (
-                                <span
-                                  style={{
-                                    background: "#0f172a",
-                                    color: "#ffffff",
-                                    fontSize: "9px",
-                                    fontWeight: 800,
-                                    padding: "1px 6px",
-                                    borderRadius: "4px",
-                                    letterSpacing: "0.4px",
-                                    textTransform: "uppercase",
-                                  }}
-                                >
-                                  {p.badge}
-                                </span>
-                              )}
-                              {p.oldPriceBDT && p.oldPriceBDT > p.priceBDT && (
-                                <span
-                                  style={{
-                                    background: "#fee2e2",
-                                    color: "#dc2626",
-                                    fontSize: "9px",
-                                    fontWeight: 800,
-                                    padding: "1px 6px",
-                                    borderRadius: "4px",
-                                    display: "inline-flex",
-                                    alignItems: "center",
-                                    gap: "2px",
-                                  }}
-                                >
-                                  🔥 {Math.round(((p.oldPriceBDT - p.priceBDT) / p.oldPriceBDT) * 100)}% OFF
-                                </span>
-                              )}
-                            </div>
+                    <div key={p.id} style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden", display: "flex", flexDirection: "column", boxShadow: "0 1px 4px rgba(15,23,42,0.04)" }}>
+                      <div style={{ position: "relative", aspectRatio: "4 / 3", background: "#f1f5f9" }}>
+                        <img src={p.image} alt={p.name} loading="lazy" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        <span style={{ position: "absolute", top: "10px", left: "10px", background: p.isActive ? "rgba(16,185,129,0.92)" : "rgba(100,116,139,0.92)", color: "#fff", fontSize: "10px", fontWeight: 800, padding: "3px 8px", borderRadius: "999px" }}>
+                          {p.isActive ? "ACTIVE" : "ARCHIVED"}
+                        </span>
+                        {pctOff > 0 && (
+                          <span style={{ position: "absolute", top: "10px", right: "10px", background: "#ec2226", color: "#fff", fontSize: "10.5px", fontWeight: 800, padding: "3px 8px", borderRadius: "999px" }}>
+                            -{pctOff}% OFF
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ padding: "14px", display: "flex", flexDirection: "column", gap: "8px", flexGrow: 1 }}>
+                        <div>
+                          <div style={{ fontSize: "14.5px", fontWeight: 800, color: "#0f172a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={p.name}>
+                            {p.name}
+                          </div>
+                          <div style={{ fontSize: "11.5px", color: "#64748b", marginTop: "2px" }}>
+                            <span style={{ fontFamily: "monospace", fontWeight: 600 }}>{p.sku}</span> • {p.category}
                           </div>
                         </div>
-                      </td>
-                      <td style={{ padding: "12px 16px", fontFamily: "monospace", fontSize: "12px", color: "#475569" }}>
-                        {p.sku}
-                      </td>
-                      <td style={{ padding: "12px 16px", color: "#475569" }}>
-                        {p.categoryPath ? (
+
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                           <div>
-                            <div style={{ fontWeight: 700, color: "#1e293b", fontSize: "12.5px" }}>{p.category}</div>
-                            <div style={{ fontSize: "10.5px", color: "#64748b", marginTop: "2px" }}>{p.categoryPath}</div>
+                            <span style={{ fontSize: "16px", fontWeight: 800, color: "#0f172a" }}>৳{price.toLocaleString()}</span>
+                            {pctOff > 0 && (
+                              <span style={{ fontSize: "11.5px", color: "#94a3b8", textDecoration: "line-through", marginLeft: "6px" }}>
+                                ৳{oldPrice.toLocaleString()}
+                              </span>
+                            )}
                           </div>
-                        ) : (
-                          p.category
-                        )}
-                      </td>
-                      <td style={{ padding: "12px 16px" }}>
-                        <span style={{ background: "#f1f5f9", padding: "2px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: 600, color: "#334155" }}>
-                          {p.woodType}
-                        </span>
-                      </td>
-                      <td style={{ padding: "12px 16px" }}>
-                        <div style={{ fontWeight: 700, color: "#0f172a" }}>৳{Number(p.priceBDT ?? p.basePrice ?? 0).toLocaleString()}</div>
-                        {p.oldPriceBDT && Number(p.oldPriceBDT) > Number(p.priceBDT ?? p.basePrice ?? 0) ? (
-                          <div style={{ display: "flex", alignItems: "center", gap: "4px", marginTop: "2px" }}>
-                            <span style={{ fontSize: "11px", color: "#94a3b8", textDecoration: "line-through" }}>
-                              ৳{Number(p.oldPriceBDT).toLocaleString()}
-                            </span>
-                            <span style={{ fontSize: "10px", fontWeight: 700, color: "#dc2626" }}>
-                              (-{Math.round(((Number(p.oldPriceBDT) - Number(p.priceBDT ?? p.basePrice ?? 0)) / Number(p.oldPriceBDT)) * 100)}%)
-                            </span>
-                          </div>
-                        ) : (
-                          <div style={{ fontSize: "10.5px", color: "#64748b", marginTop: "2px", fontWeight: 500 }}>
-                            Fixed Regular Price
-                          </div>
-                        )}
-                        {!prodHasDiscount && p.couponCode && (
-                          <div style={{ marginTop: "3px" }}>
-                            <span style={{ background: "#fef3c7", color: "#92400e", fontSize: "9px", fontWeight: 800, padding: "1px 5px", borderRadius: "3px" }}>
-                              🎟️ {p.couponCode}
-                            </span>
-                          </div>
-                        )}
-                      </td>
-                      <td style={{ padding: "12px 16px" }}>
-                        <span
-                          style={{
-                            background: isOut ? "#fef2f2" : isLow ? "#fef3c7" : "#ecfdf5",
-                            color: isOut ? "#dc2626" : isLow ? "#b45309" : "#059669",
-                            padding: "3px 8px",
-                            borderRadius: "12px",
-                            fontSize: "11px",
-                            fontWeight: 700,
-                          }}
-                        >
-                          {p.stockCount} in factory
-                        </span>
-                      </td>
-                      <td style={{ padding: "12px 16px" }}>
-                        <span style={{ fontSize: "12px", fontWeight: 600, color: p.isActive ? "#10b981" : "#94a3b8" }}>
-                          {p.isActive ? "● Active" : "○ Inactive"}
-                        </span>
-                      </td>
-                      <td style={{ padding: "12px 16px" }}>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: "5px", minWidth: "180px" }}>
-                          {/* Offer / Flash Sale Pill */}
-                          <button
-                            type="button"
-                            onClick={() => handleQuickTogglePlacement(p.id, "isOffer")}
-                            title={p.isOffer ? "Currently in Winter Mega Flash Sale & Offers. Click to remove." : "Click to showcase in Winter Mega Flash Sale & Offers"}
-                            style={{
-                              padding: "2px 8px",
-                              borderRadius: "12px",
-                              fontSize: "10px",
-                              fontWeight: 700,
-                              cursor: "pointer",
-                              border: p.isOffer ? "1.5px solid #ef4444" : "1px dashed #cbd5e1",
-                              background: p.isOffer ? "#fee2e2" : "#f8fafc",
-                              color: p.isOffer ? "#b91c1c" : "#94a3b8",
-                              transition: "all 0.15s ease",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "3px",
-                            }}
-                          >
-                            <span>🔥</span>
-                            <span>{p.isOffer ? "Offer" : "+ Offer"}</span>
-                          </button>
-
-                          {/* New Arrival Pill */}
-                          <button
-                            type="button"
-                            onClick={() => handleQuickTogglePlacement(p.id, "isNewArrival")}
-                            title={p.isNewArrival ? "Currently in Curated New Arrivals. Click to remove." : "Click to showcase in Curated New Arrivals"}
-                            style={{
-                              padding: "2px 8px",
-                              borderRadius: "12px",
-                              fontSize: "10px",
-                              fontWeight: 700,
-                              cursor: "pointer",
-                              border: p.isNewArrival ? "1.5px solid #10b981" : "1px dashed #cbd5e1",
-                              background: p.isNewArrival ? "#d1fae5" : "#f8fafc",
-                              color: p.isNewArrival ? "#047857" : "#94a3b8",
-                              transition: "all 0.15s ease",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "3px",
-                            }}
-                          >
-                            <span>✨</span>
-                            <span>{p.isNewArrival ? "New Arrival" : "+ New"}</span>
-                          </button>
-
-                          {/* Showroom Classic Pill */}
-                          <button
-                            type="button"
-                            onClick={() => handleQuickTogglePlacement(p.id, "isShowroomClassic")}
-                            title={p.isShowroomClassic ? "Currently in Trending Showroom Classics. Click to remove." : "Click to showcase in Trending Showroom Classics"}
-                            style={{
-                              padding: "2px 8px",
-                              borderRadius: "12px",
-                              fontSize: "10px",
-                              fontWeight: 700,
-                              cursor: "pointer",
-                              border: p.isShowroomClassic ? "1.5px solid #8b5cf6" : "1px dashed #cbd5e1",
-                              background: p.isShowroomClassic ? "#ede9fe" : "#f8fafc",
-                              color: p.isShowroomClassic ? "#6d28d9" : "#94a3b8",
-                              transition: "all 0.15s ease",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "3px",
-                            }}
-                          >
-                            <span>🏛️</span>
-                            <span>{p.isShowroomClassic ? "Showroom" : "+ Classic"}</span>
-                          </button>
-                        </div>
-                      </td>
-                      <td style={{ padding: "12px 16px", textAlign: "right" }}>
-                        <div style={{ display: "flex", justifyContent: "flex-end", gap: "6px" }}>
-                          <button
-                            onClick={() => handlePreviewFromRow(p)}
-                            style={{
-                              padding: "4px 8px",
-                              background: "#f0fdf4",
-                              border: "1px solid #86efac",
-                              borderRadius: "4px",
-                              fontSize: "12px",
-                              cursor: "pointer",
-                              color: "#166534",
-                              fontWeight: 600,
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "4px",
-                            }}
-                            title="Preview product on storefront"
-                          >
-                            <Eye size={12} />
-                            Preview
-                          </button>
-                          <button
-                            onClick={() => handleOpenEditModal(p)}
-                            style={{ padding: "4px 8px", background: "#f1f5f9", border: "1px solid #cbd5e1", borderRadius: "4px", fontSize: "12px", cursor: "pointer", color: "#0f172a", fontWeight: 600 }}
-                          >
-                            Edit
-                          </button>
-                          {!p.isActive && (
-                            <button
-                              onClick={() => handleRestoreProduct(p.id, p.name)}
-                              style={{ padding: "4px 8px", background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: "4px", fontSize: "12px", cursor: "pointer", color: "#059669", fontWeight: 600 }}
-                              title="Restore to Active Storefront"
-                            >
-                              Restore
+                          <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", background: isOut ? "#fef2f2" : isLow ? "#fef3c7" : "#ecfdf5", padding: "3px 6px", borderRadius: "999px" }}>
+                            <button type="button" onClick={() => handleQuickStockAdjust(p, -1)} style={{ width: "20px", height: "20px", borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.8)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }} title="Decrease stock">
+                              <Minus size={11} />
                             </button>
-                          )}
-                          <button
-                            onClick={() => handleDeleteProduct(p.id, p.name, p.hasOrders)}
-                            style={{ padding: "4px 8px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "4px", fontSize: "12px", cursor: "pointer", color: "#dc2626", fontWeight: 600 }}
-                          >
-                            Delete
+                            <span style={{ fontSize: "11px", fontWeight: 800, color: isOut ? "#dc2626" : isLow ? "#b45309" : "#059669", minWidth: "38px", textAlign: "center" }}>
+                              {p.stockCount} qty
+                            </span>
+                            <button type="button" onClick={() => handleQuickStockAdjust(p, 1)} style={{ width: "20px", height: "20px", borderRadius: "50%", border: "none", background: "rgba(255,255,255,0.8)", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }} title="Increase stock">
+                              <Plus size={11} />
+                            </button>
+                          </div>
+                        </div>
+
+                        <div style={{ display: "flex", gap: "5px", flexWrap: "nowrap" }}>
+                          <button type="button" onClick={() => handleQuickTogglePlacement(p.id, "isOffer")} style={{ flex: 1, padding: "4px 6px", borderRadius: "6px", fontSize: "10.5px", fontWeight: 700, cursor: "pointer", border: p.isOffer ? "1px solid #ef4444" : "1px solid #e2e8f0", background: p.isOffer ? "#fee2e2" : "#f8fafc", color: p.isOffer ? "#b91c1c" : "#64748b" }}>
+                            Offer
+                          </button>
+                          <button type="button" onClick={() => handleQuickTogglePlacement(p.id, "isNewArrival")} style={{ flex: 1, padding: "4px 6px", borderRadius: "6px", fontSize: "10.5px", fontWeight: 700, cursor: "pointer", border: p.isNewArrival ? "1px solid #10b981" : "1px solid #e2e8f0", background: p.isNewArrival ? "#d1fae5" : "#f8fafc", color: p.isNewArrival ? "#047857" : "#64748b" }}>
+                            New
+                          </button>
+                          <button type="button" onClick={() => handleQuickTogglePlacement(p.id, "isShowroomClassic")} style={{ flex: 1, padding: "4px 6px", borderRadius: "6px", fontSize: "10.5px", fontWeight: 700, cursor: "pointer", border: p.isShowroomClassic ? "1px solid #8b5cf6" : "1px solid #e2e8f0", background: p.isShowroomClassic ? "#ede9fe" : "#f8fafc", color: p.isShowroomClassic ? "#6d28d9" : "#64748b" }}>
+                            Classic
                           </button>
                         </div>
-                      </td>
-                    </tr>
+
+                        <div style={{ display: "flex", gap: "6px", marginTop: "auto", paddingTop: "8px", borderTop: "1px solid #f1f5f9" }}>
+                          <button onClick={() => handlePreviewFromRow(p)} style={{ flex: 1, padding: "6px", background: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: "6px", fontSize: "12px", fontWeight: 700, color: "#15803d", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "4px" }}>
+                            <Eye size={13} /> View
+                          </button>
+                          <button onClick={() => handleOpenEditModal(p)} style={{ flex: 1, padding: "6px", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: "6px", fontSize: "12px", fontWeight: 700, color: "#1d4ed8", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: "4px" }}>
+                            <Edit3 size={13} /> Edit
+                          </button>
+                          <button onClick={() => handleDeleteProduct(p.id, p.name, p.hasOrders)} style={{ padding: "6px 10px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "6px", fontSize: "12px", fontWeight: 700, color: "#dc2626", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center" }} title="Delete product">
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
                   );
                 })}
-              </tbody>
-            </table>
-          </div>
-        )}
+              </div>
+            ) : (
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "13px" }}>
+                  <thead>
+                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e2e8f0", color: "#475569", fontWeight: 700, textTransform: "uppercase", fontSize: "11px", letterSpacing: "0.4px" }}>
+                      <th style={{ padding: "13px 14px", width: "36px" }}>
+                        <input
+                          type="checkbox"
+                          onChange={toggleSelectAll}
+                          checked={selectedIds.length === products.length && products.length > 0}
+                        />
+                      </th>
+                      <th style={{ padding: "13px 12px" }}>Product & SKU</th>
+                      <th style={{ padding: "13px 12px" }}>Category & Timber</th>
+                      <th style={{ padding: "13px 12px" }}>Price (BDT)</th>
+                      <th style={{ padding: "13px 12px" }}>Factory Stock</th>
+                      <th style={{ padding: "13px 12px" }}>Status & Showcase</th>
+                      <th style={{ padding: "13px 16px", textAlign: "right" }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {products.map((p) => {
+                      const isSelected = selectedIds.includes(p.id);
+                      const isLow = p.stockCount > 0 && p.stockCount <= 2;
+                      const isOut = p.stockCount <= 0;
+                      const price = Number(p.priceBDT ?? p.basePrice ?? 0);
+                      const oldPrice = Number(p.oldPriceBDT || 0);
+                      const prodHasDiscount = Boolean(oldPrice && oldPrice > price);
+
+                      return (
+                        <tr key={p.id} style={{ borderBottom: "1px solid #f1f5f9", background: isSelected ? "#fef2f2" : "transparent", transition: "background 0.12s ease" }}>
+                          <td style={{ padding: "12px 14px" }}>
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() => toggleSelectProduct(p.id)}
+                            />
+                          </td>
+
+                          {/* 1. Product Thumbnail + Name + SKU + Dimensions */}
+                          <td style={{ padding: "12px 12px", minWidth: "250px" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                              <img
+                                src={p.image}
+                                alt={p.name}
+                                width="48"
+                                height="48"
+                                loading="lazy"
+                                style={{ width: "48px", height: "48px", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: "8px", border: "1px solid #e2e8f0", flexShrink: 0 }}
+                              />
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ fontWeight: 700, color: "#0f172a", fontSize: "13.5px", display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
+                                  <span>{p.name}</span>
+                                  {p.badge && (
+                                    <span style={{ background: "#0f172a", color: "#ffffff", fontSize: "9px", fontWeight: 800, padding: "1px 6px", borderRadius: "4px", textTransform: "uppercase" }}>
+                                      {p.badge}
+                                    </span>
+                                  )}
+                                  {prodHasDiscount && (
+                                    <span style={{ background: "#fee2e2", color: "#dc2626", fontSize: "9.5px", fontWeight: 800, padding: "1px 6px", borderRadius: "4px" }}>
+                                      -{Math.round(((oldPrice - price) / oldPrice) * 100)}%
+                                    </span>
+                                  )}
+                                </div>
+                                <div style={{ fontSize: "11.5px", color: "#64748b", marginTop: "3px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                                  <span style={{ fontFamily: "monospace", background: "#f1f5f9", color: "#334155", padding: "1px 6px", borderRadius: "4px", fontWeight: 600 }}>
+                                    {p.sku}
+                                  </span>
+                                  <span style={{ whiteSpace: "nowrap" }}>{p.dimensions}</span>
+                                </div>
+                              </div>
+                            </div>
+                          </td>
+
+                          {/* 2. Category + Timber Pill */}
+                          <td style={{ padding: "12px 12px", minWidth: "175px" }}>
+                            <div style={{ fontWeight: 700, color: "#1e293b", fontSize: "12.5px", whiteSpace: "nowrap" }}>
+                              {p.category}
+                            </div>
+                            {p.categoryPath && (
+                              <div
+                                title={p.categoryPath}
+                                style={{ fontSize: "11px", color: "#64748b", marginTop: "2px", maxWidth: "185px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}
+                              >
+                                {p.categoryPath}
+                              </div>
+                            )}
+                            <span style={{ display: "inline-block", marginTop: "4px", background: "#f1f5f9", padding: "2px 8px", borderRadius: "5px", fontSize: "10.5px", fontWeight: 600, color: "#334155", whiteSpace: "nowrap" }}>
+                              {p.woodType}
+                            </span>
+                          </td>
+
+                          {/* 3. Price (BDT) */}
+                          <td style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>
+                            <div style={{ fontWeight: 800, color: "#0f172a", fontSize: "14px" }}>
+                              ৳{price.toLocaleString()}
+                            </div>
+                            {prodHasDiscount ? (
+                              <div style={{ fontSize: "11px", color: "#94a3b8", textDecoration: "line-through", marginTop: "2px" }}>
+                                ৳{oldPrice.toLocaleString()}
+                              </div>
+                            ) : (
+                              <div style={{ fontSize: "10.5px", color: "#64748b", marginTop: "2px" }}>
+                                Regular Price
+                              </div>
+                            )}
+                            {!prodHasDiscount && p.couponCode && (
+                              <span style={{ display: "inline-block", marginTop: "3px", background: "#fef3c7", color: "#92400e", fontSize: "9.5px", fontWeight: 800, padding: "1px 6px", borderRadius: "4px" }}>
+                                {p.couponCode}
+                              </span>
+                            )}
+                          </td>
+
+                          {/* 4. Interactive Factory Stock Stepper */}
+                          <td style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>
+                            <div
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                background: isOut ? "#fef2f2" : isLow ? "#fef3c7" : "#ecfdf5",
+                                border: `1px solid ${isOut ? "#fecaca" : isLow ? "#fde68a" : "#bbf7d0"}`,
+                                padding: "4px 6px",
+                                borderRadius: "999px",
+                              }}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => handleQuickStockAdjust(p, -1)}
+                                title="Decrease stock by 1"
+                                style={{ width: "20px", height: "20px", borderRadius: "50%", border: "none", background: "#ffffff", color: "#334155", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 2px rgba(0,0,0,0.08)" }}
+                              >
+                                <Minus size={11} />
+                              </button>
+                              <span style={{ fontSize: "11.5px", fontWeight: 800, color: isOut ? "#dc2626" : isLow ? "#b45309" : "#047857", minWidth: "46px", textAlign: "center" }}>
+                                {p.stockCount} qty
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => handleQuickStockAdjust(p, 1)}
+                                title="Increase stock by 1"
+                                style={{ width: "20px", height: "20px", borderRadius: "50%", border: "none", background: "#ffffff", color: "#334155", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 2px rgba(0,0,0,0.08)" }}
+                              >
+                                <Plus size={11} />
+                              </button>
+                            </div>
+                          </td>
+
+                          {/* 5. Status + Single-Row Showcase Toggles */}
+                          <td style={{ padding: "12px 12px", whiteSpace: "nowrap" }}>
+                            <div style={{ marginBottom: "5px" }}>
+                              <span style={{ fontSize: "11.5px", fontWeight: 700, color: p.isActive ? "#059669" : "#94a3b8" }}>
+                                {p.isActive ? "● Active" : "○ Inactive"}
+                              </span>
+                            </div>
+                            <div style={{ display: "inline-flex", gap: "5px", flexWrap: "nowrap" }}>
+                              <button
+                                type="button"
+                                onClick={() => handleQuickTogglePlacement(p.id, "isOffer")}
+                                title={p.isOffer ? "Remove from Offers" : "Add to Offers"}
+                                style={{
+                                  padding: "3px 8px",
+                                  borderRadius: "6px",
+                                  fontSize: "10.5px",
+                                  fontWeight: 700,
+                                  cursor: "pointer",
+                                  border: p.isOffer ? "1px solid #ef4444" : "1px dashed #cbd5e1",
+                                  background: p.isOffer ? "#fee2e2" : "#f8fafc",
+                                  color: p.isOffer ? "#b91c1c" : "#64748b",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "3px",
+                                }}
+                              >
+                                <Flame size={11} />
+                                <span>Offer</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleQuickTogglePlacement(p.id, "isNewArrival")}
+                                title={p.isNewArrival ? "Remove from New Arrivals" : "Add to New Arrivals"}
+                                style={{
+                                  padding: "3px 8px",
+                                  borderRadius: "6px",
+                                  fontSize: "10.5px",
+                                  fontWeight: 700,
+                                  cursor: "pointer",
+                                  border: p.isNewArrival ? "1px solid #10b981" : "1px dashed #cbd5e1",
+                                  background: p.isNewArrival ? "#d1fae5" : "#f8fafc",
+                                  color: p.isNewArrival ? "#047857" : "#64748b",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "3px",
+                                }}
+                              >
+                                <Sparkles size={11} />
+                                <span>New</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleQuickTogglePlacement(p.id, "isShowroomClassic")}
+                                title={p.isShowroomClassic ? "Remove from Showroom Classics" : "Add to Showroom Classics"}
+                                style={{
+                                  padding: "3px 8px",
+                                  borderRadius: "6px",
+                                  fontSize: "10.5px",
+                                  fontWeight: 700,
+                                  cursor: "pointer",
+                                  border: p.isShowroomClassic ? "1px solid #8b5cf6" : "1px dashed #cbd5e1",
+                                  background: p.isShowroomClassic ? "#ede9fe" : "#f8fafc",
+                                  color: p.isShowroomClassic ? "#6d28d9" : "#64748b",
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "3px",
+                                }}
+                              >
+                                <Landmark size={11} />
+                                <span>Classic</span>
+                              </button>
+                            </div>
+                          </td>
+
+                          {/* 6. Crisp Single-Row Action Buttons */}
+                          <td style={{ padding: "12px 16px", textAlign: "right", whiteSpace: "nowrap" }}>
+                            <div style={{ display: "inline-flex", justifyContent: "flex-end", gap: "6px", flexWrap: "nowrap" }}>
+                              <button
+                                onClick={() => handlePreviewFromRow(p)}
+                                style={{
+                                  padding: "6px 10px",
+                                  background: "#f0fdf4",
+                                  border: "1px solid #bbf7d0",
+                                  borderRadius: "6px",
+                                  fontSize: "12px",
+                                  cursor: "pointer",
+                                  color: "#15803d",
+                                  fontWeight: 700,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                                title="Preview product on storefront"
+                              >
+                                <Eye size={13} />
+                                <span>Preview</span>
+                              </button>
+                              <button
+                                onClick={() => handleOpenEditModal(p)}
+                                style={{
+                                  padding: "6px 10px",
+                                  background: "#eff6ff",
+                                  border: "1px solid #bfdbfe",
+                                  borderRadius: "6px",
+                                  fontSize: "12px",
+                                  cursor: "pointer",
+                                  color: "#1d4ed8",
+                                  fontWeight: 700,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                              >
+                                <Edit3 size={13} />
+                                <span>Edit</span>
+                              </button>
+                              {!p.isActive && (
+                                <button
+                                  onClick={() => handleRestoreProduct(p.id, p.name)}
+                                  style={{ padding: "6px 10px", background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: "6px", fontSize: "12px", cursor: "pointer", color: "#059669", fontWeight: 700 }}
+                                  title="Restore to Active Storefront"
+                                >
+                                  Restore
+                                </button>
+                              )}
+                              <button
+                                onClick={() => handleDeleteProduct(p.id, p.name, p.hasOrders)}
+                                style={{
+                                  padding: "6px 10px",
+                                  background: "#fef2f2",
+                                  border: "1px solid #fecaca",
+                                  borderRadius: "6px",
+                                  fontSize: "12px",
+                                  cursor: "pointer",
+                                  color: "#dc2626",
+                                  fontWeight: 700,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                  gap: "4px",
+                                }}
+                              >
+                                <Trash2 size={13} />
+                                <span>Delete</span>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
 
         {/* Pagination Strip */}
         <div style={{ padding: "14px 20px", borderTop: "1px solid #e2e8f0", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", background: "#f8fafc" }}>
