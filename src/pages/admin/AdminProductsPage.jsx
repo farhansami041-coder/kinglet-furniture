@@ -17,6 +17,14 @@ import {
   Landmark,
   SlidersHorizontal,
   Minus,
+  Tag,
+  Image as ImageIcon,
+  Layers,
+  ChevronRight,
+  ChevronLeft,
+  DollarSign,
+  Ticket,
+  X,
 } from "lucide-react";
 import { adminAuthService } from "../../utils/adminAuthService";
 import { productService } from "../../utils/productService";
@@ -44,6 +52,7 @@ export default function AdminProductsPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [viewMode, setViewMode] = useState("table"); // "table" | "grid"
+  const [modalTab, setModalTab] = useState("basic"); // "basic" | "pricing" | "media" | "visibility"
   const [toastMsg, setToastMsg] = useState(null);
 
   const showToast = (msg) => {
@@ -512,6 +521,7 @@ export default function AdminProductsPage() {
       isActive: true,
       inStock: true,
     });
+    setModalTab("basic");
     setModalError(null);
     setIsModalOpen(true);
   };
@@ -677,6 +687,7 @@ export default function AdminProductsPage() {
       isActive: p.isActive,
       inStock: p.inStock,
     });
+    setModalTab("basic");
     setModalError(null);
     setIsModalOpen(true);
   };
@@ -687,6 +698,27 @@ export default function AdminProductsPage() {
     setModalError(null);
 
     try {
+      if (!formData.name?.trim()) {
+        setModalTab("basic");
+        throw new Error("Product Name is required.");
+      }
+      if (!formData.sku?.trim()) {
+        setModalTab("basic");
+        throw new Error("SKU Code is required.");
+      }
+      if (!formData.dimensions?.trim() || !formData.finishType?.trim()) {
+        setModalTab("basic");
+        throw new Error("Finish Type and Dimensions are required.");
+      }
+      if (!formData.regularPrice || Number(formData.regularPrice) <= 0) {
+        setModalTab("pricing");
+        throw new Error("Regular Price must be greater than ৳0.");
+      }
+      if (!formData.description?.trim()) {
+        setModalTab("basic");
+        throw new Error("Craftsmanship Description is required.");
+      }
+
       const targetCatId =
         formData.childCategoryId ||
         formData.subCategoryId ||
@@ -1771,15 +1803,15 @@ export default function AdminProductsPage() {
       </div>
       )}
 
-      {/* CREATE / EDIT PRODUCT MODAL */}
+      {/* CREATE / EDIT PRODUCT STUDIO MODAL */}
       {isModalOpen && (
         <div
           style={{
             position: "fixed",
             inset: 0,
-            background: "rgba(15, 23, 42, 0.75)",
+            background: "rgba(15, 23, 42, 0.72)",
             backdropFilter: "blur(4px)",
-            zIndex: 100,
+            zIndex: 1200,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -1793,16 +1825,17 @@ export default function AdminProductsPage() {
             style={{
               background: "#ffffff",
               width: "100%",
-              maxWidth: "760px",
-              maxHeight: "calc(100vh - 32px)",
+              maxWidth: "900px",
+              maxHeight: "90vh",
               borderRadius: "16px",
               display: "flex",
               flexDirection: "column",
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.35)",
+              boxShadow: "0 25px 60px -12px rgba(15, 23, 42, 0.45)",
+              border: "1px solid #e2e8f0",
               overflow: "hidden",
             }}
           >
-            {/* Modal Fixed Header */}
+            {/* Modal Pinned Top Header */}
             <div
               style={{
                 padding: "16px 24px",
@@ -1812,64 +1845,124 @@ export default function AdminProductsPage() {
                 alignItems: "center",
                 background: "#ffffff",
                 flexShrink: 0,
+                gap: "12px",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-                <h2 style={{ fontSize: "17px", fontWeight: 800, margin: 0, color: "#0f172a" }}>
-                  {editingProduct ? `Edit "${editingProduct.name}"` : "Create New Kinglet Furniture Piece"}
-                </h2>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                <div style={{ width: "34px", height: "34px", borderRadius: "9px", background: "#fef2f2", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <Package size={18} color="#ec2226" />
+                </div>
+                <div>
+                  <h2 style={{ fontSize: "17px", fontWeight: 800, margin: 0, color: "#0f172a" }}>
+                    {editingProduct ? `Edit: ${editingProduct.name}` : "Create New Furniture Piece"}
+                  </h2>
+                  <div style={{ fontSize: "11.5px", color: "#64748b", display: "flex", alignItems: "center", gap: "8px", marginTop: "1px" }}>
+                    <span>SKU: <strong style={{ fontFamily: "monospace", color: "#334155" }}>{formData.sku || "AUTO"}</strong></span>
+                    <span>•</span>
+                    <span>Price: <strong style={{ color: "#0f172a" }}>৳{Number(formData.basePrice || formData.regularPrice || 0).toLocaleString()}</strong></span>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <button
                   type="button"
                   onClick={handlePreviewFromModal}
                   style={{
-                    padding: "4px 10px",
+                    padding: "7px 12px",
                     background: "#f0fdf4",
-                    border: "1px solid #86efac",
-                    borderRadius: "6px",
+                    border: "1px solid #bbf7d0",
+                    borderRadius: "8px",
                     fontSize: "12px",
                     fontWeight: 700,
-                    color: "#166534",
+                    color: "#15803d",
                     cursor: "pointer",
                     display: "inline-flex",
                     alignItems: "center",
                     gap: "6px",
                   }}
-                  title="Live Storefront Preview of this Product"
                 >
-                  <Eye size={13} />
-                  <span>Storefront Preview</span>
+                  <Eye size={14} />
+                  <span>Preview</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(false)}
+                  aria-label="Close modal"
+                  style={{
+                    background: "#f1f5f9",
+                    border: "1px solid #e2e8f0",
+                    width: "34px",
+                    height: "34px",
+                    borderRadius: "8px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    cursor: "pointer",
+                    color: "#475569",
+                  }}
+                >
+                  <X size={17} />
                 </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                style={{
-                  background: "#f1f5f9",
-                  border: "none",
-                  width: "32px",
-                  height: "32px",
-                  borderRadius: "50%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: "16px",
-                  cursor: "pointer",
-                  color: "#64748b",
-                  fontWeight: 700,
-                }}
-              >
-                ✕
-              </button>
+            </div>
+
+            {/* 4-Tab Studio Navigation Strip */}
+            <div
+              style={{
+                display: "flex",
+                gap: "4px",
+                padding: "10px 24px",
+                background: "#f8fafc",
+                borderBottom: "1px solid #e2e8f0",
+                overflowX: "auto",
+                flexShrink: 0,
+              }}
+            >
+              {[
+                { id: "basic", label: "1. Basic Info & Specs", Icon: SlidersHorizontal },
+                { id: "pricing", label: "2. Pricing & Coupons", Icon: DollarSign },
+                { id: "media", label: "3. Images & Badges", Icon: ImageIcon },
+                { id: "visibility", label: "4. Showcase & Publish", Icon: Layers },
+              ].map(({ id, label, Icon }) => {
+                const isActive = modalTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setModalTab(id)}
+                    style={{
+                      padding: "8px 14px",
+                      borderRadius: "8px",
+                      border: isActive ? "1px solid #cbd5e1" : "1px solid transparent",
+                      background: isActive ? "#ffffff" : "transparent",
+                      color: isActive ? "#0f172a" : "#64748b",
+                      fontSize: "12.5px",
+                      fontWeight: isActive ? 700 : 600,
+                      cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "7px",
+                      whiteSpace: "nowrap",
+                      boxShadow: isActive ? "0 1px 3px rgba(15,23,42,0.08)" : "none",
+                    }}
+                  >
+                    <Icon size={14} color={isActive ? "#ec2226" : "#64748b"} />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             {modalError && (
-              <div style={{ margin: "14px 24px 0", padding: "10px 14px", background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", borderRadius: "8px", fontSize: "13px", flexShrink: 0 }}>
+              <div style={{ margin: "12px 24px 0", padding: "10px 14px", background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c", borderRadius: "8px", fontSize: "13px", fontWeight: 600, flexShrink: 0 }}>
                 {modalError}
               </div>
             )}
 
             <form
               onSubmit={handleSaveProduct}
+              noValidate
               style={{
                 display: "flex",
                 flexDirection: "column",
@@ -1879,1070 +1972,704 @@ export default function AdminProductsPage() {
               }}
             >
               {/* Scrollable Form Body */}
-              <div
-                style={{
-                  padding: "20px 24px",
-                  overflowY: "auto",
-                  flex: "1 1 auto",
-                }}
-              >
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "16px" }}>
-                <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>Product Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box" }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>SKU Code *</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.sku}
-                    onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
-                    style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box" }}
-                  />
-                </div>
-              </div>
+              <div style={{ padding: "20px 24px", overflowY: "auto", flex: "1 1 auto" }}>
 
-              {/* Category Hierarchy Selection (3-Tier: Parent -> Subcategory -> Child Category) */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px", marginBottom: "12px" }}>
-                {/* 1. Parent Category */}
-                <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#1e293b", marginBottom: "4px" }}>
-                    1. Parent Category (মেইন ক্যাটাগরি) *
-                  </label>
-                  <select
-                    value={formData.parentCategoryId || ""}
-                    onChange={(e) => handleParentCategoryChange(e.target.value)}
-                    style={{
-                      width: "100%",
-                      padding: "8px 10px",
-                      border: "1.5px solid #2563eb",
-                      borderRadius: "6px",
-                      fontSize: "13px",
-                      fontWeight: 700,
-                      color: "#1e3a8a",
-                      background: "#eff6ff",
-                      boxSizing: "border-box",
-                      cursor: "pointer",
-                      outline: "none",
-                    }}
-                  >
-                    {parentCategories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        📁 {c.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* 2. Subcategory */}
-                <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#1e293b", marginBottom: "4px" }}>
-                    2. Subcategory (সাব-ক্যাটাগরি) *
-                  </label>
-                  <select
-                    value={formData.subCategoryId || ""}
-                    onChange={(e) => handleSubCategoryChange(e.target.value)}
-                    disabled={currentSubcategories.length === 0}
-                    style={{
-                      width: "100%",
-                      padding: "8px 10px",
-                      border: currentSubcategories.length === 0 ? "1px solid #cbd5e1" : "1.5px solid #059669",
-                      borderRadius: "6px",
-                      fontSize: "13px",
-                      fontWeight: 700,
-                      color: currentSubcategories.length === 0 ? "#94a3b8" : "#065f46",
-                      background: currentSubcategories.length === 0 ? "#f8fafc" : "#ecfdf5",
-                      boxSizing: "border-box",
-                      cursor: currentSubcategories.length === 0 ? "not-allowed" : "pointer",
-                      outline: "none",
-                    }}
-                  >
-                    {currentSubcategories.length > 0 ? (
-                      <>
-                        {currentSubcategories.map((sc) => (
-                          <option key={sc.id} value={sc.id}>
-                            📂 {sc.name}
-                          </option>
-                        ))}
-                      </>
-                    ) : (
-                      <option value="">(No Subcategories)</option>
-                    )}
-                  </select>
-                </div>
-
-                {/* 3. Child Category / Specific Type */}
-                <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#1e293b", marginBottom: "4px" }}>
-                    3. Child Category (চাইল্ড ক্যাটাগরি / ধরন)
-                  </label>
-                  <select
-                    value={formData.childCategoryId || ""}
-                    onChange={(e) => handleChildCategoryChange(e.target.value)}
-                    disabled={currentChildCategories.length === 0}
-                    style={{
-                      width: "100%",
-                      padding: "8px 10px",
-                      border: currentChildCategories.length === 0 ? "1px solid #cbd5e1" : "1.5px solid #d97706",
-                      borderRadius: "6px",
-                      fontSize: "13px",
-                      fontWeight: 700,
-                      color: currentChildCategories.length === 0 ? "#94a3b8" : "#92400e",
-                      background: currentChildCategories.length === 0 ? "#f8fafc" : "#fffbeb",
-                      boxSizing: "border-box",
-                      cursor: currentChildCategories.length === 0 ? "not-allowed" : "pointer",
-                      outline: "none",
-                    }}
-                  >
-                    {currentChildCategories.length > 0 ? (
-                      <>
-                        <option value="">-- All {selectedSubObj?.name || "Items"} (General) --</option>
-                        {currentChildCategories.map((ch) => (
-                          <option key={ch.id} value={ch.id}>
-                            🏷️ {ch.name}
-                          </option>
-                        ))}
-                      </>
-                    ) : (
-                      <option value="">(No specific sub-types)</option>
-                    )}
-                  </select>
-                </div>
-              </div>
-
-              {/* Craftsmanship & Materials Specifications Section */}
-              <div
-                style={{
-                  background: "#f8fafc",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "8px",
-                  padding: "14px 16px",
-                  marginBottom: "14px",
-                }}
-              >
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px", flexWrap: "wrap", gap: "6px" }}>
-                  <label style={{ fontSize: "13px", fontWeight: 800, color: "#0f172a", display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span>🪵 Craftsmanship & Materials Specifications</span>
-                    <span style={{ fontSize: "11px", fontWeight: 600, color: "#2563eb", background: "#dbeafe", padding: "1px 7px", borderRadius: "4px" }}>
-                      Live PDP Specs
-                    </span>
-                  </label>
-                  <span style={{ fontSize: "11px", color: "#64748b" }}>
-                    Reflects directly in "Craftsmanship & Materials" table on Product Page
-                  </span>
-                </div>
-
-                {/* Row 1: Timber, Dimensions, Finish */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px", marginBottom: "10px" }}>
-                  {/* Authentic Timber Selection */}
-                  <div>
-                    <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>
-                      Primary Timber (কাঁচামাল / কাঠ) *
-                    </label>
-                    <select
-                      value={formData.primaryMaterial}
-                      onChange={(e) => setFormData({ ...formData, primaryMaterial: e.target.value })}
-                      style={{
-                        width: "100%",
-                        padding: "8px 10px",
-                        border: "1px solid #cbd5e1",
-                        borderRadius: "6px",
-                        fontSize: "13px",
-                        background: "#fff",
-                        boxSizing: "border-box",
-                        outline: "none",
-                      }}
-                    >
-                      {AUTHENTIC_WOODS.map((w) => (
-                        <option key={w} value={w}>{w}</option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Finish Type */}
-                  <div>
-                    <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>
-                      Finish Type (পলিশ ও ফিনিশিং) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.finishType}
-                      onChange={(e) => setFormData({ ...formData, finishType: e.target.value })}
-                      placeholder="e.g. High-Gloss Italian PU"
-                      style={{
-                        width: "100%",
-                        padding: "8px 10px",
-                        border: "1px solid #cbd5e1",
-                        borderRadius: "6px",
-                        fontSize: "13px",
-                        background: "#fff",
-                        boxSizing: "border-box",
-                        outline: "none",
-                      }}
-                    />
-                  </div>
-
-                  {/* Dimensions */}
-                  <div>
-                    <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>
-                      Dimensions (L × W × H পরিমাপ) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.dimensions}
-                      onChange={(e) => setFormData({ ...formData, dimensions: e.target.value })}
-                      placeholder="e.g. 6.5 ft x 6.0 ft (King Size)"
-                      style={{
-                        width: "100%",
-                        padding: "8px 10px",
-                        border: "1px solid #cbd5e1",
-                        borderRadius: "6px",
-                        fontSize: "13px",
-                        background: "#fff",
-                        boxSizing: "border-box",
-                        outline: "none",
-                      }}
-                    />
-                  </div>
-                </div>
-
-                {/* Row 2: Hardware & Seasoning Method */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                  {/* Hardware */}
-                  <div>
-                    <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>
-                      Hardware & Fittings (হার্ডওয়্যার ও ফিটিংস) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.hardware}
-                      onChange={(e) => setFormData({ ...formData, hardware: e.target.value })}
-                      placeholder="e.g. Hydraulic Soft-Closing German Fittings"
-                      style={{
-                        width: "100%",
-                        padding: "8px 10px",
-                        border: "1px solid #cbd5e1",
-                        borderRadius: "6px",
-                        fontSize: "13px",
-                        background: "#fff",
-                        boxSizing: "border-box",
-                        outline: "none",
-                      }}
-                    />
-                  </div>
-
-                  {/* Seasoning Method */}
-                  <div>
-                    <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>
-                      Seasoning Method (সিজনিং ও ট্রিটমেন্ট পদ্ধতি) *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={formData.seasoningMethod}
-                      onChange={(e) => setFormData({ ...formData, seasoningMethod: e.target.value })}
-                      placeholder="e.g. Chemical vacuum-pressure impregnation + Kiln dried (10% moisture)"
-                      style={{
-                        width: "100%",
-                        padding: "8px 10px",
-                        border: "1px solid #cbd5e1",
-                        borderRadius: "6px",
-                        fontSize: "13px",
-                        background: "#fff",
-                        boxSizing: "border-box",
-                        outline: "none",
-                      }}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Live Category Hierarchy Breadcrumb Chip */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: "6px",
-                  fontSize: "11.5px",
-                  color: "#475569",
-                  background: "#f1f5f9",
-                  border: "1px solid #e2e8f0",
-                  borderRadius: "6px",
-                  padding: "6px 12px",
-                  marginBottom: "16px",
-                  flexWrap: "wrap",
-                }}
-              >
-                <span style={{ color: "#64748b", fontWeight: 600 }}>Active Storefront Placement:</span>
-                <span style={{ fontWeight: 800, color: "#1d4ed8", background: "#dbeafe", padding: "1px 6px", borderRadius: "3px" }}>
-                  📁 {selectedParentObj?.name || "Parent Category"}
-                </span>
-                <span style={{ color: "#94a3b8" }}>➔</span>
-                <span style={{ fontWeight: 800, color: selectedSubObj ? "#047857" : "#475569", background: selectedSubObj ? "#d1fae5" : "#e2e8f0", padding: "1px 6px", borderRadius: "3px" }}>
-                  📂 {selectedSubObj ? selectedSubObj.name : "(No Subcategory)"}
-                </span>
-                {selectedChildObj ? (
-                  <>
-                    <span style={{ color: "#94a3b8" }}>➔</span>
-                    <span style={{ fontWeight: 800, color: "#92400e", background: "#fef3c7", padding: "1px 6px", borderRadius: "3px" }}>
-                      🏷️ {selectedChildObj.name}
-                    </span>
-                  </>
-                ) : (
-                  <span style={{ fontSize: "11px", color: "#64748b", fontStyle: "italic" }}>
-                    (All {selectedSubObj?.name || selectedParentObj?.name || "Items"})
-                  </span>
-                )}
-              </div>
-
-              {/* MASTER PRICING & DISCOUNT CONTROLLER */}
-              <div
-                style={{
-                  background: "#f8fafc",
-                  border: "1.5px solid #e2e8f0",
-                  borderRadius: "10px",
-                  padding: "16px 18px",
-                  marginBottom: "18px",
-                }}
-              >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
-                  <div>
-                    <div style={{ fontSize: "13px", fontWeight: 800, color: "#0f172a", display: "flex", alignItems: "center", gap: "6px" }}>
-                      <span>💰</span> Pricing, Discount &amp; Coupon Strategy (মূল্য ও ছাড় নির্ধারণ)
-                    </div>
-                    <div style={{ fontSize: "11.5px", color: "#64748b", marginTop: "2px" }}>
-                      Set a fixed regular price, or apply an automatic percentage % discount, and attach coupon offers.
-                    </div>
-                  </div>
-                </div>
-
-                {/* 1. Regular / Fixed Price & Mode Selection */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "14px" }}>
-                  <div>
-                    <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>
-                      Regular / Fixed Price (রেগুলার মূল্য - ৳) *
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min="1"
-                      value={formData.regularPrice || ""}
-                      onChange={(e) => handleRegularPriceChange(e.target.value)}
-                      placeholder="e.g. 31000"
-                      style={{
-                        width: "100%",
-                        padding: "9px 12px",
-                        border: "1.5px solid #cbd5e1",
-                        borderRadius: "6px",
-                        fontSize: "14px",
-                        fontWeight: 700,
-                        color: "#0f172a",
-                        boxSizing: "border-box",
-                      }}
-                    />
-                  </div>
-
-                  {/* Discount Strategy Mode Selection */}
-                  <div>
-                    <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>
-                      Pricing / Discount Option (ডিসকাউন্ট অপশন)
-                    </label>
-                    <div style={{ display: "flex", gap: "6px" }}>
-                      <button
-                        type="button"
-                        onClick={() => handleSetDiscountMode("NONE")}
-                        style={{
-                          flex: 1,
-                          padding: "8px 4px",
-                          fontSize: "11px",
-                          fontWeight: 700,
-                          borderRadius: "6px",
-                          cursor: "pointer",
-                          border: formData.discountMode === "NONE" ? "1.5px solid #10b981" : "1px solid #cbd5e1",
-                          background: formData.discountMode === "NONE" ? "#ecfdf5" : "#ffffff",
-                          color: formData.discountMode === "NONE" ? "#047857" : "#475569",
-                          transition: "all 0.15s ease",
-                        }}
-                      >
-                        🏷️ Fixed Price
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSetDiscountMode("PERCENT")}
-                        style={{
-                          flex: 1,
-                          padding: "8px 4px",
-                          fontSize: "11px",
-                          fontWeight: 700,
-                          borderRadius: "6px",
-                          cursor: "pointer",
-                          border: formData.discountMode === "PERCENT" ? "1.5px solid #ef4444" : "1px solid #cbd5e1",
-                          background: formData.discountMode === "PERCENT" ? "#fef2f2" : "#ffffff",
-                          color: formData.discountMode === "PERCENT" ? "#b91c1c" : "#475569",
-                          transition: "all 0.15s ease",
-                        }}
-                      >
-                        🔥 % Discount
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleSetDiscountMode("CUSTOM")}
-                        style={{
-                          flex: 1,
-                          padding: "8px 4px",
-                          fontSize: "11px",
-                          fontWeight: 700,
-                          borderRadius: "6px",
-                          cursor: "pointer",
-                          border: formData.discountMode === "CUSTOM" ? "1.5px solid #8b5cf6" : "1px solid #cbd5e1",
-                          background: formData.discountMode === "CUSTOM" ? "#f5f3ff" : "#ffffff",
-                          color: formData.discountMode === "CUSTOM" ? "#6d28d9" : "#475569",
-                          transition: "all 0.15s ease",
-                        }}
-                      >
-                        💵 Custom
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 2. Mode Sub-Controls */}
-                {formData.discountMode === "NONE" && (
-                  <div
-                    style={{
-                      background: formData.couponCode ? "#fffbeb" : "#ecfdf5",
-                      border: formData.couponCode ? "1px solid #fde68a" : "1px solid #a7f3d0",
-                      borderRadius: "6px",
-                      padding: "10px 14px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      marginBottom: "12px",
-                      gap: "10px",
-                    }}
-                  >
-                    <div style={{ fontSize: "12px", color: formData.couponCode ? "#92400e" : "#065f46" }}>
-                      <strong>Fixed Regular Price:</strong> ৳{Number(formData.regularPrice || 0).toLocaleString()} (No strikethrough price shown).
-                      {formData.couponCode && (
-                        <span> + 🎟️ Coupon <strong>{formData.couponCode}</strong> can be applied at checkout for additional savings!</span>
-                      )}
-                    </div>
-                    <span
-                      style={{
-                        fontSize: "11px",
-                        fontWeight: 800,
-                        background: formData.couponCode ? "#f59e0b" : "#10b981",
-                        color: "#fff",
-                        padding: "2px 8px",
-                        borderRadius: "10px",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {formData.couponCode ? "FIXED + COUPON" : "FIXED (NO DISCOUNT)"}
-                    </span>
-                  </div>
-                )}
-
-                {formData.discountMode === "PERCENT" && (
-                  <div
-                    style={{
-                      background: "#fff1f2",
-                      border: "1px solid #fecaca",
-                      borderRadius: "8px",
-                      padding: "12px 14px",
-                      marginBottom: "12px",
-                    }}
-                  >
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px", flexWrap: "wrap", gap: "8px" }}>
-                      <label style={{ fontSize: "12px", fontWeight: 700, color: "#991b1b" }}>
-                        Discount Percentage (% ছাড় দিন):
-                      </label>
-                      <div style={{ display: "flex", gap: "4px" }}>
-                        {[5, 10, 12, 15, 17, 20, 25].map((pct) => (
-                          <button
-                            key={pct}
-                            type="button"
-                            onClick={() => handleSetDiscountPercent(pct)}
-                            style={{
-                              padding: "2px 8px",
-                              borderRadius: "4px",
-                              fontSize: "10.5px",
-                              fontWeight: 700,
-                              cursor: "pointer",
-                              border: Number(formData.discountPercent) === pct ? "1.5px solid #ef4444" : "1px solid #fca5a5",
-                              background: Number(formData.discountPercent) === pct ? "#ef4444" : "#ffffff",
-                              color: Number(formData.discountPercent) === pct ? "#ffffff" : "#b91c1c",
-                            }}
-                          >
-                            {pct}%
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div style={{ display: "grid", gridTemplateColumns: "110px 1fr", gap: "12px", alignItems: "center" }}>
-                      <div style={{ position: "relative" }}>
-                        <input
-                          type="number"
-                          min="1"
-                          max="90"
-                          value={formData.discountPercent || ""}
-                          onChange={(e) => handleSetDiscountPercent(e.target.value)}
-                          style={{
-                            width: "100%",
-                            padding: "7px 22px 7px 10px",
-                            border: "1.5px solid #ef4444",
-                            borderRadius: "6px",
-                            fontSize: "13px",
-                            fontWeight: 800,
-                            color: "#991b1b",
-                            boxSizing: "border-box",
-                          }}
-                        />
-                        <span style={{ position: "absolute", right: "8px", top: "7px", fontSize: "12px", fontWeight: 800, color: "#ef4444" }}>%</span>
-                      </div>
-
-                      <div style={{ fontSize: "12px", color: "#991b1b", lineHeight: "1.4" }}>
-                        Regular: <strong>৳{Number(formData.regularPrice || 0).toLocaleString()}</strong>
-                        {" → "}
-                        <span style={{ color: "#dc2626", fontWeight: 800 }}>{formData.discountPercent}% OFF (Save ৳{(Number(formData.oldPrice || 0) - Number(formData.basePrice || 0)).toLocaleString()})</span>
-                        {" → "}
-                        Customer Pays: <strong style={{ color: "#166534", fontSize: "14px" }}>৳{Number(formData.basePrice || 0).toLocaleString()}</strong>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {formData.discountMode === "CUSTOM" && (
-                  <div
-                    style={{
-                      background: "#f5f3ff",
-                      border: "1px solid #ddd6fe",
-                      borderRadius: "8px",
-                      padding: "12px 14px",
-                      marginBottom: "12px",
-                    }}
-                  >
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", alignItems: "center" }}>
+                {/* ====================================================== */}
+                {/* TAB 1: BASIC INFO, CATEGORY & CRAFTSMANSHIP SPECS      */}
+                {/* ====================================================== */}
+                {modalTab === "basic" && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+                    {/* Identity & Stock Row */}
+                    <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: "14px", alignItems: "end" }}>
                       <div>
-                        <label style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#6d28d9", marginBottom: "3px" }}>
-                          Final Customer Selling Price (বিক্রয়মূল্য - ৳) *
+                        <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "5px" }}>
+                          Product Name *
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Woodora Luxury Mahogany Bed"
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          style={{ width: "100%", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "13px", boxSizing: "border-box", outline: "none" }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "5px" }}>
+                          SKU Code *
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.sku}
+                          onChange={(e) => setFormData({ ...formData, sku: e.target.value })}
+                          style={{ width: "100%", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "13px", fontFamily: "monospace", boxSizing: "border-box", outline: "none" }}
+                        />
+                      </div>
+                      <div>
+                        <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "5px" }}>
+                          {editingProduct ? "Stock Qty" : "Initial Stock"}
                         </label>
                         <input
                           type="number"
-                          required
-                          min="1"
-                          value={formData.basePrice || ""}
-                          onChange={(e) => handleCustomSellingPriceChange(e.target.value)}
-                          style={{
-                            width: "100%",
-                            padding: "7px 10px",
-                            border: "1.5px solid #8b5cf6",
-                            borderRadius: "6px",
-                            fontSize: "13px",
-                            fontWeight: 800,
-                            color: "#6d28d9",
-                            boxSizing: "border-box",
-                          }}
+                          min="0"
+                          value={editingProduct ? formData.stockCount : formData.initialStock}
+                          onChange={(e) =>
+                            editingProduct
+                              ? setFormData({ ...formData, stockCount: e.target.value })
+                              : setFormData({ ...formData, initialStock: e.target.value })
+                          }
+                          style={{ width: "100%", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "13px", fontWeight: 700, boxSizing: "border-box", outline: "none" }}
                         />
                       </div>
+                    </div>
 
-                      <div style={{ fontSize: "12px", color: "#5b21b6" }}>
-                        <div>Strikethrough Price: <strong>৳{Number(formData.oldPrice || 0).toLocaleString()}</strong></div>
-                        <div style={{ marginTop: "2px", color: "#7c3aed", fontWeight: 700 }}>
-                          Calculated: {formData.discountPercent}% OFF (Save ৳{(Number(formData.oldPrice || 0) - Number(formData.basePrice || 0)).toLocaleString()})
+                    {/* 3-Tier Category Selection (Perfectly Aligned Row) */}
+                    <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px", flexWrap: "wrap", gap: "8px" }}>
+                        <span style={{ fontSize: "12.5px", fontWeight: 800, color: "#0f172a" }}>Category Placement</span>
+                        <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11.5px", color: "#475569" }}>
+                          <span style={{ fontWeight: 700, color: "#1d4ed8", background: "#dbeafe", padding: "2px 8px", borderRadius: "4px" }}>
+                            {selectedParentObj?.name || "Parent"}
+                          </span>
+                          <ChevronRight size={12} color="#94a3b8" />
+                          <span style={{ fontWeight: 700, color: selectedSubObj ? "#047857" : "#64748b", background: selectedSubObj ? "#d1fae5" : "#e2e8f0", padding: "2px 8px", borderRadius: "4px" }}>
+                            {selectedSubObj ? selectedSubObj.name : "None"}
+                          </span>
+                          {selectedChildObj && (
+                            <>
+                              <ChevronRight size={12} color="#94a3b8" />
+                              <span style={{ fontWeight: 700, color: "#92400e", background: "#fef3c7", padding: "2px 8px", borderRadius: "4px" }}>
+                                {selectedChildObj.name}
+                              </span>
+                            </>
+                          )}
                         </div>
                       </div>
-                    </div>
-                  </div>
-                )}
 
-                {/* 3. Coupon Offer Attachment - STRICTLY FIXED PRICE ONLY */}
-                <div style={{ marginTop: "12px", paddingTop: "12px", borderTop: "1px dashed #cbd5e1" }}>
-                  {formData.discountMode === "NONE" ? (
-                    <>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
-                        <label style={{ fontSize: "12px", fontWeight: 700, color: "#334155", display: "flex", alignItems: "center", gap: "5px" }}>
-                          <span>🎟️</span> Promotional Coupon Offer (কুপন অফার সংযুক্তকরণ)
-                        </label>
-                        <span style={{ fontSize: "11px", color: "#059669", fontWeight: 700 }}>Fixed Price Only</span>
-                      </div>
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", alignItems: "center" }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", alignItems: "end" }}>
                         <div>
-                          <input
-                            type="text"
-                            list="coupon-code-presets"
-                            value={formData.couponCode || ""}
-                            onChange={(e) => setFormData({ ...formData, couponCode: e.target.value.toUpperCase() })}
-                            placeholder="কুপন কোড লিখুন বা ড্রপডাউন সিলেক্ট করুন (e.g. KINGLET15)"
+                          <label style={{ display: "block", fontSize: "11.5px", fontWeight: 700, color: "#334155", marginBottom: "4px", whiteSpace: "nowrap" }}>
+                            1. Parent Category *
+                          </label>
+                          <select
+                            value={formData.parentCategoryId || ""}
+                            onChange={(e) => handleParentCategoryChange(e.target.value)}
+                            style={{ width: "100%", padding: "9px 10px", border: "1.5px solid #2563eb", borderRadius: "7px", fontSize: "13px", fontWeight: 600, color: "#1e3a8a", background: "#eff6ff", boxSizing: "border-box", outline: "none" }}
+                          >
+                            {parentCategories.map((c) => (
+                              <option key={c.id} value={c.id}>{c.name}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "11.5px", fontWeight: 700, color: "#334155", marginBottom: "4px", whiteSpace: "nowrap" }}>
+                            2. Subcategory *
+                          </label>
+                          <select
+                            value={formData.subCategoryId || ""}
+                            onChange={(e) => handleSubCategoryChange(e.target.value)}
+                            disabled={currentSubcategories.length === 0}
                             style={{
                               width: "100%",
-                              padding: "8px 12px",
-                              border: formData.couponCode ? "1.5px solid #f59e0b" : "1.5px solid #cbd5e1",
-                              borderRadius: "6px",
-                              fontSize: "12px",
-                              background: formData.couponCode ? "#fffbeb" : "#fff",
-                              color: formData.couponCode ? "#92400e" : "#0f172a",
-                              fontWeight: formData.couponCode ? 800 : 500,
-                              outline: "none",
+                              padding: "9px 10px",
+                              border: currentSubcategories.length === 0 ? "1px solid #cbd5e1" : "1.5px solid #059669",
+                              borderRadius: "7px",
+                              fontSize: "13px",
+                              fontWeight: 600,
+                              color: currentSubcategories.length === 0 ? "#94a3b8" : "#065f46",
+                              background: currentSubcategories.length === 0 ? "#f1f5f9" : "#ecfdf5",
                               boxSizing: "border-box",
-                            }}
-                          />
-                          <datalist id="coupon-code-presets">
-                            <option value="KINGLET15">KINGLET15 (Save 15% Extra on orders over ৳50,000)</option>
-                            <option value="KINGLET10">KINGLET10 (Save 10% Extra on orders over ৳20,000)</option>
-                            <option value="KINGLET2026">KINGLET2026 (Flat ৳2,000 Off on orders over ৳40,000)</option>
-                            <option value="EIDSPECIAL">EIDSPECIAL (Special 10% Eid Discount)</option>
-                            <option value="NEWYEAR">NEWYEAR (Special New Year Discount)</option>
-                          </datalist>
-                        </div>
-
-                        <div style={{ fontSize: "11px", color: "#64748b" }}>
-                          {formData.couponCode ? (
-                            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                              <span style={{ color: "#b45309", fontWeight: 700 }}>
-                                ✓ Active Coupon: <strong>{formData.couponCode}</strong>
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => setFormData({ ...formData, couponCode: "" })}
-                                style={{
-                                  background: "none",
-                                  border: "none",
-                                  color: "#ef4444",
-                                  fontSize: "11px",
-                                  fontWeight: 700,
-                                  cursor: "pointer",
-                                  textDecoration: "underline",
-                                  padding: 0,
-                                }}
-                              >
-                                Remove
-                              </button>
-                            </div>
-                          ) : (
-                            "কুপন কোড দিলে কাস্টমার প্রোডাক্ট পেইজে ১-ক্লিক 'Copy Coupon' ব্যানার দেখতে পাবে।"
-                          )}
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    <div
-                      style={{
-                        background: "#f8fafc",
-                        border: "1px dashed #cbd5e1",
-                        borderRadius: "8px",
-                        padding: "10px 14px",
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "10px",
-                      }}
-                    >
-                      <span style={{ fontSize: "18px" }}>🏷️</span>
-                      <div style={{ fontSize: "12px", color: "#64748b", lineHeight: "1.4" }}>
-                        <strong style={{ color: "#334155" }}>কুপন অপশন প্রযোজ্য নয়:</strong> কুপন শুধুমাত্র Fixed Price প্রোডাক্টের জন্য প্রযোজ্য। ডিসকাউন্ট যুক্ত প্রোডাক্টে কোনো কুপন অপশন থাকবে না।
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Product Badges & Discount Overlay Section */}
-              {(() => {
-                const baseNum = Number(formData.basePrice) || 0;
-                const oldNum = (formData.discountMode !== "NONE" && formData.oldPrice) ? Number(formData.oldPrice) : 0;
-                const modalDiscount = (baseNum > 0 && oldNum > baseNum)
-                  ? Math.round(((oldNum - baseNum) / oldNum) * 100)
-                  : 0;
-
-                return (
-                  <div
-                    style={{
-                      background: "#f8fafc",
-                      border: "1px solid #e2e8f0",
-                      borderRadius: "10px",
-                      padding: "14px 16px",
-                      marginBottom: "16px",
-                    }}
-                  >
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "12px" }}>
-                      <div>
-                        <div style={{ fontSize: "12px", fontWeight: 800, color: "#0f172a", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                          🏷️ Product Badges (Storefront Card Overlays)
-                        </div>
-                        <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>
-                          Control the top-left badges shown over the product photo on the website.
-                        </div>
-                      </div>
-
-                      {/* Live Preview Box */}
-                      <div
-                        style={{
-                          background: "#ffffff",
-                          border: "1px solid #cbd5e1",
-                          borderRadius: "8px",
-                          padding: "6px 12px",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: "4px",
-                          alignItems: "flex-start",
-                          boxShadow: "0 1px 3px rgba(0,0,0,0.05)",
-                          minWidth: "120px",
-                        }}
-                      >
-                        <span style={{ fontSize: "9px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-                          Live Preview
-                        </span>
-                        <div style={{ display: "flex", flexDirection: "column", gap: "4px", width: "100%" }}>
-                          {modalDiscount > 0 ? (
-                            <span
-                              style={{
-                                background: "linear-gradient(135deg, #ff2e34 0%, #ec2226 100%)",
-                                color: "#ffffff",
-                                fontSize: "10px",
-                                fontWeight: 800,
-                                padding: "2px 7px",
-                                borderRadius: "5px",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "3px",
-                                alignSelf: "flex-start",
-                                boxShadow: "0 2px 6px rgba(236, 34, 38, 0.35)",
-                              }}
-                            >
-                              🔥 {modalDiscount}% OFF
-                            </span>
-                          ) : null}
-
-                          {formData.badge ? (
-                            <span
-                              style={{
-                                background: "rgba(15, 23, 42, 0.9)",
-                                color: "#ffffff",
-                                fontSize: "9.5px",
-                                fontWeight: 800,
-                                padding: "2px 6px",
-                                borderRadius: "5px",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                letterSpacing: "0.5px",
-                                textTransform: "uppercase",
-                                alignSelf: "flex-start",
-                              }}
-                            >
-                              {formData.badge}
-                            </span>
-                          ) : null}
-
-                          {!formData.badge && modalDiscount === 0 && (
-                            <span style={{ fontSize: "11px", color: "#94a3b8", fontStyle: "italic" }}>
-                              (No active badges)
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Custom Badge Tag Input */}
-                    <div style={{ marginBottom: "10px" }}>
-                      <label style={{ display: "block", fontSize: "11px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>
-                        Custom Badge Tag (Dark Pill Badge)
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.badge || ""}
-                        onChange={(e) => setFormData({ ...formData, badge: e.target.value })}
-                        placeholder="e.g. HOT, BESTSELLER, NEW, GRAND ENTRY, MANAGING DIRECTOR"
-                        style={{
-                          width: "100%",
-                          padding: "8px 12px",
-                          border: "1px solid #cbd5e1",
-                          borderRadius: "6px",
-                          fontSize: "13px",
-                          fontWeight: 600,
-                          boxSizing: "border-box",
-                          background: "#ffffff",
-                        }}
-                      />
-                    </div>
-
-                    {/* Quick Preset Buttons */}
-                    <div>
-                      <div style={{ fontSize: "11px", fontWeight: 600, color: "#64748b", marginBottom: "6px" }}>
-                        Quick Select Presets (Click to set):
-                      </div>
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                        {["HOT", "BESTSELLER", "NEW", "GRAND ENTRY", "MANAGING DIRECTOR", "POPULAR", "LIMITED", "EXCLUSIVE"].map((tag) => {
-                          const isSelected = (formData.badge || "").trim().toUpperCase() === tag;
-                          return (
-                            <button
-                              key={tag}
-                              type="button"
-                              onClick={() => setFormData({ ...formData, badge: tag })}
-                              style={{
-                                padding: "4px 9px",
-                                borderRadius: "6px",
-                                fontSize: "11px",
-                                fontWeight: 700,
-                                cursor: "pointer",
-                                border: isSelected ? "1px solid #0f172a" : "1px solid #cbd5e1",
-                                background: isSelected ? "#0f172a" : "#ffffff",
-                                color: isSelected ? "#ffffff" : "#334155",
-                                transition: "all 0.15s ease",
-                              }}
-                            >
-                              {tag}
-                            </button>
-                          );
-                        })}
-                        {formData.badge && (
-                          <button
-                            type="button"
-                            onClick={() => setFormData({ ...formData, badge: "" })}
-                            style={{
-                              padding: "4px 9px",
-                              borderRadius: "6px",
-                              fontSize: "11px",
-                              fontWeight: 700,
-                              cursor: "pointer",
-                              border: "1px dashed #ef4444",
-                              background: "#fef2f2",
-                              color: "#dc2626",
+                              outline: "none",
                             }}
                           >
-                            ✕ Clear Badge
-                          </button>
-                        )}
+                            {currentSubcategories.length > 0 ? (
+                              currentSubcategories.map((sc) => (
+                                <option key={sc.id} value={sc.id}>{sc.name}</option>
+                              ))
+                            ) : (
+                              <option value="">No subcategories</option>
+                            )}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "11.5px", fontWeight: 700, color: "#334155", marginBottom: "4px", whiteSpace: "nowrap" }}>
+                            3. Child Category
+                          </label>
+                          <select
+                            value={formData.childCategoryId || ""}
+                            onChange={(e) => handleChildCategoryChange(e.target.value)}
+                            disabled={currentChildCategories.length === 0}
+                            style={{
+                              width: "100%",
+                              padding: "9px 10px",
+                              border: currentChildCategories.length === 0 ? "1px solid #cbd5e1" : "1.5px solid #d97706",
+                              borderRadius: "7px",
+                              fontSize: "13px",
+                              fontWeight: 600,
+                              color: currentChildCategories.length === 0 ? "#94a3b8" : "#92400e",
+                              background: currentChildCategories.length === 0 ? "#f1f5f9" : "#fffbeb",
+                              boxSizing: "border-box",
+                              outline: "none",
+                            }}
+                          >
+                            {currentChildCategories.length > 0 ? (
+                              <>
+                                <option value="">All {selectedSubObj?.name || "Items"}</option>
+                                {currentChildCategories.map((ch) => (
+                                  <option key={ch.id} value={ch.id}>{ch.name}</option>
+                                ))}
+                              </>
+                            ) : (
+                              <option value="">No sub-types</option>
+                            )}
+                          </select>
+                        </div>
                       </div>
                     </div>
 
-                    {/* Discount Badge Guidance */}
-                    <div style={{ marginTop: "10px", paddingTop: "8px", borderTop: "1px dashed #e2e8f0", fontSize: "11px", color: "#64748b" }}>
-                      💡 <strong style={{ color: "#334155" }}>Discount Badge (🔥 {modalDiscount > 0 ? `${modalDiscount}% OFF` : "% OFF"}):</strong> Automatically appears whenever <strong>Old Strikethrough Price</strong> is higher than <strong>Base Price</strong>.
-                    </div>
-                  </div>
-                );
-              })()}
-
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", marginBottom: "16px" }}>
-                <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>
-                    {editingProduct ? "Inventory Stock Count" : "Initial Stock Count"}
-                  </label>
-                  <input
-                    type="number"
-                    value={editingProduct ? formData.stockCount : formData.initialStock}
-                    onChange={(e) =>
-                      editingProduct
-                        ? setFormData({ ...formData, stockCount: e.target.value })
-                        : setFormData({ ...formData, initialStock: e.target.value })
-                    }
-                    style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box" }}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>Dimensions / Sizing *</label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.dimensions}
-                    onChange={(e) => setFormData({ ...formData, dimensions: e.target.value })}
-                    placeholder="e.g. 6.5 ft x 6.0 ft (King Size) or 3-Door"
-                    style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box" }}
-                  />
-                </div>
-              </div>
-
-              <div style={{ marginBottom: "16px" }}>
-                <ProductImageManager
-                  productId={editingProduct?.id || "draft"}
-                  images={formData.images}
-                  onChange={(updatedImages) => setFormData({ ...formData, images: updatedImages })}
-                />
-              </div>
-
-              <div style={{ marginBottom: "16px" }}>
-                <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>Craftsmanship Description *</label>
-                <textarea
-                  rows="3"
-                  required
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box" }}
-                />
-              </div>
-
-              {/* STOREFRONT PAGE & SECTION PLACEMENT */}
-              <div
-                style={{
-                  background: "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)",
-                  border: "1.5px solid #e2e8f0",
-                  borderRadius: "12px",
-                  padding: "18px 20px",
-                  marginBottom: "24px",
-                  boxShadow: "0 2px 6px rgba(0,0,0,0.02)",
-                }}
-              >
-                <div style={{ marginBottom: "14px" }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <h4 style={{ margin: 0, fontSize: "14px", fontWeight: 800, color: "#0f172a", display: "flex", alignItems: "center", gap: "8px" }}>
-                      <span>🎯</span> Storefront Page & Section Placement (কোন কোন পেজ ও সেকশনে দেখাবে)
-                    </h4>
-                  </div>
-                  <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#64748b" }}>
-                    Select where this product should be showcased on the customer website:
-                  </p>
-                </div>
-
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "12px" }}>
-                  {/* 1. Winter Mega Flash Sale & Offers */}
-                  <div
-                    onClick={() => setFormData({ ...formData, isOffer: !formData.isOffer })}
-                    style={{
-                      cursor: "pointer",
-                      padding: "14px",
-                      borderRadius: "10px",
-                      border: formData.isOffer ? "2px solid #ef4444" : "1.5px solid #cbd5e1",
-                      background: formData.isOffer ? "#fff1f2" : "#ffffff",
-                      transition: "all 0.2s ease",
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: "10px",
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={formData.isOffer}
-                      onChange={() => {}}
-                      style={{ marginTop: "2px", cursor: "pointer", accentColor: "#ef4444", width: "16px", height: "16px" }}
-                    />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <span style={{ fontWeight: 800, fontSize: "13px", color: formData.isOffer ? "#b91c1c" : "#1e293b" }}>
-                          🔥 Flash Sale & Offers
+                    {/* Craftsmanship & Materials Specs */}
+                    <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                        <span style={{ fontSize: "12.5px", fontWeight: 800, color: "#0f172a" }}>Craftsmanship & Materials Specs</span>
+                        <span style={{ fontSize: "11px", fontWeight: 700, color: "#2563eb", background: "#dbeafe", padding: "2px 8px", borderRadius: "5px" }}>
+                          Synced to Product Page
                         </span>
-                        {formData.isOffer && (
-                          <span style={{ fontSize: "9px", fontWeight: 800, background: "#ef4444", color: "#fff", padding: "1px 6px", borderRadius: "10px" }}>
-                            SHOWING
-                          </span>
-                        )}
                       </div>
-                      <p style={{ margin: "4px 0 0", fontSize: "11px", color: "#64748b", lineHeight: "1.4" }}>
-                        Homepage <strong>WINTER MEGA FLASH SALE</strong> grid, <strong>/offers</strong> &amp; <strong>/flash-sale</strong> pages.
-                      </p>
+
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "12px", alignItems: "end", marginBottom: "12px" }}>
+                        <div>
+                          <label style={{ display: "block", fontSize: "11.5px", fontWeight: 700, color: "#334155", marginBottom: "4px", whiteSpace: "nowrap" }}>
+                            Primary Timber *
+                          </label>
+                          <select
+                            value={formData.primaryMaterial}
+                            onChange={(e) => setFormData({ ...formData, primaryMaterial: e.target.value })}
+                            style={{ width: "100%", padding: "9px 10px", border: "1px solid #cbd5e1", borderRadius: "7px", fontSize: "13px", background: "#fff", boxSizing: "border-box", outline: "none" }}
+                          >
+                            {AUTHENTIC_WOODS.map((w) => (
+                              <option key={w} value={w}>{w}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "11.5px", fontWeight: 700, color: "#334155", marginBottom: "4px", whiteSpace: "nowrap" }}>
+                            Finish Type *
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.finishType}
+                            onChange={(e) => setFormData({ ...formData, finishType: e.target.value })}
+                            placeholder="High-Gloss Italian PU"
+                            style={{ width: "100%", padding: "9px 10px", border: "1px solid #cbd5e1", borderRadius: "7px", fontSize: "13px", background: "#fff", boxSizing: "border-box", outline: "none" }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "11.5px", fontWeight: 700, color: "#334155", marginBottom: "4px", whiteSpace: "nowrap" }}>
+                            Dimensions (L × W × H) *
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.dimensions}
+                            onChange={(e) => setFormData({ ...formData, dimensions: e.target.value })}
+                            placeholder="6.5 ft x 6.0 ft (King Size)"
+                            style={{ width: "100%", padding: "9px 10px", border: "1px solid #cbd5e1", borderRadius: "7px", fontSize: "13px", background: "#fff", boxSizing: "border-box", outline: "none" }}
+                          />
+                        </div>
+                      </div>
+
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", alignItems: "end" }}>
+                        <div>
+                          <label style={{ display: "block", fontSize: "11.5px", fontWeight: 700, color: "#334155", marginBottom: "4px", whiteSpace: "nowrap" }}>
+                            Hardware & Fittings
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.hardware}
+                            onChange={(e) => setFormData({ ...formData, hardware: e.target.value })}
+                            placeholder="Hydraulic Soft-Closing German Fittings"
+                            style={{ width: "100%", padding: "9px 10px", border: "1px solid #cbd5e1", borderRadius: "7px", fontSize: "13px", background: "#fff", boxSizing: "border-box", outline: "none" }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "11.5px", fontWeight: 700, color: "#334155", marginBottom: "4px", whiteSpace: "nowrap" }}>
+                            Seasoning & Treatment
+                          </label>
+                          <input
+                            type="text"
+                            value={formData.seasoningMethod}
+                            onChange={(e) => setFormData({ ...formData, seasoningMethod: e.target.value })}
+                            placeholder="Chemical vacuum-pressure impregnation + Kiln dried"
+                            style={{ width: "100%", padding: "9px 10px", border: "1px solid #cbd5e1", borderRadius: "7px", fontSize: "13px", background: "#fff", boxSizing: "border-box", outline: "none" }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Description */}
+                    <div>
+                      <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "5px" }}>
+                        Craftsmanship Description *
+                      </label>
+                      <textarea
+                        rows="3"
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                        placeholder="Describe timber quality, artisan joinery, warranty & delivery..."
+                        style={{ width: "100%", padding: "10px 12px", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "13px", boxSizing: "border-box", outline: "none", resize: "vertical" }}
+                      />
                     </div>
                   </div>
+                )}
 
-                  {/* 2. Curated New Arrivals */}
-                  <div
-                    onClick={() => setFormData({ ...formData, isNewArrival: !formData.isNewArrival })}
-                    style={{
-                      cursor: "pointer",
-                      padding: "14px",
-                      borderRadius: "10px",
-                      border: formData.isNewArrival ? "2px solid #10b981" : "1.5px solid #cbd5e1",
-                      background: formData.isNewArrival ? "#f0fdf4" : "#ffffff",
-                      transition: "all 0.2s ease",
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: "10px",
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={formData.isNewArrival}
-                      onChange={() => {}}
-                      style={{ marginTop: "2px", cursor: "pointer", accentColor: "#10b981", width: "16px", height: "16px" }}
-                    />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <span style={{ fontWeight: 800, fontSize: "13px", color: formData.isNewArrival ? "#047857" : "#1e293b" }}>
-                          ✨ New Arrival Products
+                {/* ====================================================== */}
+                {/* TAB 2: PRICING, DISCOUNT STRATEGY & COUPONS            */}
+                {/* ====================================================== */}
+                {modalTab === "pricing" && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                    <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "16px 18px" }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px", alignItems: "end", marginBottom: "14px" }}>
+                        <div>
+                          <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "5px" }}>
+                            Regular / Fixed Price (BDT ৳) *
+                          </label>
+                          <input
+                            type="number"
+                            min="1"
+                            value={formData.regularPrice || ""}
+                            onChange={(e) => handleRegularPriceChange(e.target.value)}
+                            placeholder="e.g. 35000"
+                            style={{ width: "100%", padding: "10px 12px", border: "1.5px solid #cbd5e1", borderRadius: "8px", fontSize: "15px", fontWeight: 800, color: "#0f172a", boxSizing: "border-box", outline: "none", background: "#fff" }}
+                          />
+                        </div>
+
+                        <div>
+                          <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "5px" }}>
+                            Pricing Strategy
+                          </label>
+                          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px" }}>
+                            {[
+                              { id: "NONE", label: "Fixed Price", activeColor: "#047857", activeBg: "#ecfdf5", activeBorder: "#10b981" },
+                              { id: "PERCENT", label: "% Discount", activeColor: "#b91c1c", activeBg: "#fef2f2", activeBorder: "#ef4444" },
+                              { id: "CUSTOM", label: "Custom Price", activeColor: "#6d28d9", activeBg: "#f5f3ff", activeBorder: "#8b5cf6" },
+                            ].map((opt) => {
+                              const active = formData.discountMode === opt.id;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  onClick={() => handleSetDiscountMode(opt.id)}
+                                  style={{
+                                    padding: "10px 8px",
+                                    fontSize: "12px",
+                                    fontWeight: 700,
+                                    borderRadius: "8px",
+                                    cursor: "pointer",
+                                    border: active ? `1.5px solid ${opt.activeBorder}` : "1px solid #cbd5e1",
+                                    background: active ? opt.activeBg : "#ffffff",
+                                    color: active ? opt.activeColor : "#475569",
+                                  }}
+                                >
+                                  {opt.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </div>
+
+                      {formData.discountMode === "NONE" && (
+                        <div style={{ background: formData.couponCode ? "#fffbeb" : "#ecfdf5", border: `1px solid ${formData.couponCode ? "#fde68a" : "#a7f3d0"}`, borderRadius: "8px", padding: "12px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: "10px" }}>
+                          <div style={{ fontSize: "12.5px", color: formData.couponCode ? "#92400e" : "#065f46" }}>
+                            <strong>Fixed Regular Price:</strong> ৳{Number(formData.regularPrice || 0).toLocaleString()} (No strikethrough shown).
+                            {formData.couponCode && <span> Eligible for coupon <strong>{formData.couponCode}</strong>.</span>}
+                          </div>
+                          <span style={{ fontSize: "11px", fontWeight: 800, background: formData.couponCode ? "#f59e0b" : "#10b981", color: "#fff", padding: "3px 10px", borderRadius: "999px", whiteSpace: "nowrap" }}>
+                            {formData.couponCode ? "FIXED + COUPON" : "FIXED PRICE"}
+                          </span>
+                        </div>
+                      )}
+
+                      {formData.discountMode === "PERCENT" && (
+                        <div style={{ background: "#fff1f2", border: "1px solid #fecaca", borderRadius: "8px", padding: "14px" }}>
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px", flexWrap: "wrap", gap: "8px" }}>
+                            <label style={{ fontSize: "12px", fontWeight: 700, color: "#991b1b" }}>Discount Percentage:</label>
+                            <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                              {[5, 10, 12, 15, 17, 20, 25].map((pct) => (
+                                <button
+                                  key={pct}
+                                  type="button"
+                                  onClick={() => handleSetDiscountPercent(pct)}
+                                  style={{
+                                    padding: "4px 10px",
+                                    borderRadius: "6px",
+                                    fontSize: "11px",
+                                    fontWeight: 700,
+                                    cursor: "pointer",
+                                    border: Number(formData.discountPercent) === pct ? "1.5px solid #ef4444" : "1px solid #fca5a5",
+                                    background: Number(formData.discountPercent) === pct ? "#ef4444" : "#ffffff",
+                                    color: Number(formData.discountPercent) === pct ? "#ffffff" : "#b91c1c",
+                                  }}
+                                >
+                                  {pct}%
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div style={{ display: "grid", gridTemplateColumns: "120px 1fr", gap: "14px", alignItems: "center" }}>
+                            <div style={{ position: "relative" }}>
+                              <input
+                                type="number"
+                                min="1"
+                                max="90"
+                                value={formData.discountPercent || ""}
+                                onChange={(e) => handleSetDiscountPercent(e.target.value)}
+                                style={{ width: "100%", padding: "8px 26px 8px 10px", border: "1.5px solid #ef4444", borderRadius: "7px", fontSize: "14px", fontWeight: 800, color: "#991b1b", boxSizing: "border-box" }}
+                              />
+                              <span style={{ position: "absolute", right: "10px", top: "50%", transform: "translateY(-50%)", fontSize: "13px", fontWeight: 800, color: "#ef4444" }}>%</span>
+                            </div>
+
+                            <div style={{ fontSize: "12.5px", color: "#991b1b" }}>
+                              Regular: <strong>৳{Number(formData.regularPrice || 0).toLocaleString()}</strong>
+                              {" → "}
+                              <span style={{ color: "#dc2626", fontWeight: 800 }}>{formData.discountPercent}% OFF</span>
+                              {" → "}
+                              Customer Pays: <strong style={{ color: "#15803d", fontSize: "15px" }}>৳{Number(formData.basePrice || 0).toLocaleString()}</strong>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {formData.discountMode === "CUSTOM" && (
+                        <div style={{ background: "#f5f3ff", border: "1px solid #ddd6fe", borderRadius: "8px", padding: "14px" }}>
+                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", alignItems: "center" }}>
+                            <div>
+                              <label style={{ display: "block", fontSize: "11.5px", fontWeight: 700, color: "#6d28d9", marginBottom: "4px" }}>
+                                Final Selling Price (BDT ৳) *
+                              </label>
+                              <input
+                                type="number"
+                                min="1"
+                                value={formData.basePrice || ""}
+                                onChange={(e) => handleCustomSellingPriceChange(e.target.value)}
+                                style={{ width: "100%", padding: "8px 10px", border: "1.5px solid #8b5cf6", borderRadius: "7px", fontSize: "14px", fontWeight: 800, color: "#6d28d9", boxSizing: "border-box" }}
+                              />
+                            </div>
+                            <div style={{ fontSize: "12.5px", color: "#5b21b6" }}>
+                              <div>Strikethrough: <strong>৳{Number(formData.oldPrice || 0).toLocaleString()}</strong></div>
+                              <div style={{ marginTop: "3px", fontWeight: 700 }}>
+                                {formData.discountPercent}% OFF (Save ৳{(Number(formData.oldPrice || 0) - Number(formData.basePrice || 0)).toLocaleString()})
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Coupon Offer Attachment */}
+                    <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "16px 18px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+                        <span style={{ fontSize: "12.5px", fontWeight: 800, color: "#0f172a", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                          <Ticket size={15} color="#f59e0b" />
+                          <span>Promotional Coupon Code</span>
                         </span>
-                        {formData.isNewArrival && (
-                          <span style={{ fontSize: "9px", fontWeight: 800, background: "#10b981", color: "#fff", padding: "1px 6px", borderRadius: "10px" }}>
-                            SHOWING
-                          </span>
-                        )}
-                      </div>
-                      <p style={{ margin: "4px 0 0", fontSize: "11px", color: "#64748b", lineHeight: "1.4" }}>
-                        Homepage <strong>CURATED 2026 COLLECTION / NEW ARRIVAL PRODUCTS</strong> luxury showcase with category tabs.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* 3. Trending Showroom Classics */}
-                  <div
-                    onClick={() => setFormData({ ...formData, isShowroomClassic: !formData.isShowroomClassic })}
-                    style={{
-                      cursor: "pointer",
-                      padding: "14px",
-                      borderRadius: "10px",
-                      border: formData.isShowroomClassic ? "2px solid #8b5cf6" : "1.5px solid #cbd5e1",
-                      background: formData.isShowroomClassic ? "#f5f3ff" : "#ffffff",
-                      transition: "all 0.2s ease",
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: "10px",
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={formData.isShowroomClassic}
-                      onChange={() => {}}
-                      style={{ marginTop: "2px", cursor: "pointer", accentColor: "#8b5cf6", width: "16px", height: "16px" }}
-                    />
-                    <div style={{ flex: 1 }}>
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                        <span style={{ fontWeight: 800, fontSize: "13px", color: formData.isShowroomClassic ? "#6d28d9" : "#1e293b" }}>
-                          🏛️ Showroom Classics
+                        <span style={{ fontSize: "11px", fontWeight: 700, color: formData.discountMode === "NONE" ? "#059669" : "#94a3b8" }}>
+                          Fixed Price Products Only
                         </span>
-                        {formData.isShowroomClassic && (
-                          <span style={{ fontSize: "9px", fontWeight: 800, background: "#8b5cf6", color: "#fff", padding: "1px 6px", borderRadius: "10px" }}>
-                            SHOWING
-                          </span>
-                        )}
                       </div>
-                      <p style={{ margin: "4px 0 0", fontSize: "11px", color: "#64748b", lineHeight: "1.4" }}>
-                        Homepage <strong>TRENDING SHOWROOM CLASSICS</strong> (Customer Favorites) grid.
-                      </p>
+
+                      {formData.discountMode === "NONE" ? (
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", alignItems: "center" }}>
+                          <div>
+                            <input
+                              type="text"
+                              list="coupon-code-presets"
+                              value={formData.couponCode || ""}
+                              onChange={(e) => setFormData({ ...formData, couponCode: e.target.value.toUpperCase() })}
+                              placeholder="Type or select (e.g. KINGLET15)"
+                              style={{
+                                width: "100%",
+                                padding: "9px 12px",
+                                border: formData.couponCode ? "1.5px solid #f59e0b" : "1px solid #cbd5e1",
+                                borderRadius: "8px",
+                                fontSize: "13px",
+                                background: formData.couponCode ? "#fffbeb" : "#fff",
+                                color: formData.couponCode ? "#92400e" : "#0f172a",
+                                fontWeight: formData.couponCode ? 800 : 500,
+                                boxSizing: "border-box",
+                              }}
+                            />
+                            <datalist id="coupon-code-presets">
+                              <option value="KINGLET15">KINGLET15 (15% off over ৳50,000)</option>
+                              <option value="KINGLET10">KINGLET10 (10% off over ৳20,000)</option>
+                              <option value="KINGLET2026">KINGLET2026 (Flat ৳2,000 off over ৳40,000)</option>
+                              <option value="EIDSPECIAL">EIDSPECIAL (10% Eid Special)</option>
+                            </datalist>
+                          </div>
+                          <div style={{ fontSize: "12px", color: "#64748b" }}>
+                            {formData.couponCode ? (
+                              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                                <span style={{ color: "#b45309", fontWeight: 700 }}>Active: {formData.couponCode}</span>
+                                <button type="button" onClick={() => setFormData({ ...formData, couponCode: "" })} style={{ background: "none", border: "none", color: "#ef4444", fontWeight: 700, cursor: "pointer", textDecoration: "underline" }}>
+                                  Remove
+                                </button>
+                              </div>
+                            ) : (
+                              "Customers see a 1-click Copy Coupon banner on this product."
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <div style={{ background: "#f8fafc", border: "1px dashed #cbd5e1", borderRadius: "8px", padding: "12px 14px", fontSize: "12px", color: "#64748b" }}>
+                          Coupons are restricted to <strong style={{ color: "#334155" }}>Fixed Price</strong> items. Promotional discounted items cannot stack extra coupons.
+                        </div>
+                      )}
                     </div>
                   </div>
-                </div>
+                )}
+
+                {/* ====================================================== */}
+                {/* TAB 3: PRODUCT IMAGES & STOREFRONT BADGES              */}
+                {/* ====================================================== */}
+                {modalTab === "media" && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+                    <ProductImageManager
+                      productId={editingProduct?.id || "draft"}
+                      images={formData.images}
+                      onChange={(updatedImages) => setFormData({ ...formData, images: updatedImages })}
+                    />
+
+                    {/* Card Badge Editor */}
+                    {(() => {
+                      const baseNum = Number(formData.basePrice) || 0;
+                      const oldNum = formData.discountMode !== "NONE" && formData.oldPrice ? Number(formData.oldPrice) : 0;
+                      const modalDiscount = baseNum > 0 && oldNum > baseNum ? Math.round(((oldNum - baseNum) / oldNum) * 100) : 0;
+
+                      return (
+                        <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "16px 18px" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", marginBottom: "14px", flexWrap: "wrap" }}>
+                            <div>
+                              <div style={{ fontSize: "12.5px", fontWeight: 800, color: "#0f172a", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                                <Tag size={14} color="#ec2226" />
+                                <span>Storefront Card Badges</span>
+                              </div>
+                              <div style={{ fontSize: "11.5px", color: "#64748b", marginTop: "2px" }}>
+                                Configure top-left overlay pills displayed on product cards.
+                              </div>
+                            </div>
+
+                            <div style={{ background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "8px", padding: "8px 12px", minWidth: "130px" }}>
+                              <div style={{ fontSize: "9.5px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", marginBottom: "5px" }}>
+                                Card Overlay Preview
+                              </div>
+                              <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignItems: "flex-start" }}>
+                                {modalDiscount > 0 && (
+                                  <span style={{ background: "#ec2226", color: "#fff", fontSize: "10px", fontWeight: 800, padding: "2px 7px", borderRadius: "5px" }}>
+                                    {modalDiscount}% OFF
+                                  </span>
+                                )}
+                                {formData.badge ? (
+                                  <span style={{ background: "#0f172a", color: "#fff", fontSize: "9.5px", fontWeight: 800, padding: "2px 7px", borderRadius: "5px", textTransform: "uppercase" }}>
+                                    {formData.badge}
+                                  </span>
+                                ) : (
+                                  modalDiscount === 0 && <span style={{ fontSize: "11px", color: "#94a3b8", fontStyle: "italic" }}>No badges active</span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div style={{ marginBottom: "10px" }}>
+                            <label style={{ display: "block", fontSize: "11.5px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>
+                              Custom Badge Label
+                            </label>
+                            <input
+                              type="text"
+                              value={formData.badge || ""}
+                              onChange={(e) => setFormData({ ...formData, badge: e.target.value })}
+                              placeholder="e.g. HOT, BESTSELLER, NEW, LIMITED, EXCLUSIVE"
+                              style={{ width: "100%", padding: "9px 12px", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "13px", fontWeight: 600, boxSizing: "border-box", background: "#fff" }}
+                            />
+                          </div>
+
+                          <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                            {["HOT", "BESTSELLER", "NEW", "GRAND ENTRY", "POPULAR", "LIMITED", "EXCLUSIVE"].map((tag) => {
+                              const isSelected = (formData.badge || "").trim().toUpperCase() === tag;
+                              return (
+                                <button
+                                  key={tag}
+                                  type="button"
+                                  onClick={() => setFormData({ ...formData, badge: tag })}
+                                  style={{
+                                    padding: "5px 10px",
+                                    borderRadius: "6px",
+                                    fontSize: "11px",
+                                    fontWeight: 700,
+                                    cursor: "pointer",
+                                    border: isSelected ? "1px solid #0f172a" : "1px solid #cbd5e1",
+                                    background: isSelected ? "#0f172a" : "#ffffff",
+                                    color: isSelected ? "#ffffff" : "#334155",
+                                  }}
+                                >
+                                  {tag}
+                                </button>
+                              );
+                            })}
+                            {formData.badge && (
+                              <button
+                                type="button"
+                                onClick={() => setFormData({ ...formData, badge: "" })}
+                                style={{ padding: "5px 10px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, cursor: "pointer", border: "1px dashed #ef4444", background: "#fef2f2", color: "#dc2626" }}
+                              >
+                                Clear Badge
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
+
+                {/* ====================================================== */}
+                {/* TAB 4: STOREFRONT PLACEMENTS & PUBLISH VISIBILITY      */}
+                {/* ====================================================== */}
+                {modalTab === "visibility" && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+                    <div style={{ background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "18px 20px" }}>
+                      <h4 style={{ margin: "0 0 4px", fontSize: "14px", fontWeight: 800, color: "#0f172a" }}>
+                        Homepage & Storefront Showcase Placements
+                      </h4>
+                      <p style={{ margin: "0 0 14px", fontSize: "12px", color: "#64748b" }}>
+                        Select the homepage grids and promotional pages where this product should appear:
+                      </p>
+
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: "12px" }}>
+                        {[
+                          {
+                            key: "isOffer",
+                            title: "Flash Sale & Offers",
+                            desc: "Homepage Winter Mega Flash Sale grid, /offers & /flash-sale.",
+                            color: "#ef4444",
+                            bg: "#fff1f2",
+                            text: "#b91c1c",
+                            Icon: Flame,
+                          },
+                          {
+                            key: "isNewArrival",
+                            title: "New Arrival Products",
+                            desc: "Homepage Curated 2026 New Arrivals showcase with category tabs.",
+                            color: "#10b981",
+                            bg: "#f0fdf4",
+                            text: "#047857",
+                            Icon: Sparkles,
+                          },
+                          {
+                            key: "isShowroomClassic",
+                            title: "Showroom Classics",
+                            desc: "Homepage Trending Showroom Classics customer favorites grid.",
+                            color: "#8b5cf6",
+                            bg: "#f5f3ff",
+                            text: "#6d28d9",
+                            Icon: Landmark,
+                          },
+                        ].map(({ key, title, desc, color, bg, text, Icon }) => {
+                          const checked = Boolean(formData[key]);
+                          return (
+                            <div
+                              key={key}
+                              onClick={() => setFormData({ ...formData, [key]: !checked })}
+                              style={{
+                                cursor: "pointer",
+                                padding: "14px",
+                                borderRadius: "10px",
+                                border: checked ? `2px solid ${color}` : "1.5px solid #cbd5e1",
+                                background: checked ? bg : "#ffffff",
+                                display: "flex",
+                                alignItems: "flex-start",
+                                gap: "10px",
+                              }}
+                            >
+                              <input type="checkbox" checked={checked} onChange={() => {}} style={{ marginTop: "3px", accentColor: color, width: "16px", height: "16px" }} />
+                              <div style={{ flex: 1 }}>
+                                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px" }}>
+                                  <span style={{ fontWeight: 800, fontSize: "13px", color: checked ? text : "#1e293b", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                                    <Icon size={14} color={checked ? color : "#64748b"} />
+                                    {title}
+                                  </span>
+                                  {checked && (
+                                    <span style={{ fontSize: "9.5px", fontWeight: 800, background: color, color: "#fff", padding: "1px 6px", borderRadius: "999px" }}>
+                                      ON
+                                    </span>
+                                  )}
+                                </div>
+                                <p style={{ margin: "5px 0 0", fontSize: "11.5px", color: "#64748b", lineHeight: 1.4 }}>{desc}</p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Publish & Order Availability Toggles */}
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+                      <label
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "10px",
+                          padding: "14px 16px",
+                          borderRadius: "10px",
+                          border: formData.isActive ? "1.5px solid #10b981" : "1px solid #cbd5e1",
+                          background: formData.isActive ? "#ecfdf5" : "#ffffff",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={formData.isActive}
+                          onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
+                          style={{ width: "17px", height: "17px", accentColor: "#10b981" }}
+                        />
+                        <div>
+                          <div style={{ fontSize: "13px", fontWeight: 700, color: "#0f172a" }}>Active in Storefront</div>
+                          <div style={{ fontSize: "11.5px", color: "#64748b" }}>Visible to customers across catalog and search</div>
+                        </div>
+                      </label>
+
+                      <label
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "10px",
+                          padding: "14px 16px",
+                          borderRadius: "10px",
+                          border: formData.inStock ? "1.5px solid #2563eb" : "1px solid #cbd5e1",
+                          background: formData.inStock ? "#eff6ff" : "#ffffff",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={formData.inStock}
+                          onChange={(e) => setFormData({ ...formData, inStock: e.target.checked })}
+                          style={{ width: "17px", height: "17px", accentColor: "#2563eb" }}
+                        />
+                        <div>
+                          <div style={{ fontSize: "13px", fontWeight: 700, color: "#0f172a" }}>Available for Order</div>
+                          <div style={{ fontSize: "11.5px", color: "#64748b" }}>Allows immediate Add to Cart & Checkout</div>
+                        </div>
+                      </label>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div style={{ display: "flex", gap: "24px", marginBottom: "24px", alignItems: "center" }}>
-                <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", fontWeight: 600, color: "#334155", cursor: "pointer" }}>
-                  <input
-                    type="checkbox"
-                    checked={formData.isActive}
-                    onChange={(e) => setFormData({ ...formData, isActive: e.target.checked })}
-                  />
-                  Active in Storefront
-                </label>
-
-                <label style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", fontWeight: 600, color: "#334155", cursor: "pointer" }}>
-                  <input
-                    type="checkbox"
-                    checked={formData.inStock}
-                    onChange={(e) => setFormData({ ...formData, inStock: e.target.checked })}
-                  />
-                  Mark Available for Order
-                </label>
-              </div>
-              </div>
-
-              {/* Fixed Modal Pinned Footer (Always visible at bottom) */}
+              {/* Pinned Studio Footer with Step Prev/Next + Preview + Save */}
               <div
                 style={{
                   padding: "14px 24px",
@@ -2956,73 +2683,53 @@ export default function AdminProductsPage() {
                   flexWrap: "wrap",
                 }}
               >
-                {/* Storefront Preview Options */}
+                {/* Left: Tab Step Controls + Live URL */}
                 <div style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
-                  <button
-                    type="button"
-                    onClick={handlePreviewFromModal}
-                    title="Live customer preview with current form values"
-                    style={{
-                      padding: "9px 16px",
-                      background: "#f0fdf4",
-                      border: "1.5px solid #86efac",
-                      borderRadius: "6px",
-                      fontSize: "13px",
-                      fontWeight: 700,
-                      color: "#166534",
-                      cursor: "pointer",
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "6px",
-                      boxShadow: "0 1px 3px rgba(16, 185, 129, 0.15)",
-                      transition: "all 0.15s ease",
-                    }}
-                  >
-                    <Eye size={15} />
-                    <span>👁️ Live Preview</span>
-                  </button>
-
+                  {modalTab !== "basic" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const order = ["basic", "pricing", "media", "visibility"];
+                        setModalTab(order[Math.max(0, order.indexOf(modalTab) - 1)]);
+                      }}
+                      style={{ padding: "8px 13px", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "7px", fontSize: "12.5px", fontWeight: 700, color: "#334155", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "4px" }}
+                    >
+                      <ChevronLeft size={14} />
+                      <span>Back</span>
+                    </button>
+                  )}
+                  {modalTab !== "visibility" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const order = ["basic", "pricing", "media", "visibility"];
+                        setModalTab(order[Math.min(3, order.indexOf(modalTab) + 1)]);
+                      }}
+                      style={{ padding: "8px 14px", background: "#0f172a", border: "none", borderRadius: "7px", fontSize: "12.5px", fontWeight: 700, color: "#ffffff", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "4px" }}
+                    >
+                      <span>Next Step</span>
+                      <ChevronRight size={14} />
+                    </button>
+                  )}
                   {(formData.slug || editingProduct?.slug) && (
                     <a
                       href={`/product/${formData.slug || editingProduct?.slug}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      title="Open public product page in new browser tab"
-                      style={{
-                        padding: "9px 13px",
-                        background: "#eff6ff",
-                        border: "1px solid #bfdbfe",
-                        borderRadius: "6px",
-                        fontSize: "12px",
-                        fontWeight: 600,
-                        color: "#1e40af",
-                        textDecoration: "none",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "5px",
-                      }}
+                      style={{ padding: "8px 12px", background: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: "7px", fontSize: "12px", fontWeight: 700, color: "#1d4ed8", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "5px" }}
                     >
                       <ExternalLink size={13} />
-                      <span>Live URL ↗</span>
+                      <span>Open Store URL</span>
                     </a>
                   )}
                 </div>
 
-                {/* Modal Action Buttons */}
+                {/* Right: Cancel + Primary Save/Create CTA */}
                 <div style={{ display: "flex", gap: "10px", alignItems: "center" }}>
                   <button
                     type="button"
                     onClick={() => setIsModalOpen(false)}
-                    style={{
-                      padding: "9px 18px",
-                      background: "#ffffff",
-                      border: "1px solid #cbd5e1",
-                      borderRadius: "6px",
-                      fontSize: "13px",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                      color: "#334155",
-                    }}
+                    style={{ padding: "9px 18px", background: "#ffffff", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "13px", fontWeight: 600, cursor: "pointer", color: "#334155" }}
                   >
                     Cancel
                   </button>
@@ -3030,18 +2737,18 @@ export default function AdminProductsPage() {
                     type="submit"
                     disabled={modalLoading}
                     style={{
-                      padding: "9px 24px",
-                      background: modalLoading ? "#94a3b8" : "linear-gradient(135deg, #ff2e34 0%, #ec2226 100%)",
+                      padding: "9px 22px",
+                      background: modalLoading ? "#94a3b8" : "linear-gradient(135deg, #ec2226 0%, #c81e1e 100%)",
                       color: "#fff",
                       border: "none",
-                      borderRadius: "6px",
+                      borderRadius: "8px",
                       fontSize: "13px",
                       fontWeight: 700,
                       cursor: modalLoading ? "not-allowed" : "pointer",
-                      boxShadow: "0 4px 12px rgba(236, 34, 38, 0.25)",
+                      boxShadow: "0 4px 12px rgba(236, 34, 38, 0.28)",
                     }}
                   >
-                    {modalLoading ? "Saving Product..." : editingProduct ? "Save Changes" : "Create Product"}
+                    {modalLoading ? "Saving..." : editingProduct ? "Save Changes" : "Create Product"}
                   </button>
                 </div>
               </div>

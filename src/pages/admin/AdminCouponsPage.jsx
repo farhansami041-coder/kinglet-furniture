@@ -245,7 +245,7 @@ export default function AdminCouponsPage() {
 
       {/* CREATE / EDIT MODAL */}
       {isModalOpen && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.6)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.68)", backdropFilter: "blur(3px)", zIndex: 1200, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
           <div style={{ background: "#ffffff", borderRadius: "14px", width: "100%", maxWidth: "520px", padding: "26px", maxHeight: "90vh", overflowY: "auto" }}>
             <h2 style={{ fontSize: "18px", fontWeight: 800, color: "#0f172a", margin: "0 0 16px" }}>
               {editingId ? `Edit Coupon: ${form.code}` : "Create Promotional Coupon"}

@@ -737,7 +737,7 @@ export default function AdminSeoPage() {
 
       {/* EDIT SEO MODAL */}
       {isEditModalOpen && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.6)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.68)", backdropFilter: "blur(3px)", zIndex: 1200, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
           <div style={{ background: "#ffffff", borderRadius: "14px", width: "100%", maxWidth: "620px", maxHeight: "90vh", overflowY: "auto", padding: "26px", boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
             <h2 style={{ fontSize: "18px", fontWeight: 800, color: "#0f172a", margin: "0 0 4px" }}>
               Edit SEO: {editingItem?.name}
@@ -850,7 +850,7 @@ export default function AdminSeoPage() {
 
       {/* NEW REDIRECT MODAL */}
       {isRedirectModalOpen && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.6)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.68)", backdropFilter: "blur(3px)", zIndex: 1200, display: "flex", alignItems: "center", justifyContent: "center", padding: "20px" }}>
           <div style={{ background: "#ffffff", borderRadius: "14px", width: "100%", maxWidth: "480px", padding: "24px", boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
             <h2 style={{ fontSize: "18px", fontWeight: 800, color: "#0f172a", margin: "0 0 6px" }}>
               Create 301 Permanent Redirect
