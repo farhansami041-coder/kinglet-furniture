@@ -69,10 +69,11 @@ router.get("/profile", async (req, res, next) => {
 
     const customer = await getOrCreateCustomer(req.user);
 
-    // Compute live order statistics
+    // Compute live order statistics (excluding cancelled/failed/refunded)
     const orderStats = await prisma.order.aggregate({
       where: {
         OR: [{ customerId: customer.id }, { customerPhone: user.phone }],
+        orderStatus: { notIn: ["CANCELLED", "FAILED", "REFUNDED"] },
       },
       _count: { id: true },
       _sum: { grandTotal: true },
@@ -547,32 +548,48 @@ router.get("/wishlist", async (req, res, next) => {
 router.post("/wishlist/sync", async (req, res, next) => {
   try {
     const customer = await getOrCreateCustomer(req.user);
-    const { wishlistItems = [] } = req.body;
+    const { wishlistItems = [], replace = false, mode } = req.body || {};
+    const shouldReplace = replace === true || mode === "replace";
 
-    const existing = customer.wishlistJson ? JSON.parse(customer.wishlistJson) : [];
-    const existingList = Array.isArray(existing) ? existing : [];
+    let finalItems = [];
+    const incoming = Array.isArray(wishlistItems) ? wishlistItems.filter(Boolean) : [];
 
-    // Merge without duplicates by product ID or slug
-    const map = new Map();
-    existingList.forEach((item) => {
-      const key = String(item.id || item.slug);
-      map.set(key, item);
-    });
-    (Array.isArray(wishlistItems) ? wishlistItems : []).forEach((item) => {
-      if (item) {
+    if (shouldReplace) {
+      const map = new Map();
+      incoming.forEach((item) => {
         const key = String(item.id || item.slug);
         map.set(key, item);
+      });
+      finalItems = Array.from(map.values());
+    } else {
+      let existingList = [];
+      try {
+        const parsed = customer.wishlistJson ? JSON.parse(customer.wishlistJson) : [];
+        if (Array.isArray(parsed)) existingList = parsed;
+      } catch {
+        existingList = [];
       }
-    });
 
-    const merged = Array.from(map.values());
+      const map = new Map();
+      existingList.forEach((item) => {
+        if (item) {
+          const key = String(item.id || item.slug);
+          map.set(key, item);
+        }
+      });
+      incoming.forEach((item) => {
+        const key = String(item.id || item.slug);
+        map.set(key, item);
+      });
+      finalItems = Array.from(map.values());
+    }
 
     await prisma.customer.update({
       where: { id: customer.id },
-      data: { wishlistJson: JSON.stringify(merged) },
+      data: { wishlistJson: JSON.stringify(finalItems) },
     });
 
-    return sendSuccess(res, { wishlist: merged }, "Wishlist synchronized with your Kinglet account.");
+    return sendSuccess(res, { wishlist: finalItems }, "Wishlist synchronized with your Kinglet account.");
   } catch (err) {
     next(err);
   }

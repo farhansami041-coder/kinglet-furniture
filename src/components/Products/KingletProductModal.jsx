@@ -891,7 +891,7 @@ export default function KingletProductModal({
                 }}
               >
                 <a
-                  href={`https://wa.me/${contactSettings.cleanWhatsapp || BRAND_INFO.whatsapp}?text=${whatsappMessage}`}
+                  href={`https://wa.me/${String(contactSettings.cleanWhatsapp || BRAND_INFO.whatsapp || "").replace(/\D/g, "")}?text=${whatsappMessage}`}
                   target="_blank"
                   rel="noreferrer"
                   className="btn-modal-luxe"

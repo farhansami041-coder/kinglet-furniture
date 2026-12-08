@@ -2,7 +2,13 @@ import jwt from "jsonwebtoken";
 import prisma from "../db/prisma.js";
 import { sendError } from "../utils/response.js";
 
-const JWT_SECRET = process.env.JWT_SECRET || "kinglet_super_secure_jwt_secret_token_key_2026_xyz";
+const JWT_SECRET =
+  process.env.JWT_SECRET ||
+  (process.env.NODE_ENV === "production"
+    ? (() => {
+        throw new Error("FATAL: JWT_SECRET environment variable must be set in production.");
+      })()
+    : "kinglet_dev_jwt_secret_key_change_in_prod");
 
 /**
  * Extracts and verifies JWT from Bearer Authorization header

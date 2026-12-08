@@ -1,7 +1,8 @@
 import { ZodError } from "zod";
+import multer from "multer";
 import { sendError } from "../utils/response.js";
 
-export function errorHandler(err, req, res, next) {
+export function errorHandler(err, req, res, _next) {
   // Handle Zod validation errors
   if (err instanceof ZodError) {
     const formattedErrors = err.errors.map((e) => ({
@@ -11,10 +12,30 @@ export function errorHandler(err, req, res, next) {
     return sendError(res, "Validation failed", 422, formattedErrors);
   }
 
-  // Handle Prisma unique constraint violations (P2002)
+  // Handle Multer upload errors & file filter errors
+  if (err instanceof multer.MulterError) {
+    const code = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    return sendError(res, err.message || "File upload error.", code);
+  }
+  if (typeof err.message === "string" && (err.message.startsWith("Invalid file type") || err.message.startsWith("Unsupported image format") || err.message.startsWith("Image resolution") || err.message.startsWith("Corrupted or invalid image"))) {
+    return sendError(res, err.message, 400);
+  }
+
+  // Handle malformed JSON request bodies
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return sendError(res, "Malformed JSON payload.", 400);
+  }
+
+  // Handle Prisma unique constraint violations (P2002) - target can be array (PG) or string (MySQL)
   if (err.code === "P2002") {
-    const target = err.meta?.target ? err.meta.target.join(", ") : "field";
+    const rawTarget = err.meta?.target;
+    const target = Array.isArray(rawTarget) ? rawTarget.join(", ") : String(rawTarget || "field");
     return sendError(res, `A record with this ${target} already exists.`, 409);
+  }
+
+  // Handle Prisma foreign key constraint violations (P2003)
+  if (err.code === "P2003") {
+    return sendError(res, "Operation violates a relational reference constraint.", 409);
   }
 
   // Handle Prisma record not found (P2025)

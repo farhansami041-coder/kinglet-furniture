@@ -1,19 +1,22 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Gift, ArrowRight, Check } from "lucide-react";
-import { ROOM_PACKAGES, PRODUCTS } from "../data/kingletData";
+import { ROOM_PACKAGES, PRODUCTS, BRAND_INFO } from "../data/kingletData";
 import { productService } from "../utils/productService";
 import KingletProductCardImage from "../components/Products/KingletProductCardImage";
 import KingletSEO from "../components/Common/KingletSEO";
 
 export default function OffersPage({ onAddToCart }) {
+  const navigate = useNavigate();
   const [saleProducts, setSaleProducts] = useState(() => PRODUCTS.filter((p) => Boolean(p.isOffer)));
+  const [liveProducts, setLiveProducts] = useState(PRODUCTS);
 
   useEffect(() => {
     let isMounted = true;
     const fetchLiveProducts = () => {
       productService.getProducts({ limit: 250 }).then((res) => {
         if (isMounted && res.products && res.products.length > 0) {
+          setLiveProducts(res.products);
           const markedOffers = res.products.filter((p) => Boolean(p.isOffer));
           setSaleProducts(markedOffers);
         }
@@ -96,8 +99,32 @@ export default function OffersPage({ onAddToCart }) {
                       <span style={{ fontSize: "15px", color: "#9ca3af", textDecoration: "line-through" }}>৳{pkg.oldPriceBDT.toLocaleString()}</span>
                     </div>
 
-                    <Link
-                      to="/checkout"
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const matchedPieces = [];
+                        for (const label of pkg.itemsIncluded || []) {
+                          const token = label.toLowerCase().replace(/^2x\s+/, "").split(" ").slice(0, 2).join(" ");
+                          const match = liveProducts.find(
+                            (p) =>
+                              p.name?.toLowerCase().includes(token) &&
+                              !matchedPieces.some((m) => m.id === p.id)
+                          );
+                          if (match) matchedPieces.push(match);
+                        }
+                        if (matchedPieces.length > 0 && onAddToCart) {
+                          matchedPieces.forEach((piece) => onAddToCart(piece, 1));
+                          navigate("/checkout");
+                          return;
+                        }
+                        const cleanWa = String(BRAND_INFO.whatsapp || "+8801898878815").replace(/\D/g, "");
+                        window.open(
+                          `https://wa.me/${cleanWa}?text=${encodeURIComponent(
+                            `Hello Kinglet Furniture! I would like to order the "${pkg.title}" (Package Offer: ৳${pkg.priceBDT.toLocaleString()}).`
+                          )}`,
+                          "_blank"
+                        );
+                      }}
                       style={{
                         display: "flex",
                         alignItems: "center",
@@ -107,14 +134,15 @@ export default function OffersPage({ onAddToCart }) {
                         height: "44px",
                         background: "#ec2226",
                         color: "#ffffff",
+                        border: "none",
                         borderRadius: "8px",
                         fontSize: "14px",
                         fontWeight: "700",
-                        textDecoration: "none",
+                        cursor: "pointer",
                       }}
                     >
                       Order Package Suite <ArrowRight size={16} />
-                    </Link>
+                    </button>
                   </div>
                 </div>
               </div>

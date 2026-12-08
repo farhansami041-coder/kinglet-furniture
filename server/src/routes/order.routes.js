@@ -132,7 +132,7 @@ function buildTrackingPayload(order, codAdvanceConfigBdt, { unmaskPhone = false 
     trackingUrl: order.trackingUrl || null,
     estimatedDeliveryDate: order.estimatedDeliveryDate || null,
     deliveredAt: order.deliveredAt || null,
-    notes: order.notes || null,
+    notes: unmaskPhone ? (order.notes || null) : null,
     currentStepIndex,
     isCancelled,
     isFailed,
@@ -145,7 +145,11 @@ function buildTrackingPayload(order, codAdvanceConfigBdt, { unmaskPhone = false 
       ? {
           id: awaitingVerificationTx.id,
           channel: awaitingVerificationTx.paymentChannel || awaitingVerificationTx.gateway,
-          manualTrxId: awaitingVerificationTx.manualTrxId,
+          manualTrxId: unmaskPhone
+            ? awaitingVerificationTx.manualTrxId
+            : awaitingVerificationTx.manualTrxId
+            ? `***${String(awaitingVerificationTx.manualTrxId).slice(-4)}`
+            : null,
           amount: awaitingVerificationTx.amount,
           createdAt: awaitingVerificationTx.createdAt,
         }
@@ -155,8 +159,12 @@ function buildTrackingPayload(order, codAdvanceConfigBdt, { unmaskPhone = false 
       gateway: p.gateway,
       paymentChannel: p.paymentChannel,
       purpose: p.purpose,
-      manualTrxId: p.manualTrxId,
-      transactionRef: p.transactionRef,
+      manualTrxId: unmaskPhone ? p.manualTrxId : p.manualTrxId ? `***${String(p.manualTrxId).slice(-4)}` : null,
+      transactionRef: unmaskPhone
+        ? p.transactionRef
+        : p.transactionRef
+        ? `***${String(p.transactionRef).slice(-4)}`
+        : null,
       amount: p.amount,
       status: p.status,
       rejectionReason: p.rejectionReason,
@@ -329,21 +337,13 @@ router.get("/track/:code", async (req, res, next) => {
     const cleanCode = (code || "").trim();
 
     if (!cleanCode) {
-      return sendError(res, "Please provide an order number, tracking code, or registered phone number.", 400);
+      return sendError(res, "Please provide an order number or invoice code.", 400);
     }
 
-    const phoneDigits = cleanCode.replace(/[^0-9]/g, "");
     const orConditions = [
       { orderNumber: cleanCode },
       { invoiceCode: cleanCode },
-      { customerPhone: cleanCode },
     ];
-
-    if (phoneDigits.length >= 10) {
-      const normalizedBD = phoneDigits.startsWith("880") ? phoneDigits.slice(2) : phoneDigits.startsWith("0") ? phoneDigits : "0" + phoneDigits;
-      orConditions.push({ customerPhone: normalizedBD });
-      orConditions.push({ customerPhone: { contains: phoneDigits.slice(-10) } });
-    }
 
     const order = await prisma.order.findFirst({
       where: {
@@ -619,6 +619,7 @@ router.post("/:orderId/cancel", optionalAuth, async (req, res, next) => {
       customerId,
       phone: phone || req.user?.phone,
       reason,
+      performedByUserId: req.user?.id || null,
     });
 
     return sendSuccess(res, updated, "Order cancelled successfully.");
@@ -659,7 +660,12 @@ router.get("/:orderId", optionalAuth, async (req, res, next) => {
 
     if (!order) return sendError(res, "Order not found", 404);
 
-    const isAdmin = req.user && ["SUPER_ADMIN", "STORE_MANAGER"].includes(req.user.role);
+    const adminRoles = ["SUPER_ADMIN", "ADMIN", "STORE_MANAGER", "DISPATCH_OFFICER", "STAFF"];
+    const isAdmin = Boolean(
+      req.user &&
+        (adminRoles.includes(req.user.role) ||
+          (Array.isArray(req.user.roles) && req.user.roles.some((r) => adminRoles.includes(r))))
+    );
     const isOwnerByUser = req.user && order.customer?.userId === req.user.id;
     const isOwnerByUserPhone = req.user && normPhoneTail(req.user.phone) && normPhoneTail(req.user.phone) === normPhoneTail(order.customerPhone);
     const isOwnerByQueryPhone = queryPhone && normPhoneTail(queryPhone) && normPhoneTail(queryPhone) === normPhoneTail(order.customerPhone);

@@ -827,7 +827,7 @@ export default function KingletHeaderClone({
                           </div>
                           <div style={{ textAlign: "right", flexShrink: 0, paddingLeft: "6px" }}>
                             <div style={{ fontSize: "13px", color: "#ec2226", fontWeight: "800" }}>
-                              ৳{p.priceBDT.toLocaleString()}
+                              ৳{Number(p.priceBDT ?? p.basePrice ?? 0).toLocaleString()}
                             </div>
                             <ChevronRight
                               size={12}

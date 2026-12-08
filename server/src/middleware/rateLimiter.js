@@ -1,15 +1,7 @@
 import rateLimit from "express-rate-limit";
 
-// Helper to check if request is from automated test runner
-const isTestOrBypass = (req) => {
-  return (
-    process.env.NODE_ENV === "test" ||
-    req.headers["x-test-suite"] === "kinglet-internal-tests" ||
-    req.ip === "127.0.0.1" ||
-    req.ip === "::1" ||
-    req.ip === "::ffff:127.0.0.1"
-  );
-};
+// Only bypass rate limiters under dedicated automated test NODE_ENV
+const isTestOrBypass = () => process.env.NODE_ENV === "test";
 
 /**
  * 1. General API Rate Limiter

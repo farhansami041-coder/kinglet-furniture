@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import express from "express";
 import { z } from "zod";
 import prisma from "../db/prisma.js";
@@ -8,7 +9,10 @@ const router = express.Router();
 
 // Helper to get or create cart
 async function getOrCreateCart(req) {
-  const sessionId = req.headers["x-session-id"] || req.query.sessionId || "guest-" + Date.now();
+  const sessionId =
+    req.headers["x-session-id"] ||
+    req.query.sessionId ||
+    `guest-${crypto.randomUUID()}`;
   let customerId = null;
 
   if (req.user) {
@@ -77,7 +81,7 @@ router.get("/", optionalAuth, async (req, res, next) => {
       priceBDT: item.variant?.finalPrice || item.product.basePrice,
       quantity: item.quantity,
       image: item.product.images[0]?.url || "/images/furniture-placeholder.svg",
-      inStock: (item.product.inventory?.quantityAvailable ?? 1) >= item.quantity,
+      inStock: (item.product.inventory?.quantityAvailable ?? 0) >= item.quantity,
       availableStock: item.product.inventory?.quantityAvailable ?? 0,
     }));
 
@@ -107,7 +111,7 @@ router.post("/items", optionalAuth, async (req, res, next) => {
     });
 
     const { productId, variantId, quantity } = itemSchema.parse(req.body);
-    const { cart } = await getOrCreateCart(req);
+    const { cart, sessionId } = await getOrCreateCart(req);
 
     // Verify product & inventory (by ID, SKU, or slug)
     const product = await prisma.product.findFirst({
@@ -120,19 +124,29 @@ router.post("/items", optionalAuth, async (req, res, next) => {
           { sku: { endsWith: `-${productId}` } },
         ],
       },
-      include: { inventory: true },
+      include: { inventory: true, variants: true },
     });
 
     if (!product) {
       return sendError(res, "Product not available", 404);
     }
 
-    const availableStock = product.inventory?.quantityAvailable ?? 10;
+    let unitPrice = product.basePrice;
+    let availableStock = product.inventory?.quantityAvailable ?? 0;
+
+    if (variantId) {
+      const variant = product.variants.find((v) => v.id === variantId && v.isActive !== false);
+      if (!variant) {
+        return sendError(res, "Selected product variant is not available.", 404);
+      }
+      unitPrice = variant.finalPrice || product.basePrice;
+      availableStock = variant.stockQuantity ?? 0;
+    }
+
     if (availableStock < quantity) {
       return sendError(res, `Only ${availableStock} unit(s) available in stock.`, 400);
     }
 
-    const unitPrice = product.basePrice;
     const resolvedProductId = product.id;
 
     // Check if item already exists in cart
@@ -151,7 +165,7 @@ router.post("/items", optionalAuth, async (req, res, next) => {
       }
       await prisma.cartItem.update({
         where: { id: existing.id },
-        data: { quantity: newQty },
+        data: { quantity: newQty, unitPrice },
       });
     } else {
       await prisma.cartItem.create({
@@ -195,6 +209,7 @@ router.post("/items", optionalAuth, async (req, res, next) => {
       res,
       {
         cartId: cart.id,
+        sessionId,
         items,
         subtotal,
         totalQuantity: items.reduce((acc, i) => acc + i.quantity, 0),
@@ -218,19 +233,23 @@ router.put("/items/:id", optionalAuth, async (req, res, next) => {
     });
 
     const { quantity } = updateSchema.parse(req.body);
+    const { cart } = await getOrCreateCart(req);
 
     const cartItem = await prisma.cartItem.findUnique({
       where: { id },
       include: {
         product: { include: { inventory: true } },
+        variant: true,
       },
     });
 
-    if (!cartItem) {
+    if (!cartItem || cartItem.cartId !== cart.id) {
       return sendError(res, "Cart item not found", 404);
     }
 
-    const availableStock = cartItem.product?.inventory?.quantityAvailable ?? 10;
+    const availableStock = cartItem.variant
+      ? (cartItem.variant.isActive === false ? 0 : cartItem.variant.stockQuantity ?? 0)
+      : cartItem.product?.inventory?.quantityAvailable ?? 0;
     if (quantity > availableStock) {
       return sendError(
         res,
@@ -299,6 +318,15 @@ router.post("/revalidate", optionalAuth, async (req, res, next) => {
         variantId: i.variantId,
         quantity: i.quantity,
       }));
+    } else {
+      const revalidateSchema = z.array(
+        z.object({
+          productId: z.union([z.string(), z.number()]).transform(String),
+          variantId: z.string().optional().nullable(),
+          quantity: z.number().int().min(1, "Quantity must be at least 1"),
+        })
+      );
+      items = revalidateSchema.parse(items);
     }
 
     const productIdentifiers = items.map((i) => String(i.productId));
@@ -332,15 +360,22 @@ router.post("/revalidate", optionalAuth, async (req, res, next) => {
 
       let currentPrice = prod.basePrice;
       let variantName = null;
+      let availableStock = prod.inventory?.quantityAvailable ?? 0;
       if (item.variantId) {
-        const variant = prod.variants.find((v) => v.id === item.variantId);
-        if (variant) {
-          currentPrice = variant.finalPrice || prod.basePrice;
-          variantName = variant.variantName;
+        const variant = prod.variants.find((v) => v.id === item.variantId && v.isActive !== false);
+        if (!variant) {
+          return {
+            productId: item.productId,
+            variantId: item.variantId,
+            valid: false,
+            reason: "Selected variant is no longer available.",
+          };
         }
+        currentPrice = variant.finalPrice || prod.basePrice;
+        variantName = variant.variantName;
+        availableStock = variant.stockQuantity ?? 0;
       }
 
-      const availableStock = prod.inventory?.quantityAvailable ?? 0;
       const hasStock = availableStock >= item.quantity;
 
       return {
@@ -384,9 +419,13 @@ router.post("/revalidate", optionalAuth, async (req, res, next) => {
 router.delete("/items/:id", optionalAuth, async (req, res, next) => {
   try {
     const { id } = req.params;
-    await prisma.cartItem.delete({
-      where: { id },
+    const { cart } = await getOrCreateCart(req);
+    const deleted = await prisma.cartItem.deleteMany({
+      where: { id, cartId: cart.id },
     });
+    if (deleted.count === 0) {
+      return sendError(res, "Cart item not found", 404);
+    }
     return sendSuccess(res, null, "Item removed from cart");
   } catch (err) {
     next(err);

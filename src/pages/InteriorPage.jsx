@@ -147,9 +147,7 @@ export default function InteriorPage() {
 
               <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap", marginTop: "8px" }}>
                 <a
-                  href={`https://wa.me/${BRAND_INFO.whatsapp}?text=${encodeURIComponent(
-                    `Hello Kinglet Interior Studio, I submitted an architectural consultation request:\nTicket ID: ${ticketData?.ticketId || "N/A"}\nName: ${form.name}\nPhone: ${form.phone}\nSpace: ${form.spaceType}\nBudget: ${form.budget}\nDetails: ${form.message || "None"}\nPlease share sample layouts.`
-                  )}`}
+                  href={`https://wa.me/${String(BRAND_INFO.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(`Hello Kinglet Interior Studio, I submitted an architectural consultation request:\nTicket ID: ${ticketData?.ticketId || "N/A"}\nName: ${form.name}\nPhone: ${form.phone}\nSpace: ${form.spaceType}\nBudget: ${form.budget}\nDetails: ${form.message || "None"}\nPlease share sample layouts.`)}`}
                   target="_blank"
                   rel="noreferrer"
                   style={{

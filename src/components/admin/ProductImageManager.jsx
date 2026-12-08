@@ -6,6 +6,7 @@ export default function ProductImageManager({
   images = [],
   onChange,
   disabled = false,
+  deferredDelete = false,
 }) {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);

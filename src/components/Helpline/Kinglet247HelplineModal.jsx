@@ -92,33 +92,43 @@ export default function Kinglet247HelplineModal({ isOpen, onClose, initialTab = 
       createdAt: new Date().toISOString(),
     };
 
-    // Save to localStorage for historical tracking
+    // Persist to real backend API database first & validate response
     try {
-      const savedTickets = JSON.parse(localStorage.getItem("kinglet_support_tickets") || "[]");
-      savedTickets.unshift(ticketData);
-      localStorage.setItem("kinglet_support_tickets", JSON.stringify(savedTickets));
-    } catch {
-      // Ignore storage error
-    }
-
-    // Also persist to real backend API database
-    try {
-      await fetch("/api/v1/support/tickets", {
+      const res = await fetch("/api/v1/support/tickets", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customerName: reportForm.name,
-          customerPhone: reportForm.phone,
+          customerName: reportForm.name.trim(),
+          customerPhone: reportForm.phone.trim(),
           orderNumber: reportForm.orderId || null,
           issueType: reportForm.issueType,
-          description: reportForm.details,
+          description: reportForm.details.trim(),
         }),
       });
-    } catch (apiErr) {
-      console.warn("Backend ticket sync fallback:", apiErr);
-    }
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        alert(json.errors?.[0]?.message || json.message || "Could not submit ticket. Please verify phone number (e.g. 017XXXXXXXX) and details.");
+        return;
+      }
 
-    setSubmittedTicket(ticketData);
+      const persistedTicket = {
+        id: json.data?.id || ticketId,
+        ...reportForm,
+        createdAt: json.data?.createdAt || new Date().toISOString(),
+      };
+
+      try {
+        const savedTickets = JSON.parse(localStorage.getItem("kinglet_support_tickets") || "[]");
+        savedTickets.unshift(persistedTicket);
+        localStorage.setItem("kinglet_support_tickets", JSON.stringify(savedTickets));
+      } catch {
+        // Ignore storage error
+      }
+
+      setSubmittedTicket(persistedTicket);
+    } catch {
+      alert("Network error submitting support ticket. Please call our hotline directly.");
+    }
   };
 
   const resetReportForm = () => {

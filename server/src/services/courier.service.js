@@ -163,7 +163,9 @@ class CourierService {
     }
 
     try {
-      const response = await fetch(`${STEADFAST_BASE_URL}/status_by_trackingcode/${identifier}`, {
+      const response = await fetch(
+        `${STEADFAST_BASE_URL}/status_by_trackingcode/${encodeURIComponent(identifier)}`,
+        {
         headers: {
           "Api-Key": STEADFAST_API_KEY,
           "Secret-Key": STEADFAST_SECRET_KEY,
@@ -189,17 +191,20 @@ class CourierService {
       return { success: false, reason: "Missing invoice and tracking code in payload" };
     }
 
+    const orFilters = [];
+    if (invoice) {
+      orFilters.push({ invoiceCode: invoice }, { orderNumber: invoice });
+    }
+    if (tracking_code) {
+      orFilters.push({ trackingNumber: tracking_code });
+    }
+
     const order = await prisma.order.findFirst({
-      where: {
-        OR: [
-          { invoiceCode: invoice },
-          { orderNumber: invoice },
-        ],
-      },
+      where: { OR: orFilters },
     });
 
     if (!order) {
-      return { success: false, reason: `Order not found for invoice: ${invoice}` };
+      return { success: false, reason: `Order not found for invoice/tracking: ${invoice || tracking_code}` };
     }
 
     const normalizedStatus = String(status).toLowerCase();
@@ -209,13 +214,19 @@ class CourierService {
         orderId: order.id,
         newStatus: ORDER_STATUSES.DELIVERED,
         comment: `Delivery confirmed by Courier webhook (Ref: ${tracking_code || order.trackingNumber || "N/A"})`,
+        performedByUserId: null,
         allowOverride: true,
       });
-    } else if (normalizedStatus === "cancelled" || normalizedStatus === "returned") {
+    } else if (
+      (normalizedStatus === "cancelled" || normalizedStatus === "returned") &&
+      order.orderStatus !== ORDER_STATUSES.RETURNED &&
+      order.orderStatus !== ORDER_STATUSES.CANCELLED
+    ) {
       await orderInventoryService.updateOrderStatus({
         orderId: order.id,
         newStatus: ORDER_STATUSES.RETURNED,
         comment: `Parcel returned/cancelled by courier (Reason: ${payload.reason || "Customer unavailable"})`,
+        performedByUserId: null,
         allowOverride: true,
       });
     }

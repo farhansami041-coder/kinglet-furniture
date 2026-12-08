@@ -9,12 +9,22 @@ import { sendSuccess, sendError } from "../utils/response.js";
 import { notificationService } from "../services/notification.service.js";
 
 const router = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET || "kinglet_super_secure_jwt_secret_token_key_2026_xyz";
+const JWT_SECRET =
+  process.env.JWT_SECRET ||
+  (process.env.NODE_ENV === "production"
+    ? (() => {
+        throw new Error("FATAL: JWT_SECRET environment variable must be set in production.");
+      })()
+    : "kinglet_dev_jwt_secret_key_change_in_prod");
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "7d";
 const REFRESH_TOKEN_DAYS = Number(process.env.REFRESH_TOKEN_DAYS || 30);
 
-function hashRefreshToken(token) {
+function hashTokenValue(token) {
   return crypto.createHash("sha256").update(String(token)).digest("hex");
+}
+
+function hashRefreshToken(token) {
+  return hashTokenValue(token);
 }
 
 function issueAccessToken(user) {
@@ -48,7 +58,7 @@ const registerSchema = z
   .object({
     fullName: z.string().min(2, "Full name must be at least 2 characters"),
     phone: z.string().min(8, "Valid phone number is required"),
-    password: z.string().optional().nullable(),
+    password: z.string().min(6, "Password must be at least 6 characters"),
     email: z.string().email("Invalid email address").optional().or(z.literal("")).nullable(),
     address: z.string().optional().nullable(),
     division: z.string().optional().nullable(),
@@ -60,14 +70,10 @@ const registerSchema = z
     if (raw.startsWith("880")) raw = "0" + raw.slice(3);
     else if (!raw.startsWith("0")) raw = "0" + raw;
 
-    const rawPassword = v.password && String(v.password).trim().length >= 4
-      ? String(v.password).trim()
-      : "KingletPass@123";
-
     return {
       fullName: v.fullName.trim(),
       phone: raw,
-      password: rawPassword,
+      password: String(v.password).trim(),
       email: v.email && v.email.trim() ? v.email.trim() : null,
       address: v.address && v.address.trim() ? v.address.trim() : null,
       division: v.division && v.division.trim() ? v.division.trim() : "Dhaka",
@@ -386,24 +392,38 @@ router.get("/me", requireAuth, async (req, res, next) => {
  */
 router.put("/profile", requireAuth, async (req, res, next) => {
   try {
-    const { fullName, email } = req.body;
+    const schema = z.object({
+      fullName: z.string().min(2, "Full name must be at least 2 characters").optional(),
+      email: z.string().email("Invalid email address").optional().or(z.literal("")).nullable(),
+    });
+    const parsed = schema.parse(req.body || {});
+    const cleanFullName = parsed.fullName ? parsed.fullName.trim() : undefined;
+    const cleanEmail = parsed.email !== undefined ? (parsed.email && parsed.email.trim() ? parsed.email.trim() : null) : undefined;
 
-    const updated = await prisma.user.update({
-      where: { id: req.user.id },
-      data: {
-        fullName: fullName || undefined,
-        email: email || undefined,
-        customer: {
-          update: {
-            fullName: fullName || undefined,
-            email: email || undefined,
-          },
+    const updated = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.update({
+        where: { id: req.user.id },
+        data: {
+          fullName: cleanFullName,
+          email: cleanEmail,
         },
-      },
-      include: {
-        roles: { include: { role: true } },
-        customer: true,
-      },
+        include: {
+          roles: { include: { role: true } },
+          customer: true,
+        },
+      });
+
+      if (user.customer) {
+        await tx.customer.update({
+          where: { id: user.customer.id },
+          data: {
+            fullName: cleanFullName ?? user.customer.fullName,
+            email: cleanEmail !== undefined ? cleanEmail : user.customer.email,
+          },
+        });
+      }
+
+      return user;
     });
 
     return sendSuccess(
@@ -495,32 +515,30 @@ router.post("/forgot-password", async (req, res, next) => {
     });
 
     if (!user) {
-      // Do not reveal user existence, return friendly success
+      // Uniform response to prevent account enumeration
       return sendSuccess(res, null, "If an account matches those details, password reset instructions have been dispatched.");
     }
 
-    // Generate 6-digit cryptographic reset token
-    const resetToken = crypto.randomInt(100000, 999999).toString();
+    // Generate high-entropy cryptographic reset token & store SHA-256 hash
+    const resetToken = crypto.randomBytes(6).toString("hex").toUpperCase();
+    const resetTokenHash = hashTokenValue(resetToken);
     const resetTokenExpiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
 
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        resetToken,
+        resetToken: resetTokenHash,
         resetTokenExpiresAt,
       },
     });
 
     await notificationService.notifyPasswordReset({ user, resetToken });
 
+    const isDevOrTest = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
     return sendSuccess(
       res,
-      {
-        phone: user.phone,
-        // In development/test mode, expose resetToken for instant verification
-        ...(process.env.NODE_ENV !== "production" ? { resetToken } : {}),
-      },
-      "Password reset code dispatched successfully!"
+      isDevOrTest ? { phone: user.phone, resetToken } : null,
+      "If an account matches those details, password reset instructions have been dispatched."
     );
   } catch (err) {
     next(err);
@@ -535,14 +553,15 @@ router.post("/reset-password", async (req, res, next) => {
   try {
     const schema = z.object({
       phone: z.string().optional(),
-      token: z.string().min(4, "Reset token is required"),
+      token: z.string().min(6, "Reset token is required"),
       newPassword: z.string().min(6, "New password must be at least 6 characters"),
     });
 
     const { phone, token, newPassword } = schema.parse(req.body);
+    const tokenHash = hashTokenValue(token.trim());
 
     const whereClause = {
-      resetToken: token.trim(),
+      resetToken: tokenHash,
       resetTokenExpiresAt: { gte: new Date() },
     };
 
@@ -551,7 +570,7 @@ router.post("/reset-password", async (req, res, next) => {
       const formatted = cleaned.startsWith("88") ? cleaned.slice(2) : cleaned;
       whereClause.OR = [
         { phone: formatted },
-        { email: phone },
+        { email: phone.trim() },
       ];
     }
 
@@ -566,14 +585,21 @@ router.post("/reset-password", async (req, res, next) => {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(newPassword, salt);
 
-    await prisma.user.update({
-      where: { id: user.id },
-      data: {
-        passwordHash,
-        resetToken: null,
-        resetTokenExpiresAt: null,
-      },
-    });
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: user.id },
+        data: {
+          passwordHash,
+          resetToken: null,
+          resetTokenExpiresAt: null,
+        },
+      }),
+      // Revoke all existing refresh sessions on password reset
+      prisma.refreshToken.updateMany({
+        where: { userId: user.id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
 
     return sendSuccess(res, null, "Password reset successfully! You can now log in with your new password.");
   } catch (err) {
@@ -583,7 +609,7 @@ router.post("/reset-password", async (req, res, next) => {
 
 /**
  * POST /api/v1/auth/refresh
- * Refresh Token Rotation with reuse-detection security
+ * Atomic Refresh Token Rotation with reuse-detection security
  */
 router.post("/refresh", async (req, res, next) => {
   try {
@@ -623,12 +649,20 @@ router.post("/refresh", async (req, res, next) => {
     const newHash = hashRefreshToken(newRawRefresh);
     const newExpiresAt = new Date(Date.now() + REFRESH_TOKEN_DAYS * 24 * 60 * 60 * 1000);
 
-    await prisma.$transaction([
-      prisma.refreshToken.update({
-        where: { id: stored.id },
+    const rotated = await prisma.$transaction(async (tx) => {
+      const claim = await tx.refreshToken.updateMany({
+        where: { id: stored.id, revokedAt: null },
         data: { revokedAt: new Date(), replacedByToken: newHash },
-      }),
-      prisma.refreshToken.create({
+      });
+      if (claim.count === 0) {
+        // Concurrent token reuse detected inside transaction -> revoke entire user session family
+        await tx.refreshToken.updateMany({
+          where: { userId: stored.userId, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+        return false;
+      }
+      await tx.refreshToken.create({
         data: {
           userId: stored.userId,
           tokenHash: newHash,
@@ -636,8 +670,13 @@ router.post("/refresh", async (req, res, next) => {
           ipAddress: req.ip || null,
           userAgent: req.headers["user-agent"] || null,
         },
-      }),
-    ]);
+      });
+      return true;
+    });
+
+    if (!rotated) {
+      return sendError(res, "Refresh token reuse detected. All sessions revoked.", 401);
+    }
 
     const newAccessToken = issueAccessToken(stored.user);
 

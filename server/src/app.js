@@ -36,6 +36,9 @@ import {
 
 const app = express();
 
+// Trust single Nginx/Cloudflare reverse proxy hop so req.ip reflects real client IP
+app.set("trust proxy", 1);
+
 // Security Headers via Helmet
 app.use(
   helmet({
@@ -62,10 +65,10 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.some((o) => origin.startsWith(o))) {
+      if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      return callback(null, true);
+      return callback(new Error("CORS policy: Origin not allowed"), false);
     },
     credentials: true,
   })
@@ -188,13 +191,14 @@ app.use("/api/v1/categories", categoryRoutes);
 app.use("/api/v1/cart", cartRoutes);
 app.use("/api/v1/orders", checkoutRateLimiter, orderRoutes);
 app.use("/api/v1/admin/uploads", imageRoutes);
-app.use("/api/v1/admin", imageRoutes); // Handles /api/v1/admin/products/:productId/images/...
+app.use("/api/v1/admin", imageRoutes); // Image routes scoped strictly to /products/:productId/images/* (no blanket middleware)
 app.use("/api/v1/admin", adminRoutes);
 app.use("/api/v1/cms", cmsRoutes);
 app.use("/api/v1/support", supportRateLimiter, supportRoutes);
+app.use("/api/v1", supportRoutes); // Mounts /api/v1/admin/tickets
 app.use("/api/v1/reviews", reviewRateLimiter, reviewRoutes);
 app.use("/api/v1", reviewRoutes); // Mounts /api/v1/admin/reviews
-app.use("/api/v1/payments", paymentRoutes);
+app.use("/api/v1/payments", checkoutRateLimiter, paymentRoutes);
 app.use("/api/v1/customers", customerRoutes);
 app.use("/api/v1/coupons", couponRoutes);
 app.use("/api/v1", couponRoutes); // Mounts /api/v1/admin/coupons

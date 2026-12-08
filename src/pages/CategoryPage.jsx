@@ -399,8 +399,8 @@ export default function CategoryPage({
       if (selectedWood !== "all") {
         const pWoodNorm = (p.woodType || "").toLowerCase();
         if (selectedWood === "black-plum" && !pWoodNorm.includes("plum") && !pWoodNorm.includes("jam")) return false;
-        if (selectedWood === "canadian-oak" && !pWoodNorm.includes("canadian") && !pWoodNorm.includes("oak")) return false;
-        if (selectedWood === "german-oak" && !pWoodNorm.includes("german") && !pWoodNorm.includes("oak")) return false;
+        if (selectedWood === "canadian-oak" && !pWoodNorm.includes("canadian")) return false;
+        if (selectedWood === "german-oak" && !pWoodNorm.includes("german")) return false;
         if (selectedWood === "engineered" && !pWoodNorm.includes("engineering") && !pWoodNorm.includes("processed") && !pWoodNorm.includes("engineered")) return false;
         if (selectedWood === "mahogany" && !pWoodNorm.includes("mahogany")) return false;
       }
@@ -436,7 +436,10 @@ export default function CategoryPage({
       if (sortBy === "price-low") return a.priceBDT - b.priceBDT;
       if (sortBy === "price-high") return b.priceBDT - a.priceBDT;
       if (sortBy === "rating") return b.rating - a.rating;
-      if (sortBy === "newest") return b.id - a.id;
+      if (sortBy === "newest") {
+        const diff = new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+        return diff !== 0 ? diff : String(b.id).localeCompare(String(a.id));
+      }
       return 0; // featured default
     });
   }, [
@@ -463,7 +466,7 @@ export default function CategoryPage({
 
   const handleResetFilters = () => {
     setSelectedWood("all");
-    setPriceRange(160000);
+    setPriceRange(500000);
     setInStockOnly(false);
     setMinRating(0);
     setSearchParams({});
@@ -474,7 +477,7 @@ export default function CategoryPage({
     { label: "< ৳30k", value: 30000 },
     { label: "৳30k - ৳60k", value: 60000 },
     { label: "৳60k - ৳100k", value: 100000 },
-    { label: "All Prices", value: 160000 },
+    { label: "All Prices", value: 500000 },
   ];
 
   // Wood types (Kinglet Official Materials)

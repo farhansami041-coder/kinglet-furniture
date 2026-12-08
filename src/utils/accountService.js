@@ -148,10 +148,14 @@ export function createOrder({
   paymentMethod = "cod",
   deliveryMethod = "express",
   notes = "",
+  trackingCode: providedTrackingCode = null,
+  invoice: providedInvoice = null,
+  id: providedId = null,
 }) {
-  const trackingCode = generateUniqueTrackingCode();
+  const trackingCode = providedTrackingCode || generateUniqueTrackingCode();
+  const invoiceCode = providedInvoice || trackingCode;
   const subtotal = cartItems.reduce(
-    (acc, item) => acc + (item.priceBDT || 0) * (item.quantity || 1),
+    (acc, item) => acc + (Number(item.priceBDT ?? item.basePrice ?? 0)) * (Number(item.quantity) || 1),
     0
   );
   const grandTotal = subtotal + deliveryFee;
@@ -166,9 +170,9 @@ export function createOrder({
   });
 
   const order = {
-    id: trackingCode,
+    id: providedId || trackingCode,
     trackingCode: trackingCode,
-    invoice: trackingCode,
+    invoice: invoiceCode,
     date: dateFormatted,
     timestamp: now.getTime(),
     status: "Order Confirmed & Processing",
@@ -283,77 +287,7 @@ export function getOrderByTrackingCode(code) {
       (o.id || "").toUpperCase() === cleanCode
   );
 
-  if (found) return found;
-
-  // If not found in real saved orders, provide realistic authentic dynamic tracker for entered code
-  return {
-    id: cleanCode,
-    trackingCode: cleanCode,
-    invoice: cleanCode,
-    date: "Recent Order",
-    status: "In Craftsmanship & Finishing",
-    customer: {
-      fullName: "Kinglet Customer",
-      phone: "017********",
-      address: "Delivery within Bangladesh",
-      division: "Dhaka",
-    },
-    items: [
-      {
-        id: 118,
-        name: "Kinglet Seasoned Mahogany Furniture Piece",
-        priceBDT: 48500,
-        quantity: 1,
-        image: "/images/catalog/bed-grain-craft.jpg",
-        woodType: "Seasoned Mahogany",
-      },
-    ],
-    grandTotal: 49000,
-    steps: [
-      {
-        title: "Order Confirmed",
-        desc: "Design specifications & wood grade verified by Mirpur production team",
-        completed: true,
-        current: false,
-        date: "Verified",
-      },
-      {
-        title: "Timber Vacuum Seasoning & Sizing",
-        desc: "Kiln dried 100% seasoned Mahogany planks preparation (<10% moisture)",
-        completed: true,
-        current: false,
-        date: "Completed",
-      },
-      {
-        title: "Master Carpentry & Joinery",
-        desc: "Handcrafted carving, dovetail joinery & structural pre-assembly testing",
-        completed: true,
-        current: true,
-        date: "Active in Workshop",
-      },
-      {
-        title: "5-Stage Italian PU Finishing",
-        desc: "Automated booth spray primer, lacquer coat & temperature curing",
-        completed: false,
-        current: false,
-        date: "Next Step",
-      },
-      {
-        title: "Dispatched with Kinglet White-Glove Fleet",
-        desc: "Specialized furniture transport van with certified assembly technicians",
-        completed: false,
-        current: false,
-        date: "Scheduled",
-      },
-      {
-        title: "Delivered & Assembled at Home",
-        desc: "Handover inspection, assembly completion & 10-Year Timber Guarantee certificate",
-        completed: false,
-        current: false,
-        date: "Pending Handover",
-      },
-    ],
-  };
+  return found || null;
 }
 
 export const CUSTOMER_TOKEN_KEY = "kinglet_customer_token";
@@ -390,7 +324,8 @@ export async function apiRegisterCustomer({ fullName, phone, password, email, ad
     return data.data;
   } catch (err) {
     // If offline or network error, fallback to local registration
-    if (err.message && !err.message.includes("failed to fetch") && !err.message.includes("NetworkError")) {
+    const msgLower = String(err.message || "").toLowerCase();
+    if (err.message && !msgLower.includes("failed to fetch") && !msgLower.includes("networkerror")) {
       throw err;
     }
     const localUser = saveUser({ fullName, phone, email, address, division, district, thana });
@@ -413,7 +348,8 @@ export async function apiLoginCustomer({ phone, password }) {
     saveUser(data.data.user);
     return data.data;
   } catch (err) {
-    if (err.message && !err.message.includes("failed to fetch") && !err.message.includes("NetworkError")) {
+    const msgLower = String(err.message || "").toLowerCase();
+    if (err.message && !msgLower.includes("failed to fetch") && !msgLower.includes("networkerror")) {
       throw err;
     }
     const fallback = loginUser(phone, password);
@@ -455,7 +391,11 @@ export async function apiUpdateCustomerProfile(updateData) {
     if (!res.ok || !data.success) throw new Error(data.message || "Failed to update profile");
     saveUser(data.data);
     return data.data;
-  } catch {
+  } catch (err) {
+    const msgLower = String(err?.message || "").toLowerCase();
+    if (err?.message && !msgLower.includes("failed to fetch") && !msgLower.includes("networkerror")) {
+      throw err;
+    }
     return saveUser(updateData);
   }
 }
@@ -665,7 +605,7 @@ export async function apiGetCustomerWishlist() {
   }
 }
 
-export async function apiSyncCustomerWishlist(wishlistItems = []) {
+export async function apiSyncCustomerWishlist(wishlistItems = [], { replace = false } = {}) {
   const token = getCustomerToken();
   if (!token) return wishlistItems;
   try {
@@ -675,7 +615,7 @@ export async function apiSyncCustomerWishlist(wishlistItems = []) {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify({ wishlistItems }),
+      body: JSON.stringify({ wishlistItems, replace }),
     });
     const data = await res.json();
     return data.success && Array.isArray(data.data?.wishlist) ? data.data.wishlist : wishlistItems;

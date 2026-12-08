@@ -1,5 +1,7 @@
 import crypto from "crypto";
 import prisma from "../db/prisma.js";
+import cache from "../utils/cache.js";
+import { createError } from "../utils/AppError.js";
 import { notificationService } from "./notification.service.js";
 import { settingsService } from "./settings.service.js";
 import { pricingService } from "./pricing.service.js";
@@ -65,8 +67,6 @@ const ACTIVE_PIPELINE_STAGES = [
   "OUT_FOR_DELIVERY",
   "DELIVERED",
   "ON_HOLD",
-  "FAILED",
-  "CANCELLED",
 ];
 
 // Status-to-step map shared across pipeline & 6-stage customer tracking timeline
@@ -195,11 +195,18 @@ export const orderInventoryService = {
       where: { code: shippingCode },
     });
     if (shippingMethod) {
+      if (!shippingMethod.isActive) {
+        throw createError(`Shipping method "${shippingCode}" is currently unavailable.`, 400);
+      }
       deliveryFee = shippingMethod.baseRate;
     } else if (shippingCode === "dhaka_flat") {
       deliveryFee = 500;
     } else if (shippingCode === "outside_dhaka_crate") {
       deliveryFee = 2500;
+    } else if (shippingCode === "based_on_location" || shippingCode === "showroom_pickup") {
+      deliveryFee = 0;
+    } else {
+      throw createError(`Invalid shipping method code: "${shippingCode}".`, 400);
     }
 
     // 4. Fetch Products & Variants from DB (Never trust client unit prices)
@@ -243,8 +250,8 @@ export const orderInventoryService = {
       // Variant lookup if specified
       let variant = null;
       if (item.variantId) {
-        variant = prod.variants.find((v) => v.id === item.variantId);
-        if (!variant) throw new Error(`Selected variant not found for ${prod.name}`);
+        variant = prod.variants.find((v) => v.id === item.variantId && v.isActive !== false);
+        if (!variant) throw createError(`Selected variant not found or inactive for ${prod.name}`, 400);
         unitPrice = variant.finalPrice;
         variantName = variant.variantName;
         sku = variant.sku;
@@ -253,8 +260,9 @@ export const orderInventoryService = {
 
       // Check stock availability
       if (availableStock < item.quantity) {
-        throw new Error(
-          `Insufficient stock for "${prod.name}${variantName ? ` (${variantName})` : ""}". Only ${availableStock} unit(s) available in factory hub.`
+        throw createError(
+          `Insufficient stock for "${prod.name}${variantName ? ` (${variantName})` : ""}". Only ${availableStock} unit(s) available in factory hub.`,
+          400
         );
       }
 
@@ -474,6 +482,13 @@ export const orderInventoryService = {
 
         const newBalance = Math.max(0, inv.quantityAvailable - item.quantity);
 
+        if (newBalance <= 0) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { inStock: false },
+          });
+        }
+
         await tx.stockMovement.create({
           data: {
             inventoryId: inv.id,
@@ -488,12 +503,35 @@ export const orderInventoryService = {
         });
       }
 
-      // Update coupon usage atomically with customer tracking
+      // Update coupon usage atomically with quota & per-customer enforcement
       if (validCoupon) {
-        await tx.coupon.update({
-          where: { id: validCoupon.id },
+        if (normalizedCouponPhone || customerId) {
+          const orConds = [];
+          if (normalizedCouponPhone) orConds.push({ customerPhone: normalizedCouponPhone });
+          if (customerId) orConds.push({ customerId });
+          const txUsagesCount = await tx.couponUsage.count({
+            where: { couponId: validCoupon.id, OR: orConds },
+          });
+          if (txUsagesCount >= (validCoupon.perCustomerLimit || 1)) {
+            throw createError(
+              `You have already redeemed this promo coupon (${validCoupon.perCustomerLimit || 1} time limit per customer).`,
+              400
+            );
+          }
+        }
+
+        const couponClaim = await tx.coupon.updateMany({
+          where: {
+            id: validCoupon.id,
+            isActive: true,
+            usedCount: { lt: validCoupon.usageLimit },
+          },
           data: { usedCount: { increment: 1 } },
         });
+        if (couponClaim.count === 0) {
+          throw createError("This promo code has reached its maximum global redemption limit.", 400);
+        }
+
         await tx.couponUsage.create({
           data: {
             couponId: validCoupon.id,
@@ -507,6 +545,8 @@ export const orderInventoryService = {
 
       return ord;
     });
+
+    cache.invalidatePrefix("products");
 
     // Async Notification Dispatch (Never blocks checkout transaction)
     notificationService.notifyOrderConfirmation({ order: createdOrder }).catch(() => {});
@@ -542,10 +582,23 @@ export const orderInventoryService = {
 
     for (const item of order.items) {
       if (item.variantId) {
-        await tx.productVariant.update({
-          where: { id: item.variantId },
-          data: { stockQuantity: { increment: sign * item.quantity } },
-        });
+        if (direction === "allocate") {
+          const vAlloc = await tx.productVariant.updateMany({
+            where: { id: item.variantId, stockQuantity: { gte: item.quantity } },
+            data: { stockQuantity: { decrement: item.quantity } },
+          });
+          if (vAlloc.count === 0) {
+            throw createError(
+              `Insufficient variant stock to re-allocate "${item.productName}".`,
+              400
+            );
+          }
+        } else {
+          await tx.productVariant.update({
+            where: { id: item.variantId },
+            data: { stockQuantity: { increment: item.quantity } },
+          });
+        }
       }
 
       const inv = await tx.inventory.findUnique({
@@ -553,6 +606,13 @@ export const orderInventoryService = {
       });
 
       if (inv) {
+        if (direction === "allocate" && inv.quantityAvailable < item.quantity) {
+          throw createError(
+            `Insufficient stock to re-allocate "${item.productName}". Only ${inv.quantityAvailable} unit(s) available.`,
+            400
+          );
+        }
+
         const nextBalance = Math.max(0, inv.quantityAvailable + sign * item.quantity);
         await tx.inventory.update({
           where: { id: inv.id },
@@ -562,12 +622,17 @@ export const orderInventoryService = {
           },
         });
 
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { inStock: nextBalance > 0 },
+        });
+
         await tx.stockMovement.create({
           data: {
             inventoryId: inv.id,
             variantId: item.variantId,
             movementType,
-            quantity: item.quantity,
+            quantity: sign * item.quantity,
             balanceAfter: nextBalance,
             referenceId: order.orderNumber,
             notes,
@@ -590,56 +655,75 @@ export const orderInventoryService = {
     allowReopen = false,
     allowOverride = false,
   }) {
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
-      include: { items: true },
-    });
-
-    if (!order) {
-      throw new Error("Order not found.");
-    }
-
-    const isReopeningCancelled =
-      allowReopen &&
-      order.orderStatus === ORDER_STATUSES.CANCELLED &&
-      newStatus !== ORDER_STATUSES.CANCELLED &&
-      ACTIVE_PIPELINE_STAGES.includes(newStatus);
-
-    const isAdminPipelineOverride =
-      allowOverride &&
-      order.orderStatus !== ORDER_STATUSES.CANCELLED &&
-      order.orderStatus !== ORDER_STATUSES.REFUNDED &&
-      ACTIVE_PIPELINE_STAGES.includes(newStatus);
-
-    // 1. Verify Status Transition via State Machine
-    if (!isReopeningCancelled && !isAdminPipelineOverride && !this.isValidTransition(order.orderStatus, newStatus)) {
-      throw new Error(
-        `Invalid status transition from "${order.orderStatus}" to "${newStatus}".`
-      );
-    }
-
     const resolvedStepIndex = Number(stepIndex) || STATUS_STEP_MAP[newStatus] || 1;
-    const isCancelOrFail = newStatus === ORDER_STATUSES.CANCELLED || newStatus === ORDER_STATUSES.FAILED;
+    const isCancelFailOrReturn =
+      newStatus === ORDER_STATUSES.CANCELLED ||
+      newStatus === ORDER_STATUSES.FAILED ||
+      newStatus === ORDER_STATUSES.RETURNED;
 
     const result = await prisma.$transaction(async (tx) => {
-      // 2. If moving to CANCELLED/FAILED and stock has NOT been restored, restore atomically
-      const shouldRestoreStock = isCancelOrFail && !order.stockRestored;
-      const shouldReallocateStock = isReopeningCancelled && order.stockRestored;
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: { items: true },
+      });
 
-      if (shouldRestoreStock) {
-        await this._adjustOrderStock(tx, order, {
-          direction: "restore",
-          movementType: "ORDER_CANCELLED_RESTORE",
-          notes: `Stock restored upon order ${newStatus.toLowerCase()}: ${comment || `Order ${newStatus.toLowerCase()}`}`,
-          performedByUserId,
+      if (!order) {
+        throw createError("Order not found.", 404);
+      }
+
+      const isReopeningCancelled =
+        allowReopen &&
+        (order.orderStatus === ORDER_STATUSES.CANCELLED || order.orderStatus === ORDER_STATUSES.FAILED) &&
+        newStatus !== ORDER_STATUSES.CANCELLED &&
+        newStatus !== ORDER_STATUSES.FAILED &&
+        ACTIVE_PIPELINE_STAGES.includes(newStatus);
+
+      const isAdminPipelineOverride =
+        allowOverride &&
+        order.orderStatus !== ORDER_STATUSES.CANCELLED &&
+        order.orderStatus !== ORDER_STATUSES.REFUNDED &&
+        (ACTIVE_PIPELINE_STAGES.includes(newStatus) || newStatus === ORDER_STATUSES.RETURNED);
+
+      // 1. Verify Status Transition via State Machine
+      if (!isReopeningCancelled && !isAdminPipelineOverride && !this.isValidTransition(order.orderStatus, newStatus)) {
+        throw createError(
+          `Invalid status transition from "${order.orderStatus}" to "${newStatus}".`,
+          400
+        );
+      }
+
+      // 2. Atomic conditional claim prevents double restore/allocation under concurrency
+      let shouldRestoreStock = false;
+      let shouldReallocateStock = false;
+
+      if (isCancelFailOrReturn && !order.stockRestored) {
+        const claim = await tx.order.updateMany({
+          where: { id: orderId, stockRestored: false },
+          data: { stockRestored: true },
         });
-      } else if (shouldReallocateStock) {
-        await this._adjustOrderStock(tx, order, {
-          direction: "allocate",
-          movementType: "ORDER_REOPENED_ALLOCATE",
-          notes: `Stock re-allocated on admin order reopen to ${newStatus}`,
-          performedByUserId,
+        if (claim.count > 0) {
+          shouldRestoreStock = true;
+          await this._adjustOrderStock(tx, order, {
+            direction: "restore",
+            movementType: "ORDER_CANCELLED_RESTORE",
+            notes: `Stock restored upon order ${newStatus.toLowerCase()}: ${comment || `Order ${newStatus.toLowerCase()}`}`,
+            performedByUserId,
+          });
+        }
+      } else if (isReopeningCancelled && order.stockRestored) {
+        const claim = await tx.order.updateMany({
+          where: { id: orderId, stockRestored: true },
+          data: { stockRestored: false },
         });
+        if (claim.count > 0) {
+          shouldReallocateStock = true;
+          await this._adjustOrderStock(tx, order, {
+            direction: "allocate",
+            movementType: "ORDER_REOPENED_ALLOCATE",
+            notes: `Stock re-allocated on admin order reopen to ${newStatus}`,
+            performedByUserId,
+          });
+        }
       }
 
       const isCodDelivered = newStatus === ORDER_STATUSES.DELIVERED && order.paymentMethod === "COD";
@@ -663,7 +747,12 @@ export const orderInventoryService = {
               ? null
               : undefined,
           holdReason: newStatus === ORDER_STATUSES.ON_HOLD ? comment || "Placed on hold by admin" : undefined,
-          rejectedReason: newStatus === ORDER_STATUSES.FAILED ? comment || "Order rejected / failed" : undefined,
+          rejectedReason:
+            newStatus === ORDER_STATUSES.FAILED
+              ? comment || "Order rejected / failed"
+              : isReopeningCancelled
+              ? null
+              : undefined,
           deliveredAt: newStatus === ORDER_STATUSES.DELIVERED ? new Date() : undefined,
           paymentStatus: isCodDelivered ? "PAID" : undefined,
           advanceAmount: isCodDelivered ? order.grandTotal : undefined,
@@ -684,10 +773,10 @@ export const orderInventoryService = {
         },
       });
 
-      // 5. Audit Log
+      // 5. Audit Log (userId nullable to prevent FK violation on automated/customer transitions)
       await tx.auditLog.create({
         data: {
-          userId: performedByUserId || "SYSTEM",
+          userId: performedByUserId || null,
           action: "ORDER_STATUS_CHANGED",
           module: "orders",
           targetId: orderId,
@@ -696,6 +785,7 @@ export const orderInventoryService = {
             to: newStatus,
             stockRestored: shouldRestoreStock,
             reopened: isReopeningCancelled,
+            actor: performedByUserId || "SYSTEM",
           }),
         },
       });
@@ -703,6 +793,7 @@ export const orderInventoryService = {
       return updatedOrder;
     });
 
+    cache.invalidatePrefix("products");
     notificationService.notifyOrderStatusChange({ order: result, newStatus, comment }).catch(() => {});
     return result;
   },
@@ -710,20 +801,18 @@ export const orderInventoryService = {
   /**
    * Customer Self-Cancellation for Early-Stage Orders
    */
-  async cancelOrderByCustomer({ orderId, customerId, phone, reason }) {
+  async cancelOrderByCustomer({ orderId, customerId, phone, reason, performedByUserId = null }) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      include: { items: true },
+      include: { items: true, customer: { select: { userId: true } } },
     });
-    if (!order) throw new Error("Order not found.");
+    if (!order) throw createError("Order not found.", 404);
 
     const norm = (v) => String(v || "").replace(/\D/g, "").slice(-10);
     const ownsByCustomerId = customerId && order.customerId && order.customerId === customerId;
     const ownsByPhone = phone && norm(phone) && norm(phone) === norm(order.customerPhone);
     if (!ownsByCustomerId && !ownsByPhone) {
-      const err = new Error("Forbidden: You do not own this order.");
-      err.statusCode = 403;
-      throw err;
+      throw createError("Forbidden: You do not own this order.", 403);
     }
 
     const cancellableStatuses = [
@@ -733,18 +822,17 @@ export const orderInventoryService = {
       ORDER_STATUSES.ON_HOLD,
     ];
     if (!cancellableStatuses.includes(order.orderStatus)) {
-      const err = new Error(
-        `Order cannot be cancelled by customer while in "${order.orderStatus}" status. Please contact support.`
+      throw createError(
+        `Order cannot be cancelled by customer while in "${order.orderStatus}" status. Please contact support.`,
+        409
       );
-      err.statusCode = 409;
-      throw err;
     }
 
     const updated = await this.updateOrderStatus({
       orderId: order.id,
       newStatus: ORDER_STATUSES.CANCELLED,
       comment: reason ? `Cancelled by customer: ${reason}` : "Cancelled by customer",
-      performedByUserId: customerId || "CUSTOMER",
+      performedByUserId: performedByUserId || order.customer?.userId || null,
     });
 
     notificationService.notifyAdmin({
@@ -770,20 +858,20 @@ export const orderInventoryService = {
     paidAmount,
     performedByUserId,
   }) {
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
-      include: { payments: true },
-    });
-    if (!order) throw new Error("Order not found.");
-
     const result = await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: { payments: true },
+      });
+      if (!order) throw createError("Order not found.", 404);
+
       let targetTx = null;
       if (transactionId) {
         targetTx = order.payments.find((p) => p.id === transactionId);
-        if (!targetTx) throw new Error("Payment transaction not found on this order.");
+        if (!targetTx) throw createError("Payment transaction not found on this order.", 404);
       } else if (action === "APPROVE_TRANSACTION" || action === "REJECT_TRANSACTION") {
         targetTx = order.payments.find((p) => p.status === "AWAITING_VERIFICATION" || p.status === "PENDING");
-        if (!targetTx) throw new Error("No pending or awaiting-verification transaction found.");
+        if (!targetTx) throw createError("No pending or awaiting-verification transaction found.", 400);
       }
 
       if (action === "APPROVE_TRANSACTION" && targetTx) {
@@ -804,6 +892,18 @@ export const orderInventoryService = {
             verifiedById: performedByUserId || null,
             verifiedAt: new Date(),
             rejectionReason: rejectionReason || "Transaction ID or amount could not be verified.",
+          },
+        });
+      } else if (action === "SET_PAYMENT_STATUS" && (paymentStatus === "PAID" || paymentStatus === "FAILED")) {
+        await tx.paymentTransaction.updateMany({
+          where: {
+            orderId,
+            status: { in: ["PENDING", "AWAITING_VERIFICATION", "UNPAID"] },
+          },
+          data: {
+            status: paymentStatus === "PAID" ? "PAID" : "FAILED",
+            verifiedById: performedByUserId || null,
+            verifiedAt: new Date(),
           },
         });
       }
@@ -862,7 +962,7 @@ export const orderInventoryService = {
         nextOrderStatus = ORDER_STATUSES.CONFIRMED;
         statusComment =
           action === "APPROVE_TRANSACTION" && targetTx
-            ? `Payment transaction ${targetTx.manualTrxId || targetTx.transactionId || ""} verified (৳${Number(targetTx.amount).toLocaleString()}). Order Confirmed.`
+            ? `Payment transaction ${targetTx.manualTrxId || targetTx.transactionRef || ""} verified (৳${Number(targetTx.amount).toLocaleString()}). Order Confirmed.`
             : `Payment verified (${resolvedPayStatus}). Order Confirmed.`;
       } else if (
         action === "REJECT_TRANSACTION" &&
@@ -899,7 +999,7 @@ export const orderInventoryService = {
 
       await tx.auditLog.create({
         data: {
-          userId: performedByUserId || "SYSTEM",
+          userId: performedByUserId || null,
           action: `PAYMENT_${action}`,
           module: "orders",
           targetId: orderId,
@@ -971,7 +1071,7 @@ export const orderInventoryService = {
 
     await prisma.auditLog.create({
       data: {
-        userId: performedByUserId || "SYSTEM",
+        userId: performedByUserId || null,
         action: "ORDER_TRACKING_UPDATED",
         module: "orders",
         targetId: orderId,
@@ -984,12 +1084,18 @@ export const orderInventoryService = {
     });
 
     if (newStatus && newStatus !== existing.orderStatus) {
+      const protectedTerminal = [
+        ORDER_STATUSES.DELIVERED,
+        ORDER_STATUSES.COMPLETED,
+        ORDER_STATUSES.CANCELLED,
+        ORDER_STATUSES.REFUNDED,
+      ].includes(existing.orderStatus);
       return await this.updateOrderStatus({
         orderId,
         newStatus,
         comment: comment || `Shipment updated (${updated.courierName || "Courier"}: ${updated.trackingNumber || "N/A"})`,
         performedByUserId,
-        allowOverride: true,
+        allowOverride: !protectedTerminal,
       });
     }
 
@@ -1015,7 +1121,7 @@ export const orderInventoryService = {
 
     await prisma.auditLog.create({
       data: {
-        userId: performedByUserId || "SYSTEM",
+        userId: performedByUserId || null,
         action: "ORDER_INTERNAL_NOTE_ADDED",
         module: "orders",
         targetId: orderId,
@@ -1046,7 +1152,14 @@ export const orderInventoryService = {
 
     await prisma.$transaction(async (tx) => {
       for (const order of orders) {
-        const isTerminalFulfilled = ["CANCELLED", "DELIVERED", "RETURNED", "REFUNDED", "FAILED"].includes(order.orderStatus);
+        const isTerminalFulfilled = [
+          "CANCELLED",
+          "DELIVERED",
+          "COMPLETED",
+          "RETURNED",
+          "REFUNDED",
+          "FAILED",
+        ].includes(order.orderStatus);
         if (!order.stockRestored && !isTerminalFulfilled) {
           await this._adjustOrderStock(tx, order, {
             direction: "restore",
@@ -1058,6 +1171,23 @@ export const orderInventoryService = {
       }
 
       const foundIds = orders.map((o) => o.id);
+      const usages = await tx.couponUsage.findMany({
+        where: { orderId: { in: foundIds } },
+        select: { couponId: true },
+      });
+      if (usages.length > 0) {
+        const usageCounts = new Map();
+        for (const u of usages) {
+          usageCounts.set(u.couponId, (usageCounts.get(u.couponId) || 0) + 1);
+        }
+        for (const [cId, cnt] of usageCounts.entries()) {
+          await tx.coupon.updateMany({
+            where: { id: cId, usedCount: { gte: cnt } },
+            data: { usedCount: { decrement: cnt } },
+          });
+        }
+      }
+
       await tx.couponUsage.deleteMany({ where: { orderId: { in: foundIds } } });
       await tx.refundRecord.deleteMany({ where: { orderId: { in: foundIds } } });
       await tx.notificationLog.deleteMany({ where: { orderId: { in: foundIds } } });
@@ -1068,7 +1198,7 @@ export const orderInventoryService = {
 
       await tx.auditLog.create({
         data: {
-          userId: performedByUserId || "SYSTEM",
+          userId: performedByUserId || null,
           action: "ORDERS_DELETED",
           module: "orders",
           targetId: foundIds.length === 1 ? foundIds[0] : `BULK_${foundIds.length}`,
@@ -1080,6 +1210,8 @@ export const orderInventoryService = {
         },
       });
     }, { timeout: 15000 });
+
+    cache.invalidatePrefix("products");
 
     return {
       deletedCount: orders.length,
@@ -1098,30 +1230,50 @@ export const orderInventoryService = {
     restoreStock = false,
     performedByUserId,
   }) {
-    const order = await prisma.order.findUnique({
-      where: { id: orderId },
-      include: { items: true },
-    });
+    const { refundResult, resolvedAmount } = await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({
+        where: { id: orderId },
+        include: { items: true },
+      });
 
-    if (!order) throw new Error("Order not found.");
+      if (!order) throw createError("Order not found.", 404);
+      if (order.orderStatus === ORDER_STATUSES.REFUNDED || order.paymentStatus === "REFUNDED") {
+        throw createError("Order has already been fully refunded.", 409);
+      }
 
-    const amountToRefund = Math.min(
-      Number(order.grandTotal),
-      Math.max(0, Number(refundAmount) || Number(order.advanceAmount) || Number(order.grandTotal))
-    );
-    const totalRefundedSoFar = Number(order.refundAmount || 0) + amountToRefund;
-    const paidBasis = Number(order.advanceAmount) > 0 ? Number(order.advanceAmount) : Number(order.grandTotal);
-    const isFullRefund = totalRefundedSoFar >= paidBasis;
+      const paidBasis = Number(order.advanceAmount) > 0 ? Number(order.advanceAmount) : Number(order.grandTotal);
+      const alreadyRefunded = Number(order.refundAmount || 0);
+      const remainingRefundable = Math.max(0, paidBasis - alreadyRefunded);
+      if (remainingRefundable <= 0) {
+        throw createError("No remaining refundable balance on this order.", 400);
+      }
 
-    const refundResult = await prisma.$transaction(async (tx) => {
-      // Restore stock if returned and not yet restored
+      const requested = refundAmount !== undefined && refundAmount !== null ? Number(refundAmount) : remainingRefundable;
+      if (!Number.isFinite(requested) || requested <= 0 || requested > remainingRefundable) {
+        throw createError(
+          `Refund amount must be between 1 and ৳${remainingRefundable.toLocaleString()}.`,
+          400
+        );
+      }
+
+      const amountToRefund = requested;
+      const totalRefundedSoFar = Math.min(paidBasis, alreadyRefunded + amountToRefund);
+      const isFullRefund = totalRefundedSoFar >= paidBasis;
+
+      // Restore stock if returned and not yet restored atomically
       if (restoreStock && !order.stockRestored) {
-        await this._adjustOrderStock(tx, order, {
-          direction: "restore",
-          movementType: "ORDER_CANCELLED_RESTORE",
-          notes: `Restored from returned/refunded order: ${reason}`,
-          performedByUserId: performedByUserId || "ADMIN_REFUND",
+        const claim = await tx.order.updateMany({
+          where: { id: orderId, stockRestored: false },
+          data: { stockRestored: true },
         });
+        if (claim.count > 0) {
+          await this._adjustOrderStock(tx, order, {
+            direction: "restore",
+            movementType: "ORDER_CANCELLED_RESTORE",
+            notes: `Restored from returned/refunded order: ${reason}`,
+            performedByUserId: performedByUserId || null,
+          });
+        }
       }
 
       const refundRecord = await tx.refundRecord.create({
@@ -1150,7 +1302,7 @@ export const orderInventoryService = {
           orderId,
           previousStatus: order.orderStatus,
           status: isFullRefund ? ORDER_STATUSES.REFUNDED : order.orderStatus,
-          stepIndex: 8,
+          stepIndex: 6,
           comment: `Refund processed: ৳${amountToRefund.toLocaleString()} (${refundMethod}). Reason: ${reason}`,
           notifiedSms: true,
           updatedById: performedByUserId || null,
@@ -1159,7 +1311,7 @@ export const orderInventoryService = {
 
       await tx.auditLog.create({
         data: {
-          userId: performedByUserId || "SYSTEM",
+          userId: performedByUserId || null,
           action: "ORDER_REFUNDED",
           module: "orders",
           targetId: orderId,
@@ -1174,10 +1326,11 @@ export const orderInventoryService = {
         },
       });
 
-      return updated;
+      return { refundResult: updated, resolvedAmount: amountToRefund };
     });
 
-    notificationService.notifyRefundUpdate({ order: refundResult, refundAmount: amountToRefund, reason }).catch(() => {});
+    cache.invalidatePrefix("products");
+    notificationService.notifyRefundUpdate({ order: refundResult, refundAmount: resolvedAmount, reason }).catch(() => {});
     return refundResult;
   },
 
@@ -1191,28 +1344,33 @@ export const orderInventoryService = {
     notes,
     performedByUserId,
   }) {
+    const parsedQty = Number(newQuantity);
+    if (!Number.isFinite(parsedQty) || parsedQty < 0) {
+      throw createError("Valid non-negative stock quantity is required.", 400);
+    }
+
     const inv = await prisma.inventory.findUnique({
       where: { productId },
       include: { product: true },
     });
 
-    if (!inv) throw new Error("Inventory record not found for this product.");
+    if (!inv) throw createError("Inventory record not found for this product.", 404);
 
-    const diff = Number(newQuantity) - inv.quantityAvailable;
+    const diff = parsedQty - inv.quantityAvailable;
     if (diff === 0) return inv;
 
     const result = await prisma.$transaction(async (tx) => {
       const updated = await tx.inventory.update({
         where: { id: inv.id },
         data: {
-          quantityAvailable: Number(newQuantity),
+          quantityAvailable: parsedQty,
         },
       });
 
       // Update product inStock boolean
       await tx.product.update({
         where: { id: productId },
-        data: { inStock: Number(newQuantity) > 0 },
+        data: { inStock: parsedQty > 0 },
       });
 
       await tx.stockMovement.create({
@@ -1220,22 +1378,22 @@ export const orderInventoryService = {
           inventoryId: inv.id,
           movementType: reason,
           quantity: diff,
-          balanceAfter: Number(newQuantity),
+          balanceAfter: parsedQty,
           notes: notes || `Manual stock update by admin (${diff > 0 ? `+${diff}` : diff})`,
-          performedBy: performedByUserId,
+          performedBy: performedByUserId || "ADMIN",
         },
       });
 
       await tx.auditLog.create({
         data: {
-          userId: performedByUserId,
+          userId: performedByUserId || null,
           action: "INVENTORY_ADJUSTED",
           module: "inventory",
           targetId: inv.id,
           diffJson: JSON.stringify({
             product: inv.product.name,
             oldQuantity: inv.quantityAvailable,
-            newQuantity: Number(newQuantity),
+            newQuantity: parsedQty,
             reason,
           }),
         },
@@ -1244,8 +1402,10 @@ export const orderInventoryService = {
       return updated;
     });
 
-    if (Number(newQuantity) <= 3) {
-      notificationService.notifyLowStockAlert({ product: inv.product, quantityAvailable: Number(newQuantity) }).catch(() => {});
+    cache.invalidatePrefix("products");
+
+    if (parsedQty <= 3) {
+      notificationService.notifyLowStockAlert({ product: inv.product, currentStock: parsedQty }).catch(() => {});
     }
 
     return result;

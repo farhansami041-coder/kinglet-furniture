@@ -107,6 +107,8 @@ export default function ProductDetailPage({
   const [copiedCoupon, setCopiedCoupon] = useState(false);
   const [selectedEmiTenure, setSelectedEmiTenure] = useState(12);
   const [isEmiExpanded, setIsEmiExpanded] = useState(false);
+  const [failedBankLogos, setFailedBankLogos] = useState({});
+  const [liveRelatedProducts, setLiveRelatedProducts] = useState([]);
   const [dbReviews, setDbReviews] = useState([]);
   const [_reviewsLoading, setReviewsLoading] = useState(false);
   const [localReviews, setLocalReviews] = useState(() => {
@@ -119,7 +121,7 @@ export default function ProductDetailPage({
     }
   });
 
-  // Fetch live verified reviews from backend DB
+  // Fetch live verified reviews & related products from backend DB
   useEffect(() => {
     if (!product?.id) return;
     let isMounted = true;
@@ -135,6 +137,16 @@ export default function ProductDetailPage({
       .finally(() => {
         if (isMounted) setReviewsLoading(false);
       });
+
+    fetch(`/api/v1/products/${encodeURIComponent(product.id)}/related`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (isMounted && json.success && Array.isArray(json.data)) {
+          setLiveRelatedProducts(json.data);
+        }
+      })
+      .catch(() => {});
+
     return () => {
       isMounted = false;
     };
@@ -239,13 +251,18 @@ export default function ProductDetailPage({
   const emiPerMonth = Math.round(priceNum / 12);
 
   // Related products
-  const relatedProducts = PRODUCTS.filter(
-    (p) => p.category === product.category && p.id !== product.id
-  ).slice(0, 4);
+  const relatedProducts =
+    liveRelatedProducts.length > 0
+      ? liveRelatedProducts.slice(0, 4)
+      : PRODUCTS.filter((p) => p.category === product.category && p.id !== product.id).slice(0, 4);
 
   // Google 1st Page Product Rich Snippet Schema
   const allReviewsList = [...dbReviews, ...localReviews, ...CUSTOMER_REVIEWS];
-  const avgRating = 4.9;
+  const submittedReviewCount = dbReviews.length + localReviews.length;
+  const displayReviewCount = submittedReviewCount > 0 ? submittedReviewCount : (product.reviewsCount || allReviewsList.length);
+  const avgRating = submittedReviewCount > 0
+    ? Number(([...dbReviews, ...localReviews].reduce((s, r) => s + Number(r.rating || 5), 0) / submittedReviewCount).toFixed(1))
+    : Number(product.rating || 4.9);
 
   const productSchema = {
     "@context": "https://schema.org",
@@ -265,7 +282,7 @@ export default function ProductDetailPage({
       url: `https://www.kingletbd.com/product/${product.slug || product.id}`,
       priceCurrency: "BDT",
       price: product.priceBDT,
-      availability: "https://schema.org/InStock",
+      availability: product.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
       priceValidUntil: "2027-12-31",
       seller: {
@@ -512,8 +529,8 @@ export default function ProductDetailPage({
                     <Star key={i} size={15} fill="#ec2226" />
                   ))}
                 </div>
-                <span style={{ fontSize: "13px", fontWeight: "700", color: "#1f2937" }}>5.0</span>
-                <span style={{ fontSize: "13px", color: "#6b7280" }}>({product.reviewsCount || 38} Verified Buyer Reviews)</span>
+                <span style={{ fontSize: "13px", fontWeight: "700", color: "#1f2937" }}>{avgRating.toFixed(1)}</span>
+                <span style={{ fontSize: "13px", color: "#6b7280" }}>({displayReviewCount} Verified Buyer Reviews)</span>
               </div>
 
               {/* Pricing & Value Proposition Card */}
@@ -1011,25 +1028,28 @@ export default function ProductDetailPage({
                                   e.currentTarget.style.transform = "translateY(0)";
                                 }}
                               >
-                                <img
-                                  src={b.logo}
-                                  alt={b.name}
-                                  loading="lazy"
-                                  style={{
-                                    maxHeight: "18px",
-                                    maxWidth: "48px",
-                                    width: "auto",
-                                    height: "auto",
-                                    objectFit: "contain",
-                                    display: "block",
-                                  }}
-                                  onError={(e) => {
-                                    e.currentTarget.style.display = "none";
-                                    if (e.currentTarget.parentNode) {
-                                      e.currentTarget.parentNode.innerHTML = `<span style="font-size:9.5px;font-weight:800;color:#0f172a">${b.id.toUpperCase()}</span>`;
-                                    }
-                                  }}
-                                />
+                                {failedBankLogos[b.id] ? (
+                                  <span style={{ fontSize: "9.5px", fontWeight: 800, color: "#0f172a" }}>
+                                    {b.id.toUpperCase()}
+                                  </span>
+                                ) : (
+                                  <img
+                                    src={b.logo}
+                                    alt={b.name}
+                                    loading="lazy"
+                                    style={{
+                                      maxHeight: "18px",
+                                      maxWidth: "48px",
+                                      width: "auto",
+                                      height: "auto",
+                                      objectFit: "contain",
+                                      display: "block",
+                                    }}
+                                    onError={() => {
+                                      setFailedBankLogos((prev) => ({ ...prev, [b.id]: true }));
+                                    }}
+                                  />
+                                )}
                               </div>
                             ))}
                           </div>
@@ -1871,14 +1891,16 @@ export default function ProductDetailPage({
                   <div className="pdp-reviews-grid" style={{ alignItems: "start" }}>
                     {/* Left: Rating Summary & Write Button */}
                     <div style={{ textAlign: "center", background: "#f8fafc", padding: "20px", borderRadius: "10px", border: "1px solid #e2e8f0" }}>
-                      <div style={{ fontSize: "38px", fontWeight: "900", color: "#ec2226", fontFamily: "Outfit, sans-serif" }}>5.0</div>
+                      <div style={{ fontSize: "38px", fontWeight: "900", color: "#ec2226", fontFamily: "Outfit, sans-serif" }}>
+                        {avgRating.toFixed(1)}
+                      </div>
                       <div style={{ display: "flex", justifyContent: "center", color: "#ec2226", margin: "6px 0 10px" }}>
                         {[...Array(5)].map((_, i) => (
                           <Star key={i} size={18} fill="#ec2226" />
                         ))}
                       </div>
                       <div style={{ fontSize: "12px", color: "#64748b", marginBottom: "16px" }}>
-                        Based on {38 + localReviews.length} verified buyer reviews
+                        Based on {displayReviewCount} verified buyer reviews
                       </div>
 
                       <button

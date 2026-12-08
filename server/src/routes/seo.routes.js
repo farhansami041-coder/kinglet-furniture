@@ -1,5 +1,6 @@
 import express from "express";
 import { z } from "zod";
+import prisma from "../db/prisma.js";
 import { seoService } from "../services/seo.service.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
@@ -170,6 +171,7 @@ const handleUpsertSeo = async (req, res, next) => {
       id: z.string().optional().nullable(),
       productId: z.string().optional().nullable(),
       categoryId: z.string().optional().nullable(),
+      blogPostId: z.string().optional().nullable(),
       pageRoute: z.string().optional().nullable(),
       title: z.string().min(2, "Title is required"),
       metaDescription: z.string().min(5, "Meta description is required"),

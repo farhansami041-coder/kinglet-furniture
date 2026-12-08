@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import express from "express";
 import { z } from "zod";
 import { courierService } from "../services/courier.service.js";
@@ -19,7 +20,7 @@ const dispatchSchema = z.object({
 router.post(
   "/admin/courier/dispatch",
   requireAuth,
-  requireRole(["SUPER_ADMIN", "STORE_MANAGER", "SALES_REP"]),
+  requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER", "DISPATCH_OFFICER", "SALES_REP"]),
   async (req, res, next) => {
     try {
       const data = dispatchSchema.parse(req.body);
@@ -38,7 +39,7 @@ router.post(
 router.get(
   "/admin/courier/balance",
   requireAuth,
-  requireRole(["SUPER_ADMIN", "STORE_MANAGER"]),
+  requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]),
   async (req, res, next) => {
     try {
       const balance = await courierService.getBalance();
@@ -69,6 +70,23 @@ router.get("/track/:trackingCode", async (req, res, next) => {
  */
 router.post("/webhook/steadfast", async (req, res, next) => {
   try {
+    const expectedSecret = process.env.STEADFAST_WEBHOOK_SECRET || process.env.COURIER_WEBHOOK_SECRET || null;
+    if (process.env.NODE_ENV === "production" || expectedSecret) {
+      const provided =
+        req.headers["x-webhook-secret"] ||
+        (typeof req.headers.authorization === "string" && req.headers.authorization.startsWith("Bearer ")
+          ? req.headers.authorization.slice(7).trim()
+          : "");
+      const ok =
+        expectedSecret &&
+        provided &&
+        provided.length === expectedSecret.length &&
+        crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expectedSecret));
+      if (!ok) {
+        return res.status(401).json({ status: 401, error: "Unauthorized webhook signature." });
+      }
+    }
+
     const result = await courierService.handleWebhook(req.body);
     return res.status(200).json({ status: 200, ...result });
   } catch (err) {

@@ -3,6 +3,7 @@ import prisma from "../db/prisma.js";
 import { orderInventoryService, ORDER_STATUSES, STATUS_STEP_MAP } from "./orderInventory.service.js";
 import { notificationService } from "./notification.service.js";
 import { settingsService, DEFAULT_COD_SECURITY_ADVANCE_BDT } from "./settings.service.js";
+import { createError } from "../utils/AppError.js";
 
 /**
  * Kinglet Furniture - Bangladeshi Payment Gateway Integration Service
@@ -30,6 +31,9 @@ export class PaymentService {
    * Determine if running in live merchant mode or sandbox simulation mode
    */
   static isSimulationMode() {
+    if (process.env.NODE_ENV === "production") {
+      return false;
+    }
     return (
       !process.env.SSLCOMMERZ_STORE_ID ||
       process.env.SSLCOMMERZ_STORE_ID === "test_kinglet_store" ||
@@ -147,8 +151,18 @@ export class PaymentService {
           };
         }
       } catch (err) {
+        if (process.env.NODE_ENV === "production") {
+          throw createError("Payment gateway initialization failed. Please try again shortly.", 502);
+        }
         console.warn("SSLCommerz live API connection fallback to sandbox simulator:", err.message);
       }
+      if (process.env.NODE_ENV === "production") {
+        throw createError("Payment gateway rejected session request.", 502);
+      }
+    }
+
+    if (process.env.NODE_ENV === "production") {
+      throw createError("Live payment gateway is not configured.", 503);
     }
 
     // Built-in Sandbox Simulation Flow (Verified, Zero Mock Data in DB)
@@ -251,31 +265,45 @@ export class PaymentService {
       return { success: false, reason: "Payment validation failed or amount mismatch", order };
     }
 
-    const newAdvancePaid = Math.min(Number(order.grandTotal), Number(order.advanceAmount || 0) + validatedAmount);
-    const isFullSettlement = newAdvancePaid >= Number(order.grandTotal);
-    const nextPaymentStatus = isFullSettlement ? "PAID" : "PARTIAL";
-    const remainingDue = Math.max(0, Number(order.grandTotal) - newAdvancePaid);
-    const paymentPurpose = isCodAdvance && !isFullSettlement ? "cod_advance" : "full";
+    // Atomic DB update on valid payment (with in-tx idempotency re-check)
+    const txOutcome = await prisma.$transaction(async (tx) => {
+      const freshOrder = await tx.order.findUnique({ where: { id: order.id } });
+      if (!freshOrder) {
+        throw createError(`Order not found matching transaction ref: ${tran_id}`, 404);
+      }
+      if (
+        freshOrder.paymentStatus === "PAID" ||
+        (isCodAdvance && freshOrder.paymentStatus === "PARTIAL")
+      ) {
+        return { alreadyPaid: true, order: freshOrder };
+      }
 
-    // Atomic DB update on valid payment
-    const updatedOrder = await prisma.$transaction(async (tx) => {
+      const freshAdvancePaid = Math.min(
+        Number(freshOrder.grandTotal),
+        Number(freshOrder.advanceAmount || 0) + validatedAmount
+      );
+      const freshFull = freshAdvancePaid >= Number(freshOrder.grandTotal);
+      const freshPaymentStatus = freshFull ? "PAID" : "PARTIAL";
+      const freshDue = Math.max(0, Number(freshOrder.grandTotal) - freshAdvancePaid);
+      const freshPurpose = isCodAdvance && !freshFull ? "cod_advance" : "full";
+
       // 1. Update Payment Transaction to SUCCESS
       await tx.paymentTransaction.upsert({
         where: { transactionRef: tran_id },
         update: {
           status: "SUCCESS",
           paymentChannel: "SSLCOMMERZ",
-          purpose: paymentPurpose,
+          purpose: freshPurpose,
           amount: validatedAmount,
           verifiedAt: new Date(),
           rawResponseJson: JSON.stringify({ ...rawPayload, bankTrxId, verifiedAt: new Date() }),
         },
         create: {
-          orderId: order.id,
+          orderId: freshOrder.id,
           transactionRef: tran_id,
           gateway: "SSLCOMMERZ",
           paymentChannel: "SSLCOMMERZ",
-          purpose: paymentPurpose,
+          purpose: freshPurpose,
           amount: validatedAmount,
           currency: "BDT",
           status: "SUCCESS",
@@ -286,14 +314,16 @@ export class PaymentService {
 
       // 2. Mark Order as PAID / PARTIAL and automatically confirm if early awaiting stage
       const earlyStages = [ORDER_STATUSES.PENDING, ORDER_STATUSES.AWAITING_PAYMENT, ORDER_STATUSES.PAYMENT_VERIFICATION];
-      const nextOrderStatus = earlyStages.includes(order.orderStatus) ? ORDER_STATUSES.CONFIRMED : order.orderStatus;
+      const nextOrderStatus = earlyStages.includes(freshOrder.orderStatus)
+        ? ORDER_STATUSES.CONFIRMED
+        : freshOrder.orderStatus;
 
       const resOrder = await tx.order.update({
-        where: { id: order.id },
+        where: { id: freshOrder.id },
         data: {
-          paymentStatus: nextPaymentStatus,
-          advanceAmount: newAdvancePaid,
-          dueAmount: remainingDue,
+          paymentStatus: freshPaymentStatus,
+          advanceAmount: freshAdvancePaid,
+          dueAmount: freshDue,
           orderStatus: nextOrderStatus,
         },
       });
@@ -301,20 +331,26 @@ export class PaymentService {
       // 3. Append to Order Status History
       await tx.orderStatusHistory.create({
         data: {
-          orderId: order.id,
-          previousStatus: order.orderStatus,
+          orderId: freshOrder.id,
+          previousStatus: freshOrder.orderStatus,
           status: nextOrderStatus,
           stepIndex: STATUS_STEP_MAP[nextOrderStatus] || 1,
           comment:
-            isCodAdvance && !isFullSettlement
-              ? `COD Security Advance ৳${validatedAmount.toLocaleString()} paid via bKash/Bank Gateway (TrxID: ${bankTrxId}). Remaining due on delivery: ৳${remainingDue.toLocaleString()}.`
+            isCodAdvance && !freshFull
+              ? `COD Security Advance ৳${validatedAmount.toLocaleString()} paid via bKash/Bank Gateway (TrxID: ${bankTrxId}). Remaining due on delivery: ৳${freshDue.toLocaleString()}.`
               : `Payment received in full (BDT ৳${validatedAmount.toLocaleString()}) via SSLCommerz Gateway. Bank TrxID: ${bankTrxId}`,
           notifiedSms: true,
         },
       });
 
-      return resOrder;
+      return { alreadyPaid: false, order: resOrder };
     });
+
+    if (txOutcome.alreadyPaid) {
+      return { success: true, alreadyPaid: true, order: txOutcome.order };
+    }
+
+    const updatedOrder = txOutcome.order;
 
     notificationService.notifyPaymentStatusUpdate({
       order: updatedOrder,
@@ -362,8 +398,12 @@ export class PaymentService {
 
     if (!order) return null;
 
-    if (order.paymentStatus === "PAID") {
-      return order; // Do not overwrite already paid order
+    if (
+      order.paymentStatus === "PAID" ||
+      order.paymentStatus === "PARTIAL" ||
+      order.paymentStatus === "AWAITING_VERIFICATION"
+    ) {
+      return order; // Preserve already paid, partial COD advance, or submitted manual verification
     }
 
     const codAdvanceBdt = await settingsService.getCodSecurityAdvanceBdt();
@@ -406,7 +446,14 @@ export class PaymentService {
       },
     });
 
-    if (!order || order.paymentStatus === "PAID") return order;
+    if (
+      !order ||
+      order.paymentStatus === "PAID" ||
+      order.paymentStatus === "PARTIAL" ||
+      order.paymentStatus === "AWAITING_VERIFICATION"
+    ) {
+      return order;
+    }
 
     const codAdvanceBdt = await settingsService.getCodSecurityAdvanceBdt();
     const expectedAmount = order.paymentMethod === "COD" ? Math.min(codAdvanceBdt, Number(order.grandTotal)) : Number(order.grandTotal);
@@ -479,6 +526,10 @@ export class PaymentService {
       const err = new Error(`Order ${order.orderNumber} is already fully paid.`);
       err.statusCode = 409;
       throw err;
+    }
+
+    if (["CANCELLED", "FAILED", "REFUNDED"].includes(order.orderStatus)) {
+      throw createError(`Cannot submit payment for an order in "${order.orderStatus}" status.`, 400);
     }
 
     // Duplicate manual TrxID check across active/completed transactions

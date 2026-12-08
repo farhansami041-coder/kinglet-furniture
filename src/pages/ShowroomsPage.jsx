@@ -310,9 +310,7 @@ export default function ShowroomsPage() {
 
               <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
                 <a
-                  href={`https://wa.me/${BRAND_INFO.whatsapp}?text=${encodeURIComponent(
-                    `Hello Kinglet Mirpur Showroom, I booked an in-person visit appointment:\nBooking ID: ${bookingResult?.bookingCode || "N/A"}\nName: ${bookingData.name}\nDate: ${bookingData.date}\nPlease confirm staff availability.`
-                  )}`}
+                  href={`https://wa.me/${String(BRAND_INFO.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(`Hello Kinglet Mirpur Showroom, I booked an in-person visit appointment:\nBooking ID: ${bookingResult?.bookingCode || "N/A"}\nName: ${bookingData.name}\nDate: ${bookingData.date}\nPlease confirm staff availability.`)}`}
                   target="_blank"
                   rel="noreferrer"
                   style={{

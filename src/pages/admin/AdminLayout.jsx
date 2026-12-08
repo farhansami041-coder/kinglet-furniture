@@ -356,7 +356,7 @@ export default function AdminLayout() {
         <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
           {!isMobile && (
             <a
-              href="http://localhost:5000/api/docs"
+              href="/api/docs"
               target="_blank"
               rel="noreferrer"
               style={{

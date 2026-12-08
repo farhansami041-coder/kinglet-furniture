@@ -36,11 +36,31 @@ export default function KingletPrintableInvoiceModal({ order, isOpen, onClose })
     }
   };
   const customer = order.customer || {};
+  const customerName = customer.fullName || customer.name || order.customerName || "Valued Client";
+  const customerPhone = customer.phone || order.customerPhone || "017XXXXXXXX";
+  const customerAddress = customer.address || order.fullAddress || order.shippingAddress || "Dhaka, Bangladesh";
+  const customerDistrict = customer.district || order.district || "";
+  const customerDivision = customer.division || order.division || "";
+
   const items = order.items || [];
-  const subtotal = order.subtotal || items.reduce((acc, i) => acc + (i.unitPrice || i.priceBDT || 0) * (i.quantity || 1), 0);
+  const subtotal =
+    order.subtotal ||
+    items.reduce((acc, i) => acc + Number(i.unitPrice ?? i.priceBDT ?? 0) * (Number(i.quantity) || 1), 0);
+  const discountAmount = Number(order.discountAmount || 0);
   const deliveryFee = order.deliveryFee ?? 0;
-  const grandTotal = order.grandTotal || subtotal + deliveryFee;
-  const isCodOrder = order.paymentMethod === "COD" || order.paymentMethod === "cod";
+  const grandTotal = order.grandTotal ?? Math.max(0, subtotal - discountAmount + deliveryFee);
+  const normalizedPm = String(order.paymentMethod || "COD").toUpperCase();
+  const isCodOrder = normalizedPm === "COD";
+  const paymentLabel =
+    normalizedPm === "BKASH"
+      ? "bKash MFS"
+      : normalizedPm.includes("CARD")
+      ? "Credit/Debit Card"
+      : normalizedPm === "BANK_EMI"
+      ? "Bank EMI / Card"
+      : normalizedPm === "NAGAD"
+      ? "Nagad MFS"
+      : "Cash on Delivery";
   const isFullPaid = order.paymentStatus === "PAID";
   const advancePaid = isFullPaid
     ? grandTotal
@@ -259,16 +279,16 @@ export default function KingletPrintableInvoiceModal({ order, isOpen, onClose })
                 Billed & Delivered To:
               </div>
               <div style={{ fontSize: "14px", fontWeight: "800", color: "#0f172a" }}>
-                {customer.fullName || customer.name || "Valued Client"}
+                {customerName}
               </div>
               <div style={{ color: "#334155", fontSize: "12px", marginTop: "2px" }}>
-                📞 Mobile: <strong>{customer.phone || "017XXXXXXXX"}</strong>
+                📞 Mobile: <strong>{customerPhone}</strong>
                 {customer.altPhone && <span> (Alt: {customer.altPhone})</span>}
               </div>
               <div style={{ color: "#475569", fontSize: "12px", marginTop: "4px" }}>
-                📍 Address: {customer.address || "Dhaka, Bangladesh"}
-                {customer.district && `, ${customer.district}`}
-                {customer.division && `, ${customer.division}`}
+                📍 Address: {customerAddress}
+                {customerDistrict && !customerAddress.includes(customerDistrict) && `, ${customerDistrict}`}
+                {customerDivision && !customerAddress.includes(customerDivision) && `, ${customerDivision}`}
               </div>
             </div>
 
@@ -277,21 +297,21 @@ export default function KingletPrintableInvoiceModal({ order, isOpen, onClose })
                 Order Logistics & Status:
               </div>
               <div style={{ fontSize: "12px", color: "#334155", marginBottom: "3px" }}>
-                Unique Code: <strong style={{ color: "#ec2226" }}>{order.trackingCode || invoiceNumber}</strong>
+                Unique Code: <strong style={{ color: "#ec2226" }}>{order.trackingCode || order.orderNumber || invoiceNumber}</strong>
               </div>
               <div style={{ fontSize: "12px", color: "#334155", marginBottom: "3px" }}>
                 Payment Method:{" "}
                 <strong style={{ textTransform: "uppercase" }}>
-                  {order.paymentMethod === "bkash" ? "bKash MFS" : order.paymentMethod === "card" ? "Credit/Debit Card" : "Cash on Delivery"}
+                  {paymentLabel}
                 </strong>
               </div>
-              {order.trxId && (
+              {(order.trxId || order.awaitingVerificationTx?.manualTrxId) && (
                 <div style={{ fontSize: "11px", color: "#059669", fontWeight: "700" }}>
-                  TrxID: {order.trxId}
+                  TrxID: {order.trxId || order.awaitingVerificationTx?.manualTrxId}
                 </div>
               )}
               <div style={{ fontSize: "12px", color: "#059669", fontWeight: "700", marginTop: "4px" }}>
-                Status: {order.status || "Confirmed & Dispatched"}
+                Status: {order.statusLabel || order.status || order.orderStatus || "Confirmed & Dispatched"}
               </div>
             </div>
           </div>
@@ -308,24 +328,28 @@ export default function KingletPrintableInvoiceModal({ order, isOpen, onClose })
               </tr>
             </thead>
             <tbody>
-              {items.map((item, idx) => (
+              {items.map((item, idx) => {
+                const unitPrice = Number(item.unitPrice ?? item.priceBDT ?? 0);
+                const qty = Number(item.quantity || 1);
+                return (
                 <tr key={idx} style={{ borderBottom: "1px solid #e2e8f0" }}>
                   <td style={{ padding: "12px", color: "#64748b", fontWeight: "700" }}>{idx + 1}</td>
                   <td style={{ padding: "12px" }}>
-                    <div style={{ fontWeight: "700", color: "#0f172a" }}>{item.name}</div>
+                    <div style={{ fontWeight: "700", color: "#0f172a" }}>{item.productName || item.name}</div>
                     <div style={{ fontSize: "11px", color: "#64748b", marginTop: "2px" }}>
                       Timber: {item.woodType || "Seasoned Mahogany (100% Kiln Seasoned)"} • {item.dimensions || "Standard Factory Specification"}
                     </div>
                   </td>
-                  <td style={{ padding: "12px", textAlign: "center", fontWeight: "700" }}>{item.quantity || 1}</td>
+                  <td style={{ padding: "12px", textAlign: "center", fontWeight: "700" }}>{qty}</td>
                   <td style={{ padding: "12px", textAlign: "right", color: "#334155" }}>
-                    ৳{(item.priceBDT || 0).toLocaleString()}
+                    ৳{unitPrice.toLocaleString()}
                   </td>
                   <td style={{ padding: "12px", textAlign: "right", fontWeight: "800", color: "#0f172a" }}>
-                    ৳{((item.priceBDT || 0) * (item.quantity || 1)).toLocaleString()}
+                    ৳{(unitPrice * qty).toLocaleString()}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
 
@@ -340,6 +364,12 @@ export default function KingletPrintableInvoiceModal({ order, isOpen, onClose })
                 <span>Subtotal:</span>
                 <strong style={{ color: "#0f172a" }}>৳{subtotal.toLocaleString()}</strong>
               </div>
+              {discountAmount > 0 && (
+                <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", color: "#16a34a" }}>
+                  <span>Coupon / Discount:</span>
+                  <span style={{ fontWeight: "700" }}>-৳{discountAmount.toLocaleString()}</span>
+                </div>
+              )}
               <div style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", color: "#475569" }}>
                 <span>Delivery Charge:</span>
                 <span>৳{deliveryFee.toLocaleString()}</span>

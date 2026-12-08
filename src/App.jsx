@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import Lenis from "lenis";
 import KingletHeaderClone from "./components/Header/KingletHeaderClone";
@@ -808,6 +808,7 @@ function AppInner() {
               cartItems={cartItems}
               onUpdateQuantity={handleUpdateQuantity}
               onRemoveItem={handleRemoveItem}
+              onClearCart={handleClearCart}
             />
             {featureVisibility.enableWishlist !== false && (
               <KingletWishlistDrawer

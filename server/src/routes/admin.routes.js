@@ -6,7 +6,18 @@ import { sendSuccess, sendError, sendPaginated } from "../utils/response.js";
 import { orderInventoryService, ORDER_STATUSES } from "../services/orderInventory.service.js";
 import { settingsService } from "../services/settings.service.js";
 import { notificationService } from "../services/notification.service.js";
+import { storageService } from "../services/storage.service.js";
 import cache from "../utils/cache.js";
+
+function safeJsonParse(raw, fallback = []) {
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 const router = express.Router();
 
@@ -98,16 +109,17 @@ router.get("/dashboard/stats", async (req, res, next) => {
           grandTotal: true,
           advanceAmount: true,
           dueAmount: true,
+          refundAmount: true,
           paymentStatus: true,
           orderStatus: true,
           createdAt: true,
         },
       }),
-      prisma.orderItem.groupBy({
-        by: ["productName"],
-        _sum: { quantity: true, totalPrice: true },
-        orderBy: { _sum: { quantity: "desc" } },
-        take: 5,
+      prisma.orderItem.findMany({
+        where: {
+          order: { orderStatus: { notIn: ["CANCELLED", "FAILED", "REFUNDED"] } },
+        },
+        select: { productName: true, quantity: true, totalPrice: true },
       }),
     ]);
 
@@ -121,9 +133,8 @@ router.get("/dashboard/stats", async (req, res, next) => {
     let collectedPayments = 0;
 
     allValidOrders.forEach((o) => {
-      if (o.orderStatus === "CANCELLED" || o.orderStatus === "FAILED") {
-        refunds += o.grandTotal;
-      } else {
+      refunds += Number(o.refundAmount || 0);
+      if (o.orderStatus !== "CANCELLED" && o.orderStatus !== "FAILED" && o.orderStatus !== "REFUNDED") {
         const paid = o.paymentStatus === "PAID" ? Number(o.grandTotal) : Number(o.advanceAmount || 0);
         const due = o.paymentStatus === "PAID" ? 0 : Math.max(0, Number(o.dueAmount ?? (o.grandTotal - paid)));
         collectedPayments += paid;
@@ -137,6 +148,17 @@ router.get("/dashboard/stats", async (req, res, next) => {
         }
       }
     });
+
+    const sellerAgg = new Map();
+    topOrderedItems.forEach((item) => {
+      const entry = sellerAgg.get(item.productName) || { productName: item.productName, totalSold: 0, totalRevenue: 0 };
+      entry.totalSold += Number(item.quantity || 0);
+      entry.totalRevenue += Number(item.totalPrice || 0);
+      sellerAgg.set(item.productName, entry);
+    });
+    const resolvedBestSellers = Array.from(sellerAgg.values())
+      .sort((a, b) => b.totalSold - a.totalSold)
+      .slice(0, 5);
 
     // Sales trend aggregation by day
     const trendMap = {};
@@ -207,10 +229,10 @@ router.get("/dashboard/stats", async (req, res, next) => {
           year: "numeric",
         }),
       })),
-      bestSellers: topOrderedItems.map((item) => ({
+      bestSellers: resolvedBestSellers.map((item) => ({
         name: item.productName,
-        totalSold: item._sum.quantity || 0,
-        totalRevenue: item._sum.totalPrice || 0,
+        totalSold: item.totalSold,
+        totalRevenue: item.totalRevenue,
       })),
       salesTrend,
     });
@@ -228,9 +250,11 @@ router.get("/dashboard/stats", async (req, res, next) => {
  */
 router.get("/products", async (req, res, next) => {
   try {
-    const { category, wood, stock, status, search, placement, page = 1, limit = 15 } = req.query;
-    const skip = (Number(page) - 1) * Number(limit);
-    const take = Number(limit);
+    const { category, wood, stock, status, search, placement } = req.query;
+    const pageNum = Math.max(1, Number(req.query.page) || 1);
+    const limitNum = Math.max(1, Math.min(200, Number(req.query.limit) || 15));
+    const skip = (pageNum - 1) * limitNum;
+    const take = limitNum;
 
     const where = {};
 
@@ -415,7 +439,7 @@ router.get("/products/:id", async (req, res, next) => {
 /**
  * POST /api/v1/admin/products
  */
-router.post("/products", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.post("/products", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const schema = z.object({
       name: z.string().min(2, "Product name is required"),
@@ -577,7 +601,7 @@ router.post("/products", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (r
 /**
  * PUT /api/v1/admin/products/:id
  */
-router.put("/products/:id", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.put("/products/:id", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { id } = req.params;
     const {
@@ -605,11 +629,28 @@ router.put("/products/:id", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async
       images,
     } = req.body;
 
+    if (basePrice !== undefined && (!Number.isFinite(Number(basePrice)) || Number(basePrice) <= 0)) {
+      return sendError(res, "Base price must be a positive number.", 400);
+    }
+    if (oldPrice !== undefined && oldPrice !== null && oldPrice !== "" && Number(oldPrice) <= 0) {
+      return sendError(res, "Old price must be greater than 0.", 400);
+    }
+    if (stockCount !== undefined && (!Number.isFinite(Number(stockCount)) || Number(stockCount) < 0)) {
+      return sendError(res, "Stock count must be a non-negative integer.", 400);
+    }
+
     const existing = await prisma.product.findUnique({
       where: { id },
       include: { inventory: true },
     });
     if (!existing) return sendError(res, "Product not found", 404);
+
+    const resolvedInStock =
+      stockCount !== undefined
+        ? Number(stockCount) > 0
+        : inStock !== undefined
+        ? Boolean(inStock)
+        : undefined;
 
     const updated = await prisma.$transaction(async (tx) => {
       // 1. Update Product Details
@@ -627,7 +668,7 @@ router.put("/products/:id", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async
           finishType: finishType ?? undefined,
           hardware: hardware !== undefined ? hardware : undefined,
           seasoningMethod: seasoningMethod !== undefined ? seasoningMethod : undefined,
-          inStock: inStock !== undefined ? Boolean(inStock) : undefined,
+          inStock: resolvedInStock,
           isActive: isActive !== undefined ? Boolean(isActive) : undefined,
           badge: badge !== undefined ? badge : undefined,
           couponCode: couponCode !== undefined ? (couponCode ? couponCode.trim() : null) : undefined,
@@ -652,22 +693,41 @@ router.put("/products/:id", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async
         });
       }
 
-      // 3. Update Inventory Stock if provided
-      if (stockCount !== undefined && existing.inventory) {
-        const newStock = Number(stockCount);
-        if (newStock !== existing.inventory.quantityAvailable) {
-          await tx.inventory.update({
-            where: { id: existing.inventory.id },
-            data: { quantityAvailable: newStock },
-          });
+      // 3. Update Inventory Stock if provided (upsert if inventory missing)
+      if (stockCount !== undefined) {
+        const newStock = Math.max(0, Math.floor(Number(stockCount)));
+        if (existing.inventory) {
+          if (newStock !== existing.inventory.quantityAvailable) {
+            await tx.inventory.update({
+              where: { id: existing.inventory.id },
+              data: { quantityAvailable: newStock },
+            });
 
+            await tx.stockMovement.create({
+              data: {
+                inventoryId: existing.inventory.id,
+                movementType: newStock > existing.inventory.quantityAvailable ? "RESTOCK" : "ADMIN_MANUAL_ADJUST",
+                quantity: newStock - existing.inventory.quantityAvailable,
+                balanceAfter: newStock,
+                notes: "Manual adjustment via Product Editor",
+                performedBy: req.user.id,
+              },
+            });
+          }
+        } else {
+          const inv = await tx.inventory.create({
+            data: {
+              productId: id,
+              quantityAvailable: newStock,
+            },
+          });
           await tx.stockMovement.create({
             data: {
-              inventoryId: existing.inventory.id,
-              movementType: newStock > existing.inventory.quantityAvailable ? "RESTOCK" : "ADMIN_MANUAL_ADJUST",
-              quantity: newStock - existing.inventory.quantityAvailable,
+              inventoryId: inv.id,
+              movementType: "RESTOCK",
+              quantity: newStock,
               balanceAfter: newStock,
-              notes: "Manual adjustment via Product Editor",
+              notes: "Initial stock created via Product Editor",
               performedBy: req.user.id,
             },
           });
@@ -725,6 +785,7 @@ router.put("/products/:id", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async
       return prod;
     });
 
+    cache.invalidatePrefix("products");
     cache.invalidatePrefix("filters");
     cache.invalidatePrefix("categories");
 
@@ -738,7 +799,7 @@ router.put("/products/:id", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async
  * PATCH /api/v1/admin/products/:id/toggle-placement
  * Quick 1-click toggle for storefront placements (isOffer, isNewArrival, isShowroomClassic)
  */
-router.patch("/products/:id/toggle-placement", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.patch("/products/:id/toggle-placement", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { id } = req.params;
     const { field } = req.body;
@@ -791,13 +852,22 @@ router.delete("/products/:id", requireRole(["SUPER_ADMIN", "ADMIN"]), requirePer
 
     const product = await prisma.product.findUnique({
       where: { id },
-      include: { orderItems: true },
+      include: { orderItems: true, images: true },
     });
 
     if (!product) return sendError(res, "Product not found", 404);
 
-    // If product has 0 historical orders OR admin explicitly requests permanent purge:
-    if (product.orderItems.length === 0 || permanent === "true") {
+    if (product.orderItems.length > 0 && permanent === "true") {
+      return sendError(
+        res,
+        `Cannot permanently delete "${product.name}" because it is referenced in ${product.orderItems.length} historical order item(s). Archive it instead.`,
+        409
+      );
+    }
+
+    // If product has 0 historical orders: delete cleanly and unlink storage files
+    if (product.orderItems.length === 0) {
+      const storageKeysToDelete = (product.images || []).map((img) => img.storageKey).filter(Boolean);
       await prisma.$transaction(async (tx) => {
         await tx.cartItem.deleteMany({ where: { productId: id } });
         await tx.productReview.deleteMany({ where: { productId: id } });
@@ -808,11 +878,10 @@ router.delete("/products/:id", requireRole(["SUPER_ADMIN", "ADMIN"]), requirePer
         await tx.productImage.deleteMany({ where: { productId: id } });
         await tx.seoMetadata.deleteMany({ where: { productId: id } });
         await tx.auditLog.deleteMany({ where: { targetId: id } });
-        if (product.orderItems.length > 0) {
-          await tx.orderItem.deleteMany({ where: { productId: id } });
-        }
         await tx.product.delete({ where: { id } });
       });
+
+      await Promise.allSettled(storageKeysToDelete.map((key) => storageService.deleteObject(key)));
 
       cache.invalidatePrefix("filters");
       cache.invalidatePrefix("categories");
@@ -841,7 +910,7 @@ router.delete("/products/:id", requireRole(["SUPER_ADMIN", "ADMIN"]), requirePer
  * POST /api/v1/admin/products/bulk
  * Bulk status toggle or deletion
  */
-router.post("/products/bulk", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.post("/products/bulk", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { productIds, action } = req.body; // action: 'activate' | 'deactivate' | 'delete'
     if (!productIds || !Array.isArray(productIds) || productIds.length === 0) {
@@ -868,10 +937,11 @@ router.post("/products/bulk", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), asy
       for (const pId of productIds) {
         const prod = await prisma.product.findUnique({
           where: { id: pId },
-          include: { orderItems: true },
+          include: { orderItems: true, images: true },
         });
         if (prod) {
           if (prod.orderItems.length === 0) {
+            const storageKeys = (prod.images || []).map((img) => img.storageKey).filter(Boolean);
             await prisma.$transaction(async (tx) => {
               await tx.cartItem.deleteMany({ where: { productId: pId } });
               await tx.productReview.deleteMany({ where: { productId: pId } });
@@ -884,6 +954,7 @@ router.post("/products/bulk", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), asy
               await tx.auditLog.deleteMany({ where: { targetId: pId } });
               await tx.product.delete({ where: { id: pId } });
             });
+            await Promise.allSettled(storageKeys.map((key) => storageService.deleteObject(key)));
             deletedCount++;
           } else {
             await prisma.product.update({
@@ -1003,7 +1074,7 @@ router.get("/categories", async (req, res, next) => {
 /**
  * POST /api/v1/admin/categories
  */
-router.post("/categories", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.post("/categories", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { name, slug, description, parentId, displayOrder, isActive, metaTitle, metaDesc } = req.body;
     if (!name || !name.trim()) return sendError(res, "Category name is required", 400);
@@ -1042,10 +1113,31 @@ router.post("/categories", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async 
 /**
  * PUT /api/v1/admin/categories/:id
  */
-router.put("/categories/:id", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.put("/categories/:id", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { id } = req.params;
     const { name, slug, description, parentId, displayOrder, isActive, metaTitle, metaDesc } = req.body;
+
+    if (parentId) {
+      if (parentId === id) {
+        return sendError(res, "A category cannot be its own parent.", 400);
+      }
+      let cursor = parentId;
+      let hop = 0;
+      while (cursor && hop++ < 20) {
+        const parentCat = await prisma.category.findUnique({
+          where: { id: cursor },
+          select: { id: true, parentId: true },
+        });
+        if (!parentCat) {
+          return sendError(res, "Selected parent category does not exist.", 400);
+        }
+        if (parentCat.parentId === id) {
+          return sendError(res, "Circular category hierarchy detected.", 400);
+        }
+        cursor = parentCat.parentId;
+      }
+    }
 
     let cleanSlug = undefined;
     if (slug) {
@@ -1128,6 +1220,10 @@ router.delete("/categories/:id", requireRole(["SUPER_ADMIN"]), async (req, res, 
         } else {
           for (const prod of category.products) {
             if (prod._count.orderItems === 0) {
+              const prodImages = await prisma.productImage.findMany({
+                where: { productId: prod.id },
+                select: { storageKey: true },
+              });
               await prisma.$transaction(async (tx) => {
                 await tx.cartItem.deleteMany({ where: { productId: prod.id } });
                 await tx.productReview.deleteMany({ where: { productId: prod.id } });
@@ -1140,6 +1236,9 @@ router.delete("/categories/:id", requireRole(["SUPER_ADMIN"]), async (req, res, 
                 await tx.auditLog.deleteMany({ where: { targetId: prod.id } });
                 await tx.product.delete({ where: { id: prod.id } });
               });
+              await Promise.allSettled(
+                prodImages.map((img) => img.storageKey).filter(Boolean).map((k) => storageService.deleteObject(k))
+              );
             }
           }
         }
@@ -1565,9 +1664,10 @@ router.get("/inventory/movements", async (req, res, next) => {
       where.inventory = { productId };
     }
 
+    const takeLimit = Math.max(1, Math.min(200, Number(limit) || 50));
     const movements = await prisma.stockMovement.findMany({
       where,
-      take: Number(limit),
+      take: takeLimit,
       orderBy: { createdAt: "desc" },
       include: {
         inventory: {
@@ -1632,7 +1732,7 @@ router.get("/banners", async (req, res, next) => {
   }
 });
 
-router.post("/banners", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.post("/banners", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { title, subtitle, badge, imageUrl, targetUrl, ctaText, displayOrder, isActive } = req.body;
     if (!title || !imageUrl) return sendError(res, "Banner title and image URL are required", 400);
@@ -1656,7 +1756,7 @@ router.post("/banners", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (re
   }
 });
 
-router.put("/banners/:id", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.put("/banners/:id", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { id } = req.params;
     const { title, subtitle, badge, imageUrl, targetUrl, ctaText, displayOrder, isActive } = req.body;
@@ -2043,7 +2143,7 @@ router.delete("/attributes/values/:valueId", requireRole(["SUPER_ADMIN"]), async
 });
 
 // Support Tickets Status Update
-router.put("/tickets/:id/status", async (req, res, next) => {
+router.put("/tickets/:id/status", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER", "STAFF"]), async (req, res, next) => {
   try {
     const { id } = req.params;
     const { status, resolutionNotes } = req.body;
@@ -2073,21 +2173,35 @@ router.get("/blogs", async (req, res, next) => {
   }
 });
 
-router.post("/blogs", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.post("/blogs", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { title, slug, excerpt, content, coverImage, categoryId } = req.body;
     if (!title || !content) return sendError(res, "Title and content are required", 400);
 
     let catId = categoryId;
     if (!catId) {
-      const firstCat = await prisma.blogCategory.findFirst();
-      catId = firstCat ? firstCat.id : null;
+      let firstCat = await prisma.blogCategory.findFirst();
+      if (!firstCat) {
+        firstCat = await prisma.blogCategory.upsert({
+          where: { slug: "interior-guides" },
+          update: {},
+          create: { name: "Interior & Timber Guides", slug: "interior-guides" },
+        });
+      }
+      catId = firstCat.id;
+    }
+
+    let cleanSlug = (slug || title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    if (!cleanSlug) cleanSlug = `post-${Date.now()}`;
+    const existingBlogSlug = await prisma.blogPost.findUnique({ where: { slug: cleanSlug } });
+    if (existingBlogSlug) {
+      cleanSlug = `${cleanSlug}-${Date.now().toString().slice(-4)}`;
     }
 
     const post = await prisma.blogPost.create({
       data: {
         title,
-        slug: slug || title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        slug: cleanSlug,
         excerpt: excerpt || title,
         content,
         coverImage: coverImage || "https://images.unsplash.com/photo-1540518614846-7ede433c4ef0?auto=format&fit=crop&w=800&q=80",
@@ -2116,14 +2230,14 @@ router.delete("/blogs/:id", requireRole(["SUPER_ADMIN"]), async (req, res, next)
 router.get("/faqs", async (req, res, next) => {
   try {
     const setting = await prisma.websiteSetting.findUnique({ where: { key: "website_faqs" } });
-    const faqs = setting ? JSON.parse(setting.value) : [];
+    const faqs = safeJsonParse(setting?.value, []);
     return sendSuccess(res, faqs);
   } catch (err) {
     next(err);
   }
 });
 
-router.post("/faqs", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.post("/faqs", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { faqs } = req.body;
     if (!Array.isArray(faqs)) return sendError(res, "FAQs array required", 400);
@@ -2142,14 +2256,14 @@ router.post("/faqs", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, 
 router.get("/features", async (req, res, next) => {
   try {
     const setting = await prisma.websiteSetting.findUnique({ where: { key: "website_features" } });
-    const features = setting ? JSON.parse(setting.value) : [];
+    const features = safeJsonParse(setting?.value, []);
     return sendSuccess(res, features);
   } catch (err) {
     next(err);
   }
 });
 
-router.post("/features", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.post("/features", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { features } = req.body;
     if (!Array.isArray(features)) return sendError(res, "Features array required", 400);
@@ -2168,7 +2282,7 @@ router.post("/features", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (r
 router.get("/subscribers", async (req, res, next) => {
   try {
     const setting = await prisma.websiteSetting.findUnique({ where: { key: "newsletter_subscribers" } });
-    const subs = setting ? JSON.parse(setting.value) : [];
+    const subs = safeJsonParse(setting?.value, []);
     return sendSuccess(res, subs);
   } catch (err) {
     next(err);
@@ -2179,11 +2293,12 @@ router.delete("/subscribers/:id", requireRole(["SUPER_ADMIN"]), async (req, res,
   try {
     const { id } = req.params;
     const setting = await prisma.websiteSetting.findUnique({ where: { key: "newsletter_subscribers" } });
-    let subs = setting ? JSON.parse(setting.value) : [];
+    let subs = safeJsonParse(setting?.value, []);
     subs = subs.filter((s) => s.id !== id);
-    await prisma.websiteSetting.update({
+    await prisma.websiteSetting.upsert({
       where: { key: "newsletter_subscribers" },
-      data: { value: JSON.stringify(subs) },
+      update: { value: JSON.stringify(subs) },
+      create: { key: "newsletter_subscribers", group: "marketing", description: "Subscribed newsletter email addresses", value: JSON.stringify(subs) },
     });
     return sendSuccess(res, subs, "Subscriber removed!");
   } catch (err) {
@@ -2196,19 +2311,14 @@ router.get("/pages", async (req, res, next) => {
   try {
     await settingsService.ensureDefaults();
     const setting = await prisma.websiteSetting.findUnique({ where: { key: "website_policy_pages" } });
-    let pages = [];
-    if (setting?.value) {
-      try {
-        pages = JSON.parse(setting.value);
-      } catch {}
-    }
+    const pages = safeJsonParse(setting?.value, []);
     return sendSuccess(res, pages);
   } catch (err) {
     next(err);
   }
 });
 
-router.post("/pages", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.post("/pages", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { pages } = req.body;
     if (!Array.isArray(pages)) return sendError(res, "Pages array required", 400);
@@ -2223,13 +2333,13 @@ router.post("/pages", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req,
   }
 });
 
-router.put("/pages/:id", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.put("/pages/:id", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { id } = req.params;
     const pageUpdate = req.body;
     await settingsService.ensureDefaults();
     const setting = await prisma.websiteSetting.findUnique({ where: { key: "website_policy_pages" } });
-    let pages = setting?.value ? JSON.parse(setting.value) : [];
+    const pages = safeJsonParse(setting?.value, []);
     const index = pages.findIndex((p) => p.id === id || p.slug === id);
     if (index !== -1) {
       pages[index] = {
@@ -2260,9 +2370,9 @@ router.put("/pages/:id", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (r
 router.get("/backup/export", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
   try {
     const [products, categories, orders, settings, banners, shipping, coupons, users] = await Promise.all([
-      prisma.product.findMany({ take: 200 }),
+      prisma.product.findMany({ include: { inventory: true, images: true } }),
       prisma.category.findMany(),
-      prisma.order.findMany({ take: 200, include: { items: true } }),
+      prisma.order.findMany({ include: { items: true } }),
       prisma.websiteSetting.findMany(),
       prisma.homepageBanner.findMany(),
       prisma.shippingMethod.findMany(),
@@ -2304,11 +2414,21 @@ router.get("/backup/export", requireRole(["SUPER_ADMIN"]), async (req, res, next
   }
 });
 
-// System Users (Staff / Admins)
+// System Users (Staff / Admins — explicitly exclude sensitive credential fields)
 router.get("/users", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
   try {
     const users = await prisma.user.findMany({
-      include: {
+      select: {
+        id: true,
+        phone: true,
+        email: true,
+        fullName: true,
+        avatarUrl: true,
+        isVerified: true,
+        isActive: true,
+        lastLoginAt: true,
+        createdAt: true,
+        updatedAt: true,
         roles: {
           include: { role: true },
         },

@@ -1,7 +1,10 @@
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import prisma from "../db/prisma.js";
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const BASE_URL = process.env.SITE_URL || "https://www.kingletbd.com";
 
 const STATIC_INDEXABLE_PAGES = [
@@ -250,6 +253,14 @@ export class SeoService {
       });
     }
 
+    if (blogPostId) {
+      return await prisma.seoMetadata.upsert({
+        where: { blogPostId },
+        update: payload,
+        create: { ...payload, blogPostId },
+      });
+    }
+
     if (pageRoute) {
       const cleanRoute = pageRoute.startsWith("/") ? pageRoute : `/${pageRoute}`;
       return await prisma.seoMetadata.upsert({
@@ -259,7 +270,7 @@ export class SeoService {
       });
     }
 
-    throw new Error("Target route, productId, or categoryId must be specified for SEO metadata.");
+    throw new Error("Target route, productId, categoryId, or blogPostId must be specified for SEO metadata.");
   }
 
   /**
@@ -269,30 +280,37 @@ export class SeoService {
   async generateXmlSitemap() {
     const today = new Date().toISOString().split("T")[0];
 
-    // Fetch active categories with SEO flags
-    const categories = await prisma.category.findMany({
-      where: { isActive: true },
-      include: { seoMetadata: true },
-      orderBy: { displayOrder: "asc" },
-    });
-
-    // Fetch active products with SEO flags & hero images
-    const products = await prisma.product.findMany({
-      where: { isActive: true },
-      include: {
-        images: { orderBy: { displayOrder: "asc" } },
-        seoMetadata: true,
-      },
-      orderBy: { createdAt: "desc" },
-    });
+    // Fetch active categories, products, and custom static page SEO overrides
+    const [categories, products, pageMetas] = await Promise.all([
+      prisma.category.findMany({
+        where: { isActive: true },
+        include: { seoMetadata: true },
+        orderBy: { displayOrder: "asc" },
+      }),
+      prisma.product.findMany({
+        where: { isActive: true },
+        include: {
+          images: { orderBy: [{ isHero: "desc" }, { displayOrder: "asc" }] },
+          seoMetadata: true,
+        },
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.seoMetadata.findMany({
+        where: { pageRoute: { not: null } },
+      }),
+    ]);
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
     xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n`;
     xml += `        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n\n`;
 
-    // Static Pages
+    // Static Pages (honoring custom SEO overrides for isNoIndex and canonicalUrl)
     for (const page of STATIC_INDEXABLE_PAGES) {
-      const loc = page.path ? `${BASE_URL}/${page.path}` : `${BASE_URL}/`;
+      const pageRoute = page.path ? `/${page.path}` : "/";
+      const customMeta = pageMetas.find((m) => m.pageRoute === pageRoute);
+      if (customMeta?.isNoIndex) continue;
+
+      const loc = customMeta?.canonicalUrl || (page.path ? `${BASE_URL}/${page.path}` : `${BASE_URL}/`);
       xml += `  <url>\n`;
       xml += `    <loc>${escapeXml(loc)}</loc>\n`;
       xml += `    <lastmod>${today}</lastmod>\n`;
@@ -340,9 +358,9 @@ export class SeoService {
 
     xml += `</urlset>\n`;
 
-    // Also persist to public directory if accessible
+    // Also persist to frontend public directory if accessible
     try {
-      const publicPath = path.resolve("public/sitemap.xml");
+      const publicPath = path.resolve(__dirname, "../../../public/sitemap.xml");
       fs.writeFileSync(publicPath, xml, "utf8");
     } catch {
       // Ignore write error if running in restricted container
@@ -375,7 +393,7 @@ export class SeoService {
     for (const prod of products) {
       const prodUrl = `${BASE_URL}/product/${prod.slug}`;
       const imageUrl = prod.images[0]?.url || `${BASE_URL}/images/furniture-placeholder.svg`;
-      const isAvailable = (prod.inventory?.quantityAvailable ?? 10) > 0;
+      const isAvailable = (prod.inventory?.quantityAvailable ?? 0) > 0;
       const availabilityStr = isAvailable ? "in_stock" : "out_of_stock";
 
       xml += `    <item>\n`;
@@ -386,12 +404,14 @@ export class SeoService {
       xml += `      <g:image_link>${escapeXml(imageUrl)}</g:image_link>\n`;
       xml += `      <g:condition>new</g:condition>\n`;
       xml += `      <g:availability>${availabilityStr}</g:availability>\n`;
-      xml += `      <g:price>${prod.basePrice.toFixed(2)} BDT</g:price>\n`;
       if (prod.oldPrice && prod.oldPrice > prod.basePrice) {
+        xml += `      <g:price>${prod.oldPrice.toFixed(2)} BDT</g:price>\n`;
         xml += `      <g:sale_price>${prod.basePrice.toFixed(2)} BDT</g:sale_price>\n`;
+      } else {
+        xml += `      <g:price>${prod.basePrice.toFixed(2)} BDT</g:price>\n`;
       }
       xml += `      <g:brand>Kinglet Furniture</g:brand>\n`;
-      xml += `      <g:google_product_category>Furniture &gt; ${escapeXml(prod.category.name)}</g:google_product_category>\n`;
+      xml += `      <g:google_product_category>Furniture &gt; ${escapeXml(prod.category?.name || "Solid Wood")}</g:google_product_category>\n`;
       xml += `      <g:material>${escapeXml(prod.primaryMaterial)}</g:material>\n`;
       xml += `      <g:identifier_exists>no</g:identifier_exists>\n`;
       xml += `    </item>\n`;
@@ -506,8 +526,14 @@ export class SeoService {
         slug: pageRoute,
         title: custom?.title || p.title,
         metaDescription: custom?.metaDescription || p.metaDescription,
+        keywords: custom?.keywords || null,
+        ogTitle: custom?.ogTitle || null,
+        ogDescription: custom?.ogDescription || null,
+        ogImage: custom?.ogImage || null,
         canonicalUrl: custom?.canonicalUrl || (p.path ? `${BASE_URL}/${p.path}` : `${BASE_URL}/`),
         isNoIndex: custom?.isNoIndex ?? false,
+        isNoFollow: custom?.isNoFollow ?? false,
+        structuredData: custom?.structuredData || null,
         priority: p.priority,
         hasCustomSeo: Boolean(custom),
       };
@@ -522,8 +548,14 @@ export class SeoService {
       price: p.basePrice,
       title: p.seoMetadata?.title || `${p.name} Price in Bangladesh | Kinglet Furniture`,
       metaDescription: p.seoMetadata?.metaDescription || p.description,
+      keywords: p.seoMetadata?.keywords || null,
+      ogTitle: p.seoMetadata?.ogTitle || null,
+      ogDescription: p.seoMetadata?.ogDescription || null,
+      ogImage: p.seoMetadata?.ogImage || p.images[0]?.url || null,
       isNoIndex: p.seoMetadata?.isNoIndex ?? false,
+      isNoFollow: p.seoMetadata?.isNoFollow ?? false,
       canonicalUrl: p.seoMetadata?.canonicalUrl || `${BASE_URL}/product/${p.slug}`,
+      structuredData: p.seoMetadata?.structuredData || null,
       hasCustomSeo: Boolean(p.seoMetadata),
     }));
 
@@ -537,8 +569,14 @@ export class SeoService {
         c.seoMetadata?.metaDescription ||
         c.metaDesc ||
         `Explore handcrafted ${c.name} collection at Kinglet Furniture Bangladesh. Seasoned solid timber, luxury Italian PU lacquer finish, and 10-year timber warranty.`,
+      keywords: c.seoMetadata?.keywords || null,
+      ogTitle: c.seoMetadata?.ogTitle || null,
+      ogDescription: c.seoMetadata?.ogDescription || null,
+      ogImage: c.seoMetadata?.ogImage || c.imageUrl || null,
       isNoIndex: c.seoMetadata?.isNoIndex ?? false,
+      isNoFollow: c.seoMetadata?.isNoFollow ?? false,
       canonicalUrl: c.seoMetadata?.canonicalUrl || `${BASE_URL}/category/${c.slug}`,
+      structuredData: c.seoMetadata?.structuredData || null,
       hasCustomSeo: Boolean(c.seoMetadata || c.metaTitle),
     }));
 

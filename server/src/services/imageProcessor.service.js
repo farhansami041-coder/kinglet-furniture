@@ -45,13 +45,16 @@ export const imageProcessor = {
   generateStorageKey(productId = "draft", originalName = "furniture.jpg") {
     const timestamp = Date.now();
     const randomHex = crypto.randomBytes(6).toString("hex");
+    const safeFolder = String(productId || "draft")
+      .replace(/[^a-zA-Z0-9_-]/g, "")
+      .slice(0, 64) || "draft";
     const sanitizedName = originalName
       .toLowerCase()
       .replace(/\.[^/.]+$/, "")
       .replace(/[^a-z0-9_-]+/g, "-")
       .slice(0, 30);
 
-    return `products/${productId}/${timestamp}-${randomHex}-${sanitizedName}`;
+    return `products/${safeFolder}/${timestamp}-${randomHex}-${sanitizedName}`;
   },
 
   /**

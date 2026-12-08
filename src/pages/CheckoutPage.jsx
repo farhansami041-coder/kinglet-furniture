@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { CheckCircle2, ChevronRight, Copy, Check, UserCheck, ShieldCheck, ArrowRight, Printer, AlertCircle, Smartphone, Tag } from "lucide-react";
+import { CheckCircle2, ChevronRight, Copy, Check, UserCheck, ShieldCheck, ArrowRight, Printer, AlertCircle, Smartphone, Tag, ShoppingBag } from "lucide-react";
 import { BANGLADESH_DIVISIONS, BRAND_INFO } from "../data/kingletData";
 import { getCurrentUser, getCustomerToken, apiGetPaymentConfig, createOrder } from "../utils/accountService";
 import KingletPrintableInvoiceModal from "../components/Finance/KingletPrintableInvoiceModal";
@@ -608,7 +608,7 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
   }
 
   // Phase 2 Empty Cart Guard & Protection
-  if (cartItems.length === 0 && !orderPlaced) {
+  if (cartItems.length === 0 && !orderCompleted) {
     return (
       <div style={{ background: "#f8f9fa", minHeight: "80vh", padding: "100px 20px 60px", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <KingletSEO
@@ -1492,6 +1492,12 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
                         onChange={(e) => {
                           setCouponCode(e.target.value.toUpperCase());
                           setCouponError(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            handleApplyCoupon();
+                          }
                         }}
                         disabled={appliedCouponData !== null || couponLoading}
                         style={{

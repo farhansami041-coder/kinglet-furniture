@@ -5,6 +5,7 @@ import { emailService } from "../services/email.service.js";
 import { smsService } from "../services/sms.service.js";
 import { courierService } from "../services/courier.service.js";
 import { PaymentService } from "../services/payment.service.js";
+import { requireAuth, requireRole } from "../middleware/auth.js";
 import { sendSuccess } from "../utils/response.js";
 
 const router = express.Router();
@@ -13,7 +14,7 @@ const router = express.Router();
  * GET /api/v1/system/architecture
  * Complete real-time audit & status of every node in the Kinglet E-Commerce Flowchart
  */
-router.get("/architecture", async (req, res, next) => {
+router.get("/architecture", requireAuth, requireRole(["SUPER_ADMIN", "ADMIN"]), async (req, res, next) => {
   try {
     const dbStartTime = Date.now();
     let dbStatus = "HEALTHY";

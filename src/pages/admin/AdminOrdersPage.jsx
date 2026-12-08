@@ -1387,7 +1387,7 @@ export default function AdminOrdersPage() {
                       selectedOrder.advanceAmount !== undefined && selectedOrder.advanceAmount !== null && Number(selectedOrder.advanceAmount) > 0
                         ? Number(selectedOrder.advanceAmount)
                         : (selectedOrder.payments || [])
-                            .filter((p) => p.status === "SUCCESS")
+                            .filter((p) => p.status === "SUCCESS" || p.status === "PAID" || p.status === "CONFIRMED")
                             .reduce((sum, p) => sum + Number(p.amount || 0), 0);
                     const dueCod =
                       selectedOrder.dueAmount !== undefined && selectedOrder.dueAmount !== null
@@ -1430,7 +1430,7 @@ export default function AdminOrdersPage() {
                         <div key={tx.id} style={{ background: "#fff", padding: "10px 12px", borderRadius: "6px", border: "1px solid #e2e8f0", fontSize: "12px" }}>
                           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
                             <strong style={{ color: "#0f172a" }}>
-                              {tx.channel || tx.gateway} • ৳{Number(tx.amount || 0).toLocaleString()}
+                              {tx.paymentChannel || tx.channel || tx.gateway} • ৳{Number(tx.amount || 0).toLocaleString()}
                             </strong>
                             <span
                               style={{
@@ -1438,8 +1438,18 @@ export default function AdminOrdersPage() {
                                 fontWeight: 800,
                                 padding: "2px 6px",
                                 borderRadius: "4px",
-                                background: tx.status === "SUCCESS" ? "#ecfdf5" : tx.status === "FAILED" ? "#fef2f2" : "#fffbeb",
-                                color: tx.status === "SUCCESS" ? "#059669" : tx.status === "FAILED" ? "#dc2626" : "#b45309",
+                                background:
+                                  tx.status === "SUCCESS" || tx.status === "PAID" || tx.status === "CONFIRMED"
+                                    ? "#ecfdf5"
+                                    : tx.status === "FAILED"
+                                    ? "#fef2f2"
+                                    : "#fffbeb",
+                                color:
+                                  tx.status === "SUCCESS" || tx.status === "PAID" || tx.status === "CONFIRMED"
+                                    ? "#059669"
+                                    : tx.status === "FAILED"
+                                    ? "#dc2626"
+                                    : "#b45309",
                               }}
                             >
                               {tx.status}

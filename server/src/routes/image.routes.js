@@ -5,8 +5,10 @@ import { requireAuth, requireRole } from "../middleware/auth.js";
 import { storageService } from "../services/storage.service.js";
 import { imageProcessor } from "../services/imageProcessor.service.js";
 import { sendSuccess, sendError } from "../utils/response.js";
+import cache from "../utils/cache.js";
 
 const router = express.Router();
+const requireImageAdmin = [requireAuth, requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"])];
 
 // Memory storage for multer - directly stream to Sharp buffer without disk leaks
 const upload = multer({
@@ -25,14 +27,11 @@ const upload = multer({
   },
 });
 
-// Enforce admin permissions for all image management routes
-router.use(requireAuth, requireRole(["SUPER_ADMIN", "STORE_MANAGER"]));
-
 /**
  * GET /api/v1/admin/uploads/storage-status
  * Report whether uploads are running on Cloud S3/R2 or Local Persistent Storage
  */
-router.get("/storage-status", (req, res) => {
+router.get("/storage-status", ...requireImageAdmin, (req, res) => {
   return sendSuccess(res, storageService.getStatus());
 });
 
@@ -58,7 +57,8 @@ const handleGeneralUpload = async (req, res, next) => {
       return sendError(res, "Please select an image file (JPG, PNG, WebP) to upload.", 400);
     }
 
-    const folder = req.body.folder || "banners";
+    const rawFolder = req.body.folder || "banners";
+    const folder = String(rawFolder).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || "banners";
     const altText = req.body.altText || req.body.title || "Homepage Hero Banner";
 
     const processed = await imageProcessor.processAndUpload({
@@ -91,14 +91,14 @@ const handleGeneralUpload = async (req, res, next) => {
   }
 };
 
-router.post("/banner", upload.any(), handleGeneralUpload);
-router.post("/", upload.any(), handleGeneralUpload);
+router.post("/banner", ...requireImageAdmin, upload.any(), handleGeneralUpload);
+router.post("/", ...requireImageAdmin, upload.any(), handleGeneralUpload);
 
 /**
  * POST /api/v1/admin/uploads/product-images
  * Upload, validate magic bytes, generate 4 responsive WebP variants, and persist
  */
-router.post("/product-images", upload.array("images", 10), async (req, res, next) => {
+router.post("/product-images", ...requireImageAdmin, upload.array("images", 10), async (req, res, next) => {
   try {
     const files = req.files;
     if (!files || files.length === 0) {
@@ -170,7 +170,7 @@ router.post("/product-images", upload.array("images", 10), async (req, res, next
       }
     }
 
-    // Audit log if attached to a product
+    // Audit log & cache invalidation if attached to a product
     if (targetProduct) {
       await prisma.auditLog.create({
         data: {
@@ -181,6 +181,7 @@ router.post("/product-images", upload.array("images", 10), async (req, res, next
           diffJson: JSON.stringify({ uploadedCount: results.length }),
         },
       });
+      cache.invalidatePrefix("products");
     }
 
     return sendSuccess(
@@ -196,9 +197,9 @@ router.post("/product-images", upload.array("images", 10), async (req, res, next
 
 /**
  * PUT /api/v1/admin/products/:productId/images/reorder
- * Reorder gallery images
+ * Reorder gallery images & sync primary hero image (index 0)
  */
-router.put("/products/:productId/images/reorder", async (req, res, next) => {
+router.put("/products/:productId/images/reorder", ...requireImageAdmin, async (req, res, next) => {
   try {
     const { productId } = req.params;
     const { imageIds } = req.body; // Array of image IDs in desired order
@@ -207,15 +208,17 @@ router.put("/products/:productId/images/reorder", async (req, res, next) => {
       return sendError(res, "Array of image IDs is required.", 400);
     }
 
-    await prisma.$transaction(
-      imageIds.map((id, index) =>
+    await prisma.$transaction([
+      prisma.productImage.updateMany({ where: { productId }, data: { isHero: false } }),
+      ...imageIds.map((id, index) =>
         prisma.productImage.update({
           where: { id, productId },
-          data: { displayOrder: index },
+          data: { displayOrder: index, isHero: index === 0 },
         })
-      )
-    );
+      ),
+    ]);
 
+    cache.invalidatePrefix("products");
     return sendSuccess(res, null, "Image gallery reordered successfully!");
   } catch (err) {
     next(err);
@@ -224,23 +227,31 @@ router.put("/products/:productId/images/reorder", async (req, res, next) => {
 
 /**
  * PUT /api/v1/admin/products/:productId/images/:imageId/set-hero
- * Designate primary hero image
+ * Designate primary hero image & promote to displayOrder 0
  */
-router.put("/products/:productId/images/:imageId/set-hero", async (req, res, next) => {
+router.put("/products/:productId/images/:imageId/set-hero", ...requireImageAdmin, async (req, res, next) => {
   try {
     const { productId, imageId } = req.params;
 
-    await prisma.$transaction([
-      prisma.productImage.updateMany({
-        where: { productId },
-        data: { isHero: false },
-      }),
-      prisma.productImage.update({
-        where: { id: imageId, productId },
-        data: { isHero: true },
-      }),
-    ]);
+    const allImages = await prisma.productImage.findMany({
+      where: { productId },
+      orderBy: { displayOrder: "asc" },
+    });
+    const reordered = [
+      ...allImages.filter((img) => img.id === imageId),
+      ...allImages.filter((img) => img.id !== imageId),
+    ];
 
+    await prisma.$transaction(
+      reordered.map((img, idx) =>
+        prisma.productImage.update({
+          where: { id: img.id, productId },
+          data: { isHero: img.id === imageId, displayOrder: idx },
+        })
+      )
+    );
+
+    cache.invalidatePrefix("products");
     return sendSuccess(res, null, "Primary hero image updated successfully!");
   } catch (err) {
     next(err);
@@ -251,7 +262,7 @@ router.put("/products/:productId/images/:imageId/set-hero", async (req, res, nex
  * PUT /api/v1/admin/products/:productId/images/:imageId
  * Update alt text or display properties
  */
-router.put("/products/:productId/images/:imageId", async (req, res, next) => {
+router.put("/products/:productId/images/:imageId", ...requireImageAdmin, async (req, res, next) => {
   try {
     const { productId, imageId } = req.params;
     const { altText, displayOrder } = req.body;
@@ -264,6 +275,7 @@ router.put("/products/:productId/images/:imageId", async (req, res, next) => {
       },
     });
 
+    cache.invalidatePrefix("products");
     return sendSuccess(res, updated, "Image metadata updated successfully!");
   } catch (err) {
     next(err);
@@ -274,7 +286,7 @@ router.put("/products/:productId/images/:imageId", async (req, res, next) => {
  * DELETE /api/v1/admin/products/:productId/images/:imageId
  * Safe deletion: Deletes database record AND purges all 5 storage objects
  */
-router.delete("/products/:productId/images/:imageId", async (req, res, next) => {
+router.delete("/products/:productId/images/:imageId", ...requireImageAdmin, async (req, res, next) => {
   try {
     const { productId, imageId } = req.params;
 
@@ -305,11 +317,12 @@ router.delete("/products/:productId/images/:imageId", async (req, res, next) => 
       if (remaining) {
         await prisma.productImage.update({
           where: { id: remaining.id },
-          data: { isHero: true },
+          data: { isHero: true, displayOrder: 0 },
         });
       }
     }
 
+    cache.invalidatePrefix("products");
     return sendSuccess(res, null, "Image and all responsive storage variants safely deleted.");
   } catch (err) {
     next(err);

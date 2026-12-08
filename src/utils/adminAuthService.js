@@ -65,8 +65,9 @@ export const adminAuthService = {
 
   async fetch(url, options = {}) {
     const token = this.getToken();
+    const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData;
     const headers = {
-      "Content-Type": "application/json",
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       ...(options.headers || {}),
     };
 
@@ -84,7 +85,17 @@ export const adminAuthService = {
       throw new Error("Session expired. Please sign in again.");
     }
 
-    const json = await res.json();
+    const rawText = await res.text();
+    let json = {};
+    try {
+      json = rawText ? JSON.parse(rawText) : {};
+    } catch {
+      if (!res.ok) {
+        throw new Error(`Request failed with status ${res.status}`);
+      }
+      throw new Error("Unexpected non-JSON server response.");
+    }
+
     if (!res.ok || json.success === false) {
       throw new Error(json.message || `Request failed with status ${res.status}`);
     }

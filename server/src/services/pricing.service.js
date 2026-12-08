@@ -143,6 +143,7 @@ export const pricingService = {
             { id: { in: ids } },
             { sku: { in: ids } },
             { slug: { in: ids } },
+            ...ids.map((id) => ({ sku: { endsWith: `-${id}` } })),
           ],
         },
         include: { variants: true },
@@ -154,9 +155,37 @@ export const pricingService = {
     const excludedCats = parseCsvSet(coupon.excludedCategoryIds);
     const excludedProds = parseCsvSet(coupon.excludedProductIds);
 
+    if (items.length === 0 && (allowedCats.length > 0 || allowedProds.length > 0)) {
+      return {
+        valid: false,
+        status: 400,
+        message: "Cart items are required to validate this promotional coupon.",
+      };
+    }
+
+    // Build category ancestry lookup when category rules are active
+    let catParentMap = null;
+    if (allowedCats.length > 0 || excludedCats.length > 0) {
+      const allCats = await prisma.category.findMany({
+        select: { id: true, parentId: true },
+      });
+      catParentMap = new Map(allCats.map((c) => [c.id, c.parentId]));
+    }
+    const getCatAncestry = (cid) => {
+      if (!cid) return [];
+      const chain = [];
+      let curr = cid;
+      let guard = 0;
+      while (curr && guard++ < 10) {
+        chain.push(curr);
+        curr = catParentMap?.get(curr) || null;
+      }
+      return chain;
+    };
+
     let eligibleSubtotal = numericOrderTotal;
 
-    if (items.length > 0 && resolvedProducts.length > 0) {
+    if (items.length > 0) {
       const itemEvaluations = items.map((item) => {
         const prod = resolvedProducts.find(
           (p) =>
@@ -166,12 +195,25 @@ export const pricingService = {
             (p.sku && p.sku.endsWith(`-${item.productId}`))
         );
 
-        const catId = prod?.categoryId || item.categoryId || null;
-        const prodId = prod?.id || String(item.productId);
-        const qty = Number(item.quantity || 1);
+        if (!prod) {
+          return {
+            prod: null,
+            lineTotal: 0,
+            isExcluded: false,
+            matchesCategoryScope: false,
+            matchesProductScope: false,
+            promoEligible: false,
+            eligible: false,
+          };
+        }
 
-        let unitPrice = prod ? Number(prod.basePrice) : Number(item.unitPrice || 0);
-        if (item.variantId && prod?.variants) {
+        const catId = prod.categoryId || item.categoryId || null;
+        const catChain = getCatAncestry(catId);
+        const prodId = prod.id;
+        const qty = Math.max(1, Number(item.quantity || 1));
+
+        let unitPrice = Number(prod.basePrice);
+        if (item.variantId && prod.variants) {
           const variant = prod.variants.find((v) => v.id === item.variantId);
           if (variant) unitPrice = Number(variant.finalPrice);
         }
@@ -180,15 +222,15 @@ export const pricingService = {
 
         const isExcluded =
           excludedProds.includes(prodId) ||
-          (catId && excludedCats.includes(catId));
+          catChain.some((cid) => excludedCats.includes(cid));
 
         const matchesCategoryScope =
-          allowedCats.length === 0 || (catId && allowedCats.includes(catId));
+          allowedCats.length === 0 || catChain.some((cid) => allowedCats.includes(cid));
 
         const matchesProductScope =
           allowedProds.length === 0 || allowedProds.includes(prodId);
 
-        const promoEligible = prod ? isProductCouponEligible(prod, coupon) : true;
+        const promoEligible = isProductCouponEligible(prod, coupon);
 
         return {
           prod,

@@ -766,7 +766,7 @@ export default function OrderConfirmationPage() {
                   <PhoneCall size={14} /> Call Hotline: {BRAND_INFO.phone}
                 </a>
                 <a
-                  href={`https://wa.me/${BRAND_INFO.whatsapp}?text=${encodeURIComponent(`Hello Kinglet Furniture, I am inquiring about Order #${orderNum}`)}`}
+                  href={`https://wa.me/${String(BRAND_INFO.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(`Hello Kinglet Furniture, I am inquiring about Order #${orderNum}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", padding: "10px", background: "rgba(255,255,255,0.1)", color: "#ffffff", borderRadius: "8px", fontSize: "13px", fontWeight: "600", textDecoration: "none" }}

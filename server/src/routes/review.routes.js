@@ -71,20 +71,21 @@ router.post("/", optionalAuth, async (req, res, next) => {
       }
     }
 
-    // 2. Real Verified Purchase Check based on Database Order History
+    // 2. Real Verified Purchase Check (only trusted via authenticated user's verified account/phone)
     let isVerifiedBuyer = false;
-    if (cleanPhone || req.user?.id) {
+    if (req.user?.id) {
+      const authPhone = req.user.phone ? req.user.phone.replace(/[-\s+]/g, "").replace(/^88/, "") : null;
       const matchingOrder = await prisma.order.findFirst({
         where: {
           OR: [
-            ...(cleanPhone ? [{ customerPhone: cleanPhone }] : []),
-            ...(req.user?.id ? [{ customer: { userId: req.user.id } }] : []),
+            { customer: { userId: req.user.id } },
+            ...(authPhone ? [{ customerPhone: authPhone }] : []),
           ],
           items: {
             some: { productId: resolvedProductId },
           },
           orderStatus: {
-            in: ["CONFIRMED", "PROCESSING", "READY_FOR_DISPATCH", "SHIPPED", "DELIVERED"],
+            in: ["CONFIRMED", "PROCESSING", "READY_FOR_DISPATCH", "SHIPPED", "DISPATCHED", "DELIVERED", "COMPLETED"],
           },
         },
       });

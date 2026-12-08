@@ -94,15 +94,17 @@ router.get("/", async (req, res, next) => {
 router.get("/:slug", async (req, res, next) => {
   try {
     const { slug } = req.params;
-    const category = await prisma.category.findUnique({
-      where: { slug },
+    const category = await prisma.category.findFirst({
+      where: { slug, isActive: true },
       include: {
         subcategories: {
+          where: { isActive: true },
+          orderBy: { displayOrder: "asc" },
           include: {
-            _count: { select: { products: true } },
+            _count: { select: { products: { where: { isActive: true } } } },
           },
         },
-        _count: { select: { products: true } },
+        _count: { select: { products: { where: { isActive: true } } } },
       },
     });
 

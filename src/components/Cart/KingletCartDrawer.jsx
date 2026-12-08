@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   X,
   Trash2,
@@ -21,6 +22,8 @@ export default function KingletCartDrawer({
   onClearCart,
   currency,
 }) {
+  const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [shippingZone, setShippingZone] = useState("dhaka");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -64,26 +67,76 @@ export default function KingletCartDrawer({
       ? `$${Math.round(grandTotalBDT / 122).toLocaleString()}`
       : `৳${grandTotalBDT.toLocaleString()}`;
 
-  const handleCheckout = (e) => {
+  const handleCheckout = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!customerName.trim() || !customerPhone.trim() || !customerAddress.trim()) {
       alert("Please enter your name, phone number, and delivery address.");
       return;
     }
 
-    const genOrderNo = `KGL-${Math.floor(100000 + Math.random() * 900000)}`;
-    setOrderNumber(genOrderNo);
-    setIsOrdered(true);
+    const cleanedPhone = customerPhone.replace(/[-\s+]/g, "");
+    const formattedPhone = cleanedPhone.startsWith("88") ? cleanedPhone.slice(2) : cleanedPhone;
+    if (!/^01[3-9]\d{8}$/.test(formattedPhone)) {
+      alert("Please enter a valid 11-digit Bangladeshi mobile number (e.g. 017XXXXXXXX).");
+      return;
+    }
 
+    setIsSubmitting(true);
     try {
-      confetti({
-        particleCount: 90,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ["#ec2226", "#0f172a", "#d4af37"],
+      const mappedMethod =
+        paymentMethod === "bkash"
+          ? "BKASH"
+          : paymentMethod === "card"
+          ? "BANK_EMI"
+          : "COD";
+      const token = localStorage.getItem("kinglet_customer_token");
+      const res = await fetch("/api/v1/orders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          customerName: customerName.trim(),
+          customerPhone: formattedPhone,
+          shippingAddress: customerAddress.trim(),
+          division: shippingZone === "dhaka" ? "Dhaka" : "Outside Dhaka",
+          district: shippingZone === "dhaka" ? "Dhaka City" : "Regional Hub",
+          thana: shippingZone === "dhaka" ? "Dhaka" : "Sadar",
+          paymentMethod: mappedMethod,
+          shippingCode: shippingZone === "dhaka" ? "dhaka_flat" : "outside_dhaka_crate",
+          items: cartItems.map((i) => ({
+            productId: String(i.id),
+            variantId: i.variantId || null,
+            quantity: Number(i.quantity) || 1,
+          })),
+        }),
       });
+      const json = await res.json();
+      if (!res.ok || !json.success || !json.data) {
+        alert(json.message || "Could not place order. Please review your cart.");
+        return;
+      }
+
+      const realOrderNo = json.data.orderNumber;
+      setOrderNumber(realOrderNo);
+      setIsOrdered(true);
+      onClearCart?.();
+      try {
+        confetti({
+          particleCount: 90,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#ec2226", "#0f172a", "#d4af37"],
+        });
+      } catch {
+        // safe fallback
+      }
     } catch {
-      // safe fallback
+      alert("Network error while creating order. Please try full checkout page.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -93,7 +146,7 @@ export default function KingletCartDrawer({
         (item) =>
           `• ${item.name} (${item.quantity || 1}x, Finish: ${
             item.selectedFinish || "Mahogany"
-          }) - ৳${(item.priceBDT * (item.quantity || 1)).toLocaleString()}`
+          }) - ৳${((Number(item.priceBDT ?? item.basePrice ?? 0)) * (Number(item.quantity) || 1)).toLocaleString()}`
       )
       .join("\n");
 
@@ -102,7 +155,8 @@ export default function KingletCartDrawer({
         shippingZone === "dhaka" ? "Inside Dhaka" : "Outside Dhaka"
       }\nPayment: ${paymentMethod.toUpperCase()}\n\nItems:\n${itemsSummary}\n\nTotal: ${displayGrandTotal}\n\nPlease confirm delivery schedule.`
     );
-    window.open(`https://wa.me/${BRAND_INFO.whatsapp}?text=${message}`, "_blank");
+    const cleanWa = String(BRAND_INFO.whatsapp || "+8801898878815").replace(/\D/g, "");
+    window.open(`https://wa.me/${cleanWa}?text=${message}`, "_blank");
   };
 
   return (
@@ -314,7 +368,7 @@ export default function KingletCartDrawer({
 
               <button
                 onClick={() => {
-                  onClearCart();
+                  onClearCart?.();
                   setIsOrdered(false);
                   onClose();
                 }}
@@ -469,7 +523,7 @@ export default function KingletCartDrawer({
                         }}
                       >
                         <span style={{ fontSize: "14.5px", fontWeight: "800", color: "#ec2226" }}>
-                          ৳{(item.priceBDT * (item.quantity || 1)).toLocaleString()}
+                          ৳{(Number(item.priceBDT ?? item.basePrice ?? 0) * (Number(item.quantity) || 1)).toLocaleString()}
                         </span>
 
                         {/* Quantity Counter Buttons */}
@@ -841,16 +895,17 @@ export default function KingletCartDrawer({
                 {/* Submit Button */}
                 <button
                   type="submit"
+                  disabled={isSubmitting}
                   style={{
                     marginTop: "14px",
                     padding: "14px",
                     borderRadius: "12px",
                     fontSize: "14.5px",
                     fontWeight: "800",
-                    background: "linear-gradient(135deg, #ff3b30 0%, #ec2226 100%)",
+                    background: isSubmitting ? "#94a3b8" : "linear-gradient(135deg, #ff3b30 0%, #ec2226 100%)",
                     color: "#ffffff",
                     border: "none",
-                    cursor: "pointer",
+                    cursor: isSubmitting ? "wait" : "pointer",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -858,17 +913,28 @@ export default function KingletCartDrawer({
                     boxShadow: "0 6px 18px rgba(236, 34, 38, 0.35)",
                     transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
                   }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = "translateY(-1.5px)";
-                    e.currentTarget.style.boxShadow = "0 8px 24px rgba(236, 34, 38, 0.5)";
+                >
+                  <span>{isSubmitting ? "Placing Order..." : "Confirm Order Reservation"}</span>
+                  <ArrowRight size={17} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    navigate("/checkout");
                   }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = "translateY(0)";
-                    e.currentTarget.style.boxShadow = "0 6px 18px rgba(236, 34, 38, 0.35)";
+                  style={{
+                    padding: "11px",
+                    borderRadius: "10px",
+                    fontSize: "13px",
+                    fontWeight: "700",
+                    background: "#0f172a",
+                    color: "#ffffff",
+                    border: "none",
+                    cursor: "pointer",
                   }}
                 >
-                  <span>Confirm Order Reservation</span>
-                  <ArrowRight size={17} />
+                  Proceed to Full Checkout (Coupons &amp; EMI) →
                 </button>
               </form>
             </div>

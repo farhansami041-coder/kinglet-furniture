@@ -1,5 +1,14 @@
 import nodemailer from "nodemailer";
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 /**
  * Kinglet Furniture - Transactional Email Dispatcher Service
  * Supports standard SMTP (Gmail, SendGrid, Amazon SES, Mailgun, or local Ethereal sandbox)
@@ -45,7 +54,9 @@ class EmailService {
     if (!to) return { success: false, reason: "No email provided by customer" };
 
     const orderNumber = order.orderNumber;
-    const trackingUrl = `https://www.kingletbd.com/track-order?code=${orderNumber}`;
+    const safeOrderNumber = escapeHtml(orderNumber);
+    const safeCustomerName = escapeHtml(order.customerName);
+    const trackingUrl = `https://www.kingletbd.com/track-order?code=${encodeURIComponent(orderNumber)}`;
     const formattedTotal = Number(order.grandTotal).toLocaleString();
     const formattedSubtotal = Number(order.subtotal).toLocaleString();
     const formattedDelivery = Number(order.deliveryFee).toLocaleString();
@@ -56,11 +67,11 @@ class EmailService {
         (item) => `
         <tr style="border-bottom: 1px solid #e5e7eb;">
           <td style="padding: 12px 8px; font-size: 13px; color: #1f2937;">
-            <strong>${item.productName || item.name}</strong><br/>
-            <span style="font-size: 11px; color: #6b7280;">Timber: ${item.woodType || "Seasoned Mahogany"} | Size: ${item.dimensions || "Standard"}</span>
+            <strong>${escapeHtml(item.productName || item.name)}</strong><br/>
+            <span style="font-size: 11px; color: #6b7280;">Timber: ${escapeHtml(item.woodType || "Seasoned Mahogany")} | Size: ${escapeHtml(item.dimensions || "Standard")}</span>
           </td>
           <td style="padding: 12px 8px; font-size: 13px; text-align: center; color: #4b5563;">
-            ${item.quantity || 1}
+            ${Number(item.quantity || 1)}
           </td>
           <td style="padding: 12px 8px; font-size: 13px; text-align: right; font-weight: 700; color: #111827;">
             ৳${Number(item.totalPrice || item.priceBDT * (item.quantity || 1)).toLocaleString()}
@@ -95,7 +106,7 @@ class EmailService {
             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 20px; border-bottom: 1px solid #f1f5f9; padding-bottom: 16px;">
               <div>
                 <span style="font-size: 12px; color: #6b7280; text-transform: uppercase; font-weight: 700;">Order Reference</span>
-                <h2 style="margin: 4px 0 0; font-size: 20px; color: #ec2226; font-weight: 800;">${orderNumber}</h2>
+                <h2 style="margin: 4px 0 0; font-size: 20px; color: #ec2226; font-weight: 800;">${safeOrderNumber}</h2>
               </div>
               <div style="text-align: right;">
                 <span style="font-size: 12px; color: #6b7280;">Order Date:</span><br/>
@@ -104,7 +115,7 @@ class EmailService {
             </div>
 
             <p style="font-size: 14px; line-height: 1.6; color: #374151;">
-              Dear <strong>${order.customerName}</strong>,<br/>
+              Dear <strong>${safeCustomerName}</strong>,<br/>
               Thank you for choosing Kinglet Furniture. Your order has been placed successfully and has entered our factory queue for seasoning inspection and master-crafting.
             </p>
 
@@ -145,9 +156,9 @@ class EmailService {
 
             <!-- Delivery & Payment Snapshot -->
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; font-size: 12px; color: #4b5563; line-height: 1.6; margin-bottom: 24px;">
-              <strong>Delivery Destination:</strong> ${order.shippingAddress}, ${order.thana}, ${order.division}<br/>
-              <strong>Contact Phone:</strong> ${order.customerPhone}<br/>
-              <strong>Payment Method:</strong> ${order.paymentMethod} (${order.paymentStatus})
+              <strong>Delivery Destination:</strong> ${escapeHtml(order.shippingAddress)}, ${escapeHtml(order.thana)}, ${escapeHtml(order.division)}<br/>
+              <strong>Contact Phone:</strong> ${escapeHtml(order.customerPhone)}<br/>
+              <strong>Payment Method:</strong> ${escapeHtml(order.paymentMethod)} (${escapeHtml(order.paymentStatus)})
             </div>
 
             <!-- Call to action button -->
@@ -182,18 +193,18 @@ class EmailService {
     const to = order.customerEmail;
     if (!to) return { success: false, reason: "No email provided" };
 
-    const readableStatus = newStatus.replace(/_/g, " ");
-    const trackingUrl = `https://www.kingletbd.com/track-order?code=${order.orderNumber}`;
+    const readableStatus = escapeHtml(newStatus.replace(/_/g, " "));
+    const trackingUrl = `https://www.kingletbd.com/track-order?code=${encodeURIComponent(order.orderNumber)}`;
 
     const html = `
       <div style="font-family: sans-serif; max-width: 580px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 8px;">
         <h2 style="color: #ec2226; margin-top: 0;">Order Status Update</h2>
-        <p>Dear <strong>${order.customerName}</strong>,</p>
-        <p>Your order <strong>${order.orderNumber}</strong> has been updated to:</p>
+        <p>Dear <strong>${escapeHtml(order.customerName)}</strong>,</p>
+        <p>Your order <strong>${escapeHtml(order.orderNumber)}</strong> has been updated to:</p>
         <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 6px; padding: 12px 16px; font-size: 16px; font-weight: 800; color: #b91c1c; margin: 16px 0;">
           ${readableStatus}
         </div>
-        ${comment ? `<p style="color: #4b5563; font-style: italic;">"${comment}"</p>` : ""}
+        ${comment ? `<p style="color: #4b5563; font-style: italic;">"${escapeHtml(comment)}"</p>` : ""}
         <p><a href="${trackingUrl}" style="background: #111827; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 700; display: inline-block;">View 7-Step Progress Timeline</a></p>
         <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;" />
         <small style="color: #9ca3af;">Kinglet Furniture & Interior • Helpline: +8801676900442</small>

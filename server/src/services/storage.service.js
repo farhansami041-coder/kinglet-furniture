@@ -47,11 +47,27 @@ export const storageService = {
   },
 
   /**
+   * Resolve and strictly contain storage keys within LOCAL_STORAGE_ROOT (prevents path traversal)
+   */
+  _sanitizeAndContainKey(key) {
+    const raw = String(key || "").replace(/\\/g, "/").replace(/^\/+/, "");
+    const parts = raw.split("/").filter((seg) => seg && seg !== "." && seg !== "..");
+    const sanitizedKey = parts.join("/");
+    if (!sanitizedKey) {
+      throw new Error("Invalid storage key.");
+    }
+    const targetFilePath = path.resolve(LOCAL_STORAGE_ROOT, sanitizedKey);
+    if (!targetFilePath.startsWith(LOCAL_STORAGE_ROOT + path.sep)) {
+      throw new Error("Path traversal detected in storage key.");
+    }
+    return { sanitizedKey, targetFilePath };
+  },
+
+  /**
    * Upload buffer to Object Storage (S3 / R2 or Local Persistent Store)
    */
   async uploadObject(key, buffer, contentType = "image/webp") {
-    // Sanitize storage key
-    const sanitizedKey = key.replace(/\\/g, "/").replace(/^\/+/, "");
+    const { sanitizedKey, targetFilePath } = this._sanitizeAndContainKey(key);
 
     if (isCloudStorage && s3Client) {
       const command = new PutObjectCommand({
@@ -72,7 +88,6 @@ export const storageService = {
     }
 
     // Local Persistent Object Storage Driver
-    const targetFilePath = path.join(LOCAL_STORAGE_ROOT, sanitizedKey);
     const targetDir = path.dirname(targetFilePath);
 
     if (!fs.existsSync(targetDir)) {
@@ -90,7 +105,13 @@ export const storageService = {
    */
   async deleteObject(key) {
     if (!key) return;
-    const sanitizedKey = key.replace(/\\/g, "/").replace(/^\/+/, "");
+    let sanitizedKey;
+    let targetFilePath;
+    try {
+      ({ sanitizedKey, targetFilePath } = this._sanitizeAndContainKey(key));
+    } catch {
+      return;
+    }
 
     if (isCloudStorage && s3Client) {
       try {
@@ -107,7 +128,6 @@ export const storageService = {
     }
 
     // Local Persistent File Deletion
-    const targetFilePath = path.join(LOCAL_STORAGE_ROOT, sanitizedKey);
     if (fs.existsSync(targetFilePath)) {
       try {
         await fs.promises.unlink(targetFilePath);

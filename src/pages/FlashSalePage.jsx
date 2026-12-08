@@ -88,14 +88,17 @@ export default function FlashSalePage({
   useEffect(() => {
     let isMounted = true;
     const fetchLiveProducts = () => {
-      productService.getProducts({ limit: 250 }).then((res) => {
-        if (isMounted && res.products && res.products.length > 0) {
-          setLiveCatalog(res.products);
-          setIsLoading(false);
-        }
-      }).catch(() => {
-        if (isMounted) setIsLoading(false);
-      });
+      productService
+        .getProducts({ limit: 250 })
+        .then((res) => {
+          if (isMounted && Array.isArray(res?.products)) {
+            setLiveCatalog(res.products);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (isMounted) setIsLoading(false);
+        });
     };
 
     fetchLiveProducts();
@@ -136,7 +139,7 @@ export default function FlashSalePage({
         const sub = (p.subcategory || "").toLowerCase();
         const tabId = tab.id.toLowerCase();
         if (tabId === "living-room") return cat === "living-room" || sub.includes("sofa");
-        if (tabId === "bedroom") return cat === "bedroom" || sub.includes("bed") || sub.includes("mattress");
+        if (tabId === "bedroom") return cat === "bedroom" || cat === "bed-room" || sub.includes("bed") || sub.includes("mattress");
         if (tabId === "dining") return cat === "dining" || sub.includes("dining");
         if (tabId === "almirah") return sub.includes("almirah") || sub.includes("wardrobe") || (p.name && p.name.toLowerCase().includes("almirah"));
         if (tabId === "dressing-table") return sub.includes("dressing") || (p.name && p.name.toLowerCase().includes("dressing"));
@@ -159,7 +162,7 @@ export default function FlashSalePage({
           return cat === "living-room" || sub.includes("sofa");
         }
         if (sel === "bedroom") {
-          return cat === "bedroom" || sub.includes("bed") || sub.includes("mattress") || sub.includes("bedside-table");
+          return cat === "bedroom" || cat === "bed-room" || sub.includes("bed") || sub.includes("mattress") || sub.includes("bedside-table");
         }
         if (sel === "dining") {
           return cat === "dining" || sub.includes("dining");
@@ -1153,8 +1156,8 @@ export default function FlashSalePage({
                       </button>
 
                       <a
-                        href={`https://wa.me/${BRAND_INFO.whatsapp}?text=${encodeURIComponent(
-                          `Hello Kinglet, I would like to order the Flash Sale Deal: ${p.name} (Discount Price: ৳${p.priceBDT.toLocaleString()}, Regular: ৳${p.oldPriceBDT.toLocaleString()}, Coupon: KINGLET15)`
+                        href={`https://wa.me/${String(BRAND_INFO.whatsapp || "").replace(/\D/g, "")}?text=${encodeURIComponent(
+                          `Hello Kinglet, I would like to order the Flash Sale Deal: ${p.name} (Discount Price: ৳${Number(p.priceBDT || 0).toLocaleString()}${p.oldPriceBDT ? `, Regular: ৳${Number(p.oldPriceBDT).toLocaleString()}` : ""}, Coupon: KINGLET15)`
                         )}`}
                         target="_blank"
                         rel="noreferrer"

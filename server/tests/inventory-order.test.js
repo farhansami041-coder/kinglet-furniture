@@ -142,7 +142,7 @@ async function runInventoryOrderTests() {
     headers: authHeaders,
     body: JSON.stringify({ status: "DELIVERED" }), // PENDING cannot jump directly to DELIVERED
   });
-  assert.strictEqual(invalidTransitionRes.status, 500, "Jumping directly from PENDING to DELIVERED must be rejected");
+  assert.strictEqual(invalidTransitionRes.status, 400, "Jumping directly from PENDING to DELIVERED must be rejected");
   console.log("✅ 5. State Machine Transition Guard verified (Illegal jump PENDING -> DELIVERED rejected)");
 
   // 6. ZERO DOUBLE-DECREMENT IN ORDER PIPELINE

@@ -56,7 +56,9 @@ export default function KingletCompareDrawer({
         p.name?.toLowerCase().includes(searchTerm.toLowerCase().trim()) ||
         (p.woodType && p.woodType.toLowerCase().includes(searchTerm.toLowerCase().trim()));
       const matchCategory =
-        selectedCategory === "all" || p.category === selectedCategory;
+        selectedCategory === "all" ||
+        p.category === selectedCategory ||
+        (selectedCategory === "bedroom" && p.category === "bed-room");
       return matchSearch && matchCategory;
     });
   }, [availableCandidates, searchTerm, selectedCategory]);

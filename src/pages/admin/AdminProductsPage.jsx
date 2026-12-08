@@ -2524,6 +2524,7 @@ export default function AdminProductsPage() {
                     <ProductImageManager
                       productId={editingProduct?.id || "draft"}
                       images={formData.images}
+                      deferredDelete={true}
                       onChange={(updatedImages) => setFormData({ ...formData, images: updatedImages })}
                     />
 

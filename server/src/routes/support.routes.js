@@ -1,7 +1,7 @@
 import express from "express";
 import { z } from "zod";
 import prisma from "../db/prisma.js";
-import { requireAuth, requireRole } from "../middleware/auth.js";
+import { optionalAuth, requireAuth, requireRole } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 
 const router = express.Router();
@@ -242,8 +242,16 @@ router.post("/newsletter", async (req, res, next) => {
       return sendError(res, "Please provide a valid email address.", 400);
     }
     const setting = await prisma.websiteSetting.findUnique({ where: { key: "newsletter_subscribers" } });
-    let subs = setting ? JSON.parse(setting.value) : [];
-    if (!subs.some((s) => s.email.toLowerCase() === email.toLowerCase())) {
+    let subs = [];
+    if (setting?.value) {
+      try {
+        const parsed = JSON.parse(setting.value);
+        if (Array.isArray(parsed)) subs = parsed;
+      } catch {
+        subs = [];
+      }
+    }
+    if (!subs.some((s) => s.email?.toLowerCase() === email.toLowerCase())) {
       subs.push({
         id: `SUB-${Date.now()}`,
         email: email.toLowerCase().trim(),
@@ -255,7 +263,7 @@ router.post("/newsletter", async (req, res, next) => {
         create: {
           key: "newsletter_subscribers",
           value: JSON.stringify(subs),
-          category: "marketing",
+          group: "marketing",
           description: "Subscribed newsletter email addresses",
         },
       });
@@ -309,11 +317,35 @@ router.post("/tickets", async (req, res, next) => {
 /**
  * 4. GET /api/v1/support/tickets/:id
  */
-router.get("/tickets/:id", async (req, res, next) => {
+router.get("/tickets/:id", optionalAuth, async (req, res, next) => {
   try {
     const { id } = req.params;
+    const queryPhone = String(req.query.phone || "").replace(/\D/g, "").slice(-10);
     const ticket = await prisma.supportTicket.findUnique({ where: { id } });
     if (!ticket) return sendError(res, "Ticket not found", 404);
+
+    const adminRoles = ["SUPER_ADMIN", "ADMIN", "STORE_MANAGER", "DISPATCH_OFFICER", "STAFF"];
+    const isAdmin = Boolean(
+      req.user &&
+        (adminRoles.includes(req.user.role) ||
+          (Array.isArray(req.user.roles) && req.user.roles.some((r) => adminRoles.includes(r))))
+    );
+    const ticketPhoneTail = String(ticket.customerPhone || "").replace(/\D/g, "").slice(-10);
+    const userPhoneTail = String(req.user?.phone || "").replace(/\D/g, "").slice(-10);
+    const isOwner =
+      (userPhoneTail && userPhoneTail === ticketPhoneTail) ||
+      (queryPhone && queryPhone.length >= 8 && queryPhone === ticketPhoneTail);
+
+    if (!isAdmin && !isOwner) {
+      return sendError(
+        res,
+        req.user
+          ? "Forbidden: You are not authorized to view this support ticket."
+          : "Phone verification (?phone=) or authentication required to view ticket details.",
+        req.user ? 403 : 401
+      );
+    }
+
     return sendSuccess(res, ticket);
   } catch (err) {
     next(err);

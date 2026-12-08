@@ -861,6 +861,16 @@ export default function AdminContentPage() {
           Authorization: `Bearer ${adminAuthService.getToken()}`,
         },
       });
+      if (!res.ok) {
+        let errMsg = `Export failed with status ${res.status}`;
+        try {
+          const errJson = await res.json();
+          errMsg = errJson.message || errMsg;
+        } catch {
+          // ignore
+        }
+        throw new Error(errMsg);
+      }
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -869,6 +879,7 @@ export default function AdminContentPage() {
       document.body.appendChild(a);
       a.click();
       a.remove();
+      window.URL.revokeObjectURL(url);
       showFeedback("Database snapshot downloaded!");
     } catch (err) {
       alert("Backup export failed: " + err.message);
@@ -1540,6 +1551,7 @@ export default function AdminContentPage() {
       {/* 1. GENERAL SETTINGS */}
       {(activeTab === "settings" || activeTab === "general_settings") && (
         <GeneralSettingsTab
+          key={`general-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1549,6 +1561,7 @@ export default function AdminContentPage() {
       {/* 2. HOME NOTICE SCROLLER */}
       {activeTab === "notice_scroller" && (
         <NoticeScrollerTab
+          key={`notice-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1558,6 +1571,7 @@ export default function AdminContentPage() {
       {/* 3. MENU BUILDER */}
       {activeTab === "menu_builder" && (
         <MenuBuilderTab
+          key={`menu-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1567,6 +1581,7 @@ export default function AdminContentPage() {
       {/* 4. HOME PAGE */}
       {activeTab === "home_page" && (
         <HomePageTab
+          key={`home-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1576,6 +1591,7 @@ export default function AdminContentPage() {
       {/* 7. VISIBILITY */}
       {activeTab === "visibility" && (
         <VisibilityTab
+          key={`vis-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1585,6 +1601,7 @@ export default function AdminContentPage() {
       {/* 8. STORAGE SETTINGS */}
       {activeTab === "storage_settings" && (
         <StorageSettingsTab
+          key={`storage-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1594,6 +1611,7 @@ export default function AdminContentPage() {
       {/* 9. SOCIAL LOGIN */}
       {activeTab === "social_login" && (
         <SocialLoginTab
+          key={`social-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1603,6 +1621,7 @@ export default function AdminContentPage() {
       {/* 10. EMAIL SETTINGS */}
       {activeTab === "email_settings" && (
         <EmailSettingsTab
+          key={`email-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1612,6 +1631,7 @@ export default function AdminContentPage() {
       {/* 11. SMS SETTINGS */}
       {activeTab === "sms_settings" && (
         <SmsSettingsTab
+          key={`sms-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1621,6 +1641,7 @@ export default function AdminContentPage() {
       {/* 12. ANNOUNCEMENT */}
       {activeTab === "announcement" && (
         <AnnouncementTab
+          key={`ann-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1630,6 +1651,7 @@ export default function AdminContentPage() {
       {/* 13. COOKIES ALERT */}
       {activeTab === "cookies_alert" && (
         <CookiesAlertTab
+          key={`cookies-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1639,6 +1661,7 @@ export default function AdminContentPage() {
       {/* 14. MAINTAINANCE */}
       {(activeTab === "maintainance" || activeTab === "maintenance") && (
         <MaintenanceTab
+          key={`maint-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1653,6 +1676,7 @@ export default function AdminContentPage() {
       {/* 16. SCHEMA */}
       {activeTab === "schema" && (
         <SchemaTab
+          key={`schema-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1662,6 +1686,7 @@ export default function AdminContentPage() {
       {/* 17. ROBOTS.TXT */}
       {activeTab === "robots_txt" && (
         <RobotsTab
+          key={`robots-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
@@ -1671,6 +1696,7 @@ export default function AdminContentPage() {
       {/* 18. LANGUAGE */}
       {activeTab === "language" && (
         <LanguageTab
+          key={`lang-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}

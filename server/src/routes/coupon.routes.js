@@ -170,28 +170,45 @@ router.put(
       const { id } = req.params;
       const schema = z.object({
         code: z.string().min(2).optional().transform((c) => (c ? c.toUpperCase() : undefined)),
-        discountType: z.enum(["PERCENT", "FLAT_BDT"]).optional(),
+        discountType: z
+          .enum(["PERCENT", "PERCENTAGE", "FLAT_BDT", "FIXED"])
+          .optional()
+          .transform((t) => (t === "PERCENTAGE" ? "PERCENT" : t === "FIXED" ? "FLAT_BDT" : t)),
         discountValue: z.number().positive().optional(),
         minOrderValue: z.number().min(0).optional(),
+        minOrderAmountBDT: z.number().min(0).optional(),
         maxDiscount: z.number().optional().nullable(),
+        maxDiscountBDT: z.number().optional().nullable(),
         startDate: z.string().or(z.date()).optional(),
         endDate: z.string().or(z.date()).optional(),
         usageLimit: z.number().int().min(1).optional(),
         perCustomerLimit: z.number().int().min(1).optional(),
         applicableCategoryIds: z.string().optional().nullable(),
         applicableProductIds: z.string().optional().nullable(),
+        excludedCategoryIds: z.string().optional().nullable(),
+        excludedProductIds: z.string().optional().nullable(),
+        firstOrderOnly: z.boolean().optional(),
+        allowDiscountedProducts: z.boolean().optional(),
         isActive: z.boolean().optional(),
       });
 
-      const data = schema.parse(req.body);
+      const parsed = schema.parse(req.body);
+      const { minOrderAmountBDT, maxDiscountBDT, ...rest } = parsed;
+      const updateData = {
+        ...rest,
+        ...(minOrderAmountBDT !== undefined && rest.minOrderValue === undefined
+          ? { minOrderValue: minOrderAmountBDT }
+          : {}),
+        ...(maxDiscountBDT !== undefined && rest.maxDiscount === undefined
+          ? { maxDiscount: maxDiscountBDT }
+          : {}),
+        startDate: rest.startDate ? new Date(rest.startDate) : undefined,
+        endDate: rest.endDate ? new Date(rest.endDate) : undefined,
+      };
 
       const updated = await prisma.coupon.update({
         where: { id },
-        data: {
-          ...data,
-          startDate: data.startDate ? new Date(data.startDate) : undefined,
-          endDate: data.endDate ? new Date(data.endDate) : undefined,
-        },
+        data: updateData,
       });
 
       return sendSuccess(res, updated, "Coupon updated successfully!");

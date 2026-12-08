@@ -8,6 +8,48 @@ import { optionalAuth } from "../middleware/auth.js";
 
 const router = express.Router();
 
+const ALLOWED_REDIRECT_ORIGINS = [
+  process.env.CLIENT_ORIGIN,
+  "http://localhost:5174",
+  "http://127.0.0.1:5174",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "https://kingletfurniture.com",
+  "https://www.kingletfurniture.com",
+]
+  .filter(Boolean)
+  .map((u) => {
+    try {
+      return new URL(u).origin;
+    } catch {
+      return null;
+    }
+  })
+  .filter(Boolean);
+
+function resolveSafeFrontendRedirect(rawFrontend) {
+  const fallback = process.env.CLIENT_ORIGIN || "http://localhost:5174";
+  if (!rawFrontend) return fallback;
+  try {
+    const parsed = new URL(String(rawFrontend));
+    if (ALLOWED_REDIRECT_ORIGINS.includes(parsed.origin)) {
+      return parsed.origin;
+    }
+  } catch {
+    // ignore invalid URL
+  }
+  return fallback;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 /**
  * GET /api/v1/payments/config
  * Public dynamic checkout & payment configuration (no hardcoded advance or merchant numbers)
@@ -83,7 +125,7 @@ router.post("/sslcommerz/success", async (req, res, next) => {
     const payload = req.body || {};
     const val_id = payload.val_id || req.query.val_id;
     const tran_id = payload.tran_id || req.query.tran_id;
-    const frontend = req.query.frontend || process.env.CLIENT_ORIGIN || "http://localhost:5174";
+    const frontend = resolveSafeFrontendRedirect(req.query.frontend);
 
     const result = await paymentService.verifyPayment({
       val_id,
@@ -97,7 +139,7 @@ router.post("/sslcommerz/success", async (req, res, next) => {
     return res.redirect(303, redirectUrl);
   } catch (err) {
     console.error("Payment success callback error:", err);
-    const frontend = req.query.frontend || process.env.CLIENT_ORIGIN || "http://localhost:5174";
+    const frontend = resolveSafeFrontendRedirect(req.query.frontend);
     const tran_id = req.body?.tran_id || req.query?.tran_id || "error";
     return res.redirect(303, `${frontend}/order-confirmation/${encodeURIComponent(tran_id)}?payment=failed&error=${encodeURIComponent(err.message)}`);
   }
@@ -111,7 +153,7 @@ router.post("/sslcommerz/fail", async (req, res, next) => {
   try {
     const payload = req.body || {};
     const tran_id = payload.tran_id || req.query.tran_id;
-    const frontend = req.query.frontend || process.env.CLIENT_ORIGIN || "http://localhost:5174";
+    const frontend = resolveSafeFrontendRedirect(req.query.frontend);
 
     if (tran_id) {
       await paymentService.handlePaymentFailure(tran_id, payload.error || "Payment failed at gateway", payload);
@@ -132,7 +174,7 @@ router.post("/sslcommerz/cancel", async (req, res, next) => {
   try {
     const payload = req.body || {};
     const tran_id = payload.tran_id || req.query.tran_id;
-    const frontend = req.query.frontend || process.env.CLIENT_ORIGIN || "http://localhost:5174";
+    const frontend = resolveSafeFrontendRedirect(req.query.frontend);
 
     if (tran_id) {
       await paymentService.handlePaymentCancel(tran_id, payload);
@@ -236,6 +278,19 @@ router.get("/status/:orderNumber", async (req, res, next) => {
         payments: {
           orderBy: { createdAt: "desc" },
           take: 5,
+          select: {
+            id: true,
+            transactionRef: true,
+            gateway: true,
+            paymentChannel: true,
+            purpose: true,
+            manualTrxId: true,
+            amount: true,
+            currency: true,
+            status: true,
+            verifiedAt: true,
+            createdAt: true,
+          },
         },
       },
     });
@@ -255,8 +310,13 @@ router.get("/status/:orderNumber", async (req, res, next) => {
  * Responsive Sandbox Checkout simulator for development, QA, and testing
  */
 router.get("/simulate-sandbox-checkout", (req, res) => {
-  const { sessionkey, orderNumber, amount, orderTotal, purpose, frontend } = req.query;
-  const targetFrontend = frontend || process.env.CLIENT_ORIGIN || "http://localhost:5174";
+  if (process.env.NODE_ENV === "production") {
+    return sendError(res, "Sandbox simulator is disabled in production.", 403);
+  }
+
+  const { orderNumber, amount, orderTotal, purpose, frontend } = req.query;
+  const targetFrontend = resolveSafeFrontendRedirect(frontend);
+  const safeOrderNumber = escapeHtml(orderNumber || "KL-ORD-XXXX");
   const isCodAdvance = purpose === "cod_advance";
   const payableNum = Number(amount || 0);
   const totalNum = Number(orderTotal || payableNum);
@@ -395,7 +455,7 @@ router.get("/simulate-sandbox-checkout", (req, res) => {
       <div class="bill-box">
         <div class="bill-row">
           <span>Order Reference:</span>
-          <strong>${orderNumber || "KL-ORD-XXXX"}</strong>
+          <strong>${safeOrderNumber}</strong>
         </div>
         <div class="bill-row">
           <span>Payment Mode:</span>
@@ -421,7 +481,7 @@ router.get("/simulate-sandbox-checkout", (req, res) => {
 
       <!-- Success Option 1: bKash Direct -->
       <form method="POST" action="/api/v1/payments/sslcommerz/success?frontend=${encodeURIComponent(targetFrontend)}">
-        <input type="hidden" name="tran_id" value="${orderNumber}" />
+        <input type="hidden" name="tran_id" value="${safeOrderNumber}" />
         <input type="hidden" name="val_id" value="SIM-BKASH-${Date.now()}" />
         <input type="hidden" name="amount" value="${payableNum}" />
         <input type="hidden" name="card_type" value="BKASH-MFS" />
@@ -432,7 +492,7 @@ router.get("/simulate-sandbox-checkout", (req, res) => {
 
       <!-- Success Option 2: Visa/Mastercard/Amex / Bank -->
       <form method="POST" action="/api/v1/payments/sslcommerz/success?frontend=${encodeURIComponent(targetFrontend)}">
-        <input type="hidden" name="tran_id" value="${orderNumber}" />
+        <input type="hidden" name="tran_id" value="${safeOrderNumber}" />
         <input type="hidden" name="val_id" value="SIM-BANK-${Date.now()}" />
         <input type="hidden" name="amount" value="${payableNum}" />
         <input type="hidden" name="card_type" value="VISA-CREDIT" />
@@ -443,7 +503,7 @@ router.get("/simulate-sandbox-checkout", (req, res) => {
 
       <!-- Test Option 3: Fail Payment -->
       <form method="POST" action="/api/v1/payments/sslcommerz/fail?frontend=${encodeURIComponent(targetFrontend)}">
-        <input type="hidden" name="tran_id" value="${orderNumber}" />
+        <input type="hidden" name="tran_id" value="${safeOrderNumber}" />
         <input type="hidden" name="error" value="Declined by card issuer / Insufficient funds" />
         <button type="submit" class="pay-btn btn-fail">
           Simulate Payment Failure
@@ -452,7 +512,7 @@ router.get("/simulate-sandbox-checkout", (req, res) => {
 
       <!-- Test Option 4: Cancel Payment -->
       <form method="POST" action="/api/v1/payments/sslcommerz/cancel?frontend=${encodeURIComponent(targetFrontend)}">
-        <input type="hidden" name="tran_id" value="${orderNumber}" />
+        <input type="hidden" name="tran_id" value="${safeOrderNumber}" />
         <button type="submit" class="pay-btn btn-cancel">
           Cancel & Return to Kinglet
         </button>
@@ -490,7 +550,22 @@ router.get("/:orderNumber", async (req, res, next) => {
         grandTotal: true,
         advanceAmount: true,
         dueAmount: true,
-        payments: { orderBy: { createdAt: "desc" } },
+        payments: {
+          orderBy: { createdAt: "desc" },
+          select: {
+            id: true,
+            transactionRef: true,
+            gateway: true,
+            paymentChannel: true,
+            purpose: true,
+            manualTrxId: true,
+            amount: true,
+            currency: true,
+            status: true,
+            verifiedAt: true,
+            createdAt: true,
+          },
+        },
       },
     });
     if (!order) return sendError(res, "Order not found", 404);

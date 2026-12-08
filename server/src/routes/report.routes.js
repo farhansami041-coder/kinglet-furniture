@@ -90,11 +90,14 @@ router.get("/analytics", async (req, res, next) => {
     });
 
     const netRevenue = Math.max(0, grossSales + totalDeliveryFees - totalDiscounts - totalRefunds);
+    const activeOrdersCount = orders.filter(
+      (o) => !["CANCELLED", "FAILED", "REFUNDED"].includes(o.orderStatus)
+    ).length;
 
     // 4. Daily Sales Timeline in Range
     const timelineMap = {};
     orders.forEach((o) => {
-      if (o.orderStatus === "CANCELLED" || o.orderStatus === "FAILED") return;
+      if (["CANCELLED", "FAILED", "REFUNDED"].includes(o.orderStatus)) return;
       const dateKey = o.createdAt.toISOString().split("T")[0];
       if (!timelineMap[dateKey]) {
         timelineMap[dateKey] = { date: dateKey, ordersCount: 0, salesAmount: 0 };
@@ -109,7 +112,7 @@ router.get("/analytics", async (req, res, next) => {
       where: {
         order: {
           createdAt: { gte: fromDate, lte: toDate },
-          orderStatus: { notIn: ["CANCELLED"] },
+          orderStatus: { notIn: ["CANCELLED", "FAILED", "REFUNDED"] },
         },
       },
     });
@@ -197,8 +200,8 @@ router.get("/analytics", async (req, res, next) => {
         netRevenue,
         verifiedRevenue,
         completedDeliveredRevenue,
-        totalOrdersCount: orders.length,
-        averageOrderValue: orders.length > 0 ? Math.round(netRevenue / orders.length) : 0,
+        totalOrdersCount: activeOrdersCount,
+        averageOrderValue: activeOrdersCount > 0 ? Math.round(netRevenue / activeOrdersCount) : 0,
       },
       financials: {
         grossSales,
@@ -208,8 +211,8 @@ router.get("/analytics", async (req, res, next) => {
         netRevenue,
         verifiedRevenue,
         completedDeliveredRevenue,
-        totalOrdersCount: orders.length,
-        averageOrderValue: orders.length > 0 ? Math.round(netRevenue / orders.length) : 0,
+        totalOrdersCount: activeOrdersCount,
+        averageOrderValue: activeOrdersCount > 0 ? Math.round(netRevenue / activeOrdersCount) : 0,
       },
       statusBreakdown,
       salesTimeline,

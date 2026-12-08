@@ -37,8 +37,10 @@ router.get("/", async (req, res, next) => {
       limit = 250,
     } = req.query;
 
-    const skip = (Number(page) - 1) * Number(limit);
-    const take = Number(limit) || 250;
+    const pageNum = Math.max(1, Number(page) || 1);
+    const limitNum = Math.max(1, Math.min(500, Number(limit) || 250));
+    const skip = (pageNum - 1) * limitNum;
+    const take = limitNum;
 
     // Build Prisma where filter
     const where = {
@@ -117,9 +119,9 @@ router.get("/", async (req, res, next) => {
       ];
     }
 
-    // Material filter (Kinglet's 5 authentic materials)
+    // Material filter (Kinglet's 5 authentic materials + dynamic DB fallback)
     if (wood && wood !== "all") {
-      const woodQuery = String(wood).toLowerCase();
+      const woodQuery = String(wood).trim().toLowerCase();
       if (woodQuery === "mahogany") {
         where.primaryMaterial = { contains: "Mahogany" };
       } else if (woodQuery === "black-plum") {
@@ -130,6 +132,8 @@ router.get("/", async (req, res, next) => {
         where.primaryMaterial = { contains: "German Oak" };
       } else if (woodQuery === "engineered") {
         where.primaryMaterial = { contains: "Engineering" };
+      } else {
+        where.primaryMaterial = { contains: String(wood).trim().replace(/-/g, " ") };
       }
     }
 
@@ -218,7 +222,7 @@ router.get("/", async (req, res, next) => {
             },
           },
           images: {
-            orderBy: { displayOrder: "asc" },
+            orderBy: [{ isHero: "desc" }, { displayOrder: "asc" }],
             take: 10,
           },
           inventory: {
@@ -295,7 +299,7 @@ router.get("/", async (req, res, next) => {
         isNewArrival: Boolean(p.isNewArrival),
         isShowroomClassic: Boolean(p.isShowroomClassic),
         isFeatured: Boolean(p.isFeatured),
-        inStock: p.inStock && (p.inventory?.quantityAvailable ?? 1) > 0,
+        inStock: p.inStock && (p.inventory?.quantityAvailable ?? 0) > 0,
         stockCount: p.inventory?.quantityAvailable || 0,
         rating: p.rating || 5,
         reviewsCount: p.reviewsCount || 16,
@@ -307,9 +311,9 @@ router.get("/", async (req, res, next) => {
       };
     });
 
-    cache.set(cacheKey, { formatted, total, page: Number(page), limit: Number(limit) }, 60);
+    cache.set(cacheKey, { formatted, total, page: pageNum, limit: limitNum }, 60);
     res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
-    return sendPaginated(res, formatted, total, page, limit);
+    return sendPaginated(res, formatted, total, pageNum, limitNum);
   } catch (err) {
     next(err);
   }
@@ -332,7 +336,7 @@ router.get("/featured", async (req, res, next) => {
       take: 8,
       include: {
         category: { select: { name: true, slug: true } },
-        images: { orderBy: { displayOrder: "asc" }, take: 2 },
+        images: { orderBy: [{ isHero: "desc" }, { displayOrder: "asc" }], take: 2 },
       },
     });
 
@@ -397,7 +401,7 @@ router.get("/:slug", async (req, res, next) => {
             },
           },
         },
-        images: { orderBy: { displayOrder: "asc" } },
+        images: { orderBy: [{ isHero: "desc" }, { displayOrder: "asc" }] },
         variants: { where: { isActive: true } },
         inventory: true,
         reviews: {
@@ -423,7 +427,7 @@ router.get("/:slug", async (req, res, next) => {
       take: 4,
       include: {
         category: { select: { name: true, slug: true } },
-        images: { take: 1 },
+        images: { orderBy: [{ isHero: "desc" }, { displayOrder: "asc" }], take: 1 },
       },
     });
 
@@ -490,7 +494,7 @@ router.get("/:slug", async (req, res, next) => {
       isNewArrival: Boolean(product.isNewArrival),
       isShowroomClassic: Boolean(product.isShowroomClassic),
       isFeatured: Boolean(product.isFeatured),
-      inStock: product.inStock && (product.inventory?.quantityAvailable ?? 1) > 0,
+      inStock: product.inStock && (product.inventory?.quantityAvailable ?? 0) > 0,
       stockCount: product.inventory?.quantityAvailable || 0,
       rating: product.rating,
       reviewsCount: product.reviewsCount,
@@ -621,7 +625,7 @@ router.get("/:idOrSlug/related", async (req, res, next) => {
       take: 6,
       include: {
         category: { select: { name: true, slug: true } },
-        images: { orderBy: { displayOrder: "asc" }, take: 1 },
+        images: { orderBy: [{ isHero: "desc" }, { displayOrder: "asc" }], take: 1 },
       },
     });
 
