@@ -13,8 +13,8 @@ module.exports = {
       name: "kinglet-api",
       script: "server.js",
       cwd: "./server",
-      instances: "max", // Run in cluster mode utilizing all available CPU cores
-      exec_mode: "cluster",
+      instances: 1, // Single coherent process for in-memory cache consistency & housekeeping scheduler
+      exec_mode: "fork",
       autorestart: true,
       watch: false,
       max_memory_restart: "800M",

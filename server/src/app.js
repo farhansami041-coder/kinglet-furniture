@@ -54,15 +54,17 @@ app.use(
 app.use(compression());
 
 // Security & Utility Middleware
-const allowedOrigins = [
+const envOrigins = [
   process.env.CLIENT_ORIGIN,
-  "https://kingletbd.com",
-  "https://www.kingletbd.com",
-  "http://localhost:5174",
-  "http://localhost:5173",
-  "http://127.0.0.1:5174",
-  "http://127.0.0.1:5173",
-].filter(Boolean);
+  ...(process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",").map((s) => s.trim()) : []),
+];
+const devOrigins =
+  process.env.NODE_ENV !== "production"
+    ? ["http://localhost:5174", "http://localhost:5173", "http://127.0.0.1:5174", "http://127.0.0.1:5173"]
+    : [];
+const allowedOrigins = [...envOrigins, "https://kingletbd.com", "https://www.kingletbd.com", ...devOrigins].filter(
+  Boolean
+);
 
 app.use(
   cors({
@@ -175,14 +177,16 @@ app.get("/", (req, res) => {
 </html>`);
 });
 
-// OpenAPI 3.0 & Interactive Swagger Documentation
-app.get("/api/openapi.json", (req, res) => {
-  res.json(openApiSpec);
-});
+// OpenAPI 3.0 & Interactive Swagger Documentation (disabled in production unless EXPOSE_API_DOCS=true)
+if (process.env.NODE_ENV !== "production" || process.env.EXPOSE_API_DOCS === "true") {
+  app.get("/api/openapi.json", (req, res) => {
+    res.json(openApiSpec);
+  });
 
-app.get("/api/docs", (req, res) => {
-  res.type("html").send(renderSwaggerHtml());
-});
+  app.get("/api/docs", (req, res) => {
+    res.type("html").send(renderSwaggerHtml());
+  });
+}
 
 // Dynamic 301 / 302 Redirection Middleware for Permanently Changed URLs
 app.use(async (req, res, next) => {

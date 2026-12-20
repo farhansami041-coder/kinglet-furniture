@@ -20,6 +20,9 @@ echo "🗄️ [3/6] Synchronizing Database Schema with Prisma..."
 npx prisma generate
 npx prisma db push --skip-generate
 
+echo "🔎 Verifying production environment readiness..."
+npm run verify:prod
+
 echo "🎨 [4/6] Installing frontend dependencies & building production bundle..."
 cd "$PROJECT_DIR"
 npm ci

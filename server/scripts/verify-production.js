@@ -36,10 +36,28 @@ async function run() {
   if (webhookSecret.length >= 16) pass("Courier webhook secret configured");
   else warn("STEADFAST_WEBHOOK_SECRET / COURIER_WEBHOOK_SECRET not set (required in production)");
 
-  if (process.env.CORS_ORIGIN && !process.env.CORS_ORIGIN.includes("*")) {
-    pass(`CORS_ORIGIN restricted to ${process.env.CORS_ORIGIN}`);
+  const originCfg = process.env.CORS_ORIGIN || process.env.CLIENT_ORIGIN || "";
+  if (originCfg && !originCfg.includes("*")) {
+    pass(`CORS/Client origin configured: ${originCfg}`);
   } else {
-    warn("CORS_ORIGIN should specify explicit allowed production domain(s)");
+    warn("CORS_ORIGIN / CLIENT_ORIGIN should specify explicit allowed production domain(s)");
+  }
+
+  const sslStoreId = process.env.SSLCOMMERZ_STORE_ID || "";
+  const sslStorePass = process.env.SSLCOMMERZ_STORE_PASSWORD || "";
+  const sslSandbox = process.env.SSLCOMMERZ_IS_SANDBOX !== "false";
+  if (sslStoreId && !sslStoreId.startsWith("test_") && sslStorePass && !sslStorePass.startsWith("test_") && !sslSandbox) {
+    pass("SSLCommerz live merchant credentials configured (sandbox disabled)");
+  } else {
+    warn("SSLCommerz still using test/sandbox settings");
+  }
+
+  const steadfastKey = process.env.STEADFAST_API_KEY || "";
+  const steadfastSec = process.env.STEADFAST_SECRET_KEY || "";
+  if (steadfastKey && steadfastSec) {
+    pass("Steadfast courier API credentials configured");
+  } else {
+    warn("STEADFAST_API_KEY / STEADFAST_SECRET_KEY not set (dispatch running in simulated mode)");
   }
 
   try {
