@@ -6,6 +6,15 @@ import { settingsService } from "../services/settings.service.js";
 
 const router = express.Router();
 
+const SECRET_SETTING_KEYS = new Set([
+  "smtp_pass",
+  "sms_api_key",
+  "google_client_secret",
+  "facebook_app_secret",
+  "sslcommerz_store_passwd",
+  "newsletter_subscribers",
+]);
+
 /**
  * GET /api/v1/cms/settings
  */
@@ -15,7 +24,9 @@ router.get("/settings", async (req, res, next) => {
     const settings = await prisma.websiteSetting.findMany();
     const settingsMap = {};
     settings.forEach((s) => {
-      settingsMap[s.key] = s.value;
+      if (!SECRET_SETTING_KEYS.has(s.key)) {
+        settingsMap[s.key] = s.value;
+      }
     });
     return sendSuccess(res, settingsMap);
   } catch (err) {
@@ -138,6 +149,76 @@ router.get("/pages/:slug", async (req, res, next) => {
     );
     if (!page) return sendError(res, "Page not found", 404);
     return sendSuccess(res, page);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * GET /api/v1/cms/blogs
+ * Public published craftsmanship & interior blog feed
+ */
+router.get("/blogs", async (req, res, next) => {
+  try {
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.max(1, Math.min(50, Number(req.query.limit) || 12));
+    const categorySlug = req.query.category ? String(req.query.category).trim() : null;
+
+    const where = {
+      isPublished: true,
+      ...(categorySlug ? { category: { slug: categorySlug } } : {}),
+    };
+
+    const [total, posts] = await Promise.all([
+      prisma.blogPost.count({ where }),
+      prisma.blogPost.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: { publishedAt: "desc" },
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          excerpt: true,
+          coverImage: true,
+          publishedAt: true,
+          createdAt: true,
+          category: { select: { id: true, name: true, slug: true } },
+          author: { select: { fullName: true } },
+        },
+      }),
+    ]);
+
+    return sendSuccess(res, {
+      posts,
+      pagination: { total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * GET /api/v1/cms/blogs/:slug
+ * Public single published blog post with SEO metadata
+ */
+router.get("/blogs/:slug", async (req, res, next) => {
+  try {
+    const { slug } = req.params;
+    const post = await prisma.blogPost.findFirst({
+      where: {
+        isPublished: true,
+        OR: [{ slug }, { id: slug }],
+      },
+      include: {
+        category: { select: { id: true, name: true, slug: true } },
+        author: { select: { fullName: true } },
+        seoMetadata: true,
+      },
+    });
+    if (!post) return sendError(res, "Blog post not found", 404);
+    return sendSuccess(res, post);
   } catch (err) {
     next(err);
   }

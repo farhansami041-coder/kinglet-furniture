@@ -80,6 +80,61 @@ export default function AccountPage() {
   const [copiedCode, setCopiedCode] = useState(null);
   const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState(null);
 
+  // OTP Verification State
+  const [otpPanelOpen, setOtpPanelOpen] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [otpMessage, setOtpMessage] = useState("");
+  const [otpDevHint, setOtpDevHint] = useState("");
+
+  const handleRequestOtp = async () => {
+    if (!user?.phone) return;
+    setOtpBusy(true);
+    setOtpMessage("");
+    try {
+      const res = await fetch("/api/v1/auth/otp/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: user.phone }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.message || "Failed to send OTP");
+      setOtpPanelOpen(true);
+      setOtpDevHint(json.data?.devOtp ? `Dev OTP: ${json.data.devOtp}` : "");
+      setOtpMessage(json.message || "OTP sent to your mobile.");
+    } catch (err) {
+      setOtpMessage(err.message);
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    if (!user?.phone || !otpCode.trim()) return;
+    setOtpBusy(true);
+    setOtpMessage("");
+    try {
+      const res = await fetch("/api/v1/auth/otp/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: user.phone, otp: otpCode.trim() }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) throw new Error(json.message || "Invalid OTP");
+      const updatedUser = { ...user, isVerified: true };
+      saveUser(updatedUser);
+      setUser(updatedUser);
+      setOtpPanelOpen(false);
+      setOtpCode("");
+      setOtpMessage("");
+    } catch (err) {
+      setOtpMessage(err.message);
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
   // Registration Form State
   const [regForm, setRegForm] = useState({
     fullName: "",
@@ -843,10 +898,41 @@ export default function AccountPage() {
                     <h1 style={{ fontSize: "22px", fontWeight: "900", color: "#0f172a", margin: 0 }}>
                       {user.fullName}
                     </h1>
-                    <span style={{ background: "#f0fdf4", color: "#166534", fontSize: "11px", fontWeight: "800", padding: "2px 8px", borderRadius: "9999px", border: "1px solid #bbf7d0", display: "inline-flex", alignItems: "center", gap: "4px" }}>
-                      <CheckCircle2 size={11} /> Verified Account
-                    </span>
+                    {user.isVerified === false ? (
+                      <button
+                        type="button"
+                        onClick={handleRequestOtp}
+                        disabled={otpBusy}
+                        style={{ background: "#fef3c7", color: "#b45309", fontSize: "11px", fontWeight: "800", padding: "3px 10px", borderRadius: "9999px", border: "1px solid #fde68a", display: "inline-flex", alignItems: "center", gap: "4px", cursor: "pointer" }}
+                      >
+                        <ShieldCheck size={11} /> {otpBusy ? "Sending OTP..." : "Verify Phone (OTP)"}
+                      </button>
+                    ) : (
+                      <span style={{ background: "#f0fdf4", color: "#166534", fontSize: "11px", fontWeight: "800", padding: "2px 8px", borderRadius: "9999px", border: "1px solid #bbf7d0", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                        <CheckCircle2 size={11} /> Verified Account
+                      </span>
+                    )}
                   </div>
+                  {otpPanelOpen && (
+                    <form onSubmit={handleVerifyOtp} style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "8px", flexWrap: "wrap" }}>
+                      <input
+                        type="text"
+                        placeholder="Enter 6-digit OTP"
+                        value={otpCode}
+                        onChange={(e) => setOtpCode(e.target.value)}
+                        maxLength={6}
+                        style={{ padding: "5px 10px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "12px", width: "140px", fontFamily: "monospace" }}
+                      />
+                      <button type="submit" disabled={otpBusy} style={{ padding: "5px 12px", borderRadius: "8px", border: "none", background: "#16a34a", color: "#fff", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}>
+                        Verify OTP
+                      </button>
+                      <button type="button" onClick={() => setOtpPanelOpen(false)} style={{ padding: "5px 10px", borderRadius: "8px", border: "1px solid #e2e8f0", background: "#fff", fontSize: "12px", cursor: "pointer" }}>
+                        Cancel
+                      </button>
+                      {otpDevHint && <span style={{ fontSize: "11px", color: "#0284c7", fontWeight: 700 }}>{otpDevHint}</span>}
+                      {otpMessage && <span style={{ fontSize: "11px", color: "#475569" }}>{otpMessage}</span>}
+                    </form>
+                  )}
                   <div style={{ display: "flex", alignItems: "center", gap: "12px", fontSize: "13px", color: "#64748b", marginTop: "4px", flexWrap: "wrap" }}>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
                       <Phone size={13} color="#94a3b8" /> {user.phone}

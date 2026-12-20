@@ -115,6 +115,43 @@ export default function AdminProductsPage() {
     }
   };
 
+  const handleDeleteAttribute = async (attrId, attrName) => {
+    if (!window.confirm(`Delete attribute "${attrName}" and all its values?`)) return;
+    try {
+      await adminAuthService.fetch(`/api/v1/admin/attributes/${attrId}`, {
+        method: "DELETE",
+      });
+      showToast(`Deleted attribute "${attrName}"`);
+      fetchAttributes();
+    } catch (err) {
+      alert("Failed to delete attribute: " + err.message);
+    }
+  };
+
+  const [newAttrForm, setNewAttrForm] = useState({ name: "", code: "" });
+  const [creatingAttr, setCreatingAttr] = useState(false);
+
+  const handleCreateAttribute = async (e) => {
+    e.preventDefault();
+    const cleanName = newAttrForm.name.trim();
+    if (!cleanName) return;
+    setCreatingAttr(true);
+    try {
+      const cleanCode = (newAttrForm.code || cleanName).trim().toUpperCase().replace(/[^A-Z0-9]+/g, "_");
+      await adminAuthService.fetch("/api/v1/admin/attributes", {
+        method: "POST",
+        body: JSON.stringify({ name: cleanName, code: cleanCode }),
+      });
+      setNewAttrForm({ name: "", code: "" });
+      showToast(`Created attribute "${cleanName}"`);
+      fetchAttributes();
+    } catch (err) {
+      alert("Failed to create attribute: " + (err.message || "Unknown error"));
+    } finally {
+      setCreatingAttr(false);
+    }
+  };
+
   // Selection for bulk actions
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkLoading, setBulkLoading] = useState(false);
@@ -1038,6 +1075,54 @@ export default function AdminProductsPage() {
       {/* ====================================================================== */}
       {activeTab === "attributes" && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "20px" }}>
+          {/* Create Attribute Inline Bar */}
+          <form
+            onSubmit={handleCreateAttribute}
+            style={{
+              gridColumn: "1 / -1",
+              background: "#ffffff",
+              borderRadius: "12px",
+              border: "1px solid #e2e8f0",
+              padding: "16px 20px",
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              flexWrap: "wrap",
+            }}
+          >
+            <span style={{ fontSize: "13px", fontWeight: 800, color: "#0f172a" }}>Create Attribute:</span>
+            <input
+              type="text"
+              placeholder="Name (e.g. Polish Finish, Seating Capacity)"
+              value={newAttrForm.name}
+              onChange={(e) => setNewAttrForm({ ...newAttrForm, name: e.target.value })}
+              style={{ flex: "1 1 220px", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "13px", outline: "none" }}
+            />
+            <input
+              type="text"
+              placeholder="Code (optional, e.g. POLISH_FINISH)"
+              value={newAttrForm.code}
+              onChange={(e) => setNewAttrForm({ ...newAttrForm, code: e.target.value })}
+              style={{ flex: "0 1 200px", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "8px", fontSize: "13px", fontFamily: "monospace", outline: "none" }}
+            />
+            <button
+              type="submit"
+              disabled={creatingAttr || !newAttrForm.name.trim()}
+              style={{
+                padding: "8px 16px",
+                background: creatingAttr ? "#94a3b8" : "#ec2226",
+                color: "#fff",
+                border: "none",
+                borderRadius: "8px",
+                fontSize: "13px",
+                fontWeight: 700,
+                cursor: creatingAttr ? "not-allowed" : "pointer",
+              }}
+            >
+              {creatingAttr ? "Adding..." : "+ Create Attribute"}
+            </button>
+          </form>
+
           {attrLoading ? (
             <div style={{ padding: "48px", textAlign: "center", color: "#64748b", gridColumn: "1 / -1" }}>Loading attributes...</div>
           ) : attributes.length === 0 ? (
@@ -1045,14 +1130,24 @@ export default function AdminProductsPage() {
           ) : (
             attributes.map((attr) => (
               <div key={attr.id} style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", padding: "20px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px", gap: "8px" }}>
                   <div>
                     <h3 style={{ fontSize: "16px", fontWeight: 800, color: "#0f172a", margin: "0 0 2px" }}>{attr.name}</h3>
                     <span style={{ fontSize: "11px", color: "#64748b", fontFamily: "monospace" }}>code: {attr.code}</span>
                   </div>
-                  <span style={{ fontSize: "11px", fontWeight: 700, padding: "2px 8px", borderRadius: "10px", background: "#f1f5f9", color: "#334155" }}>
-                    {attr.values?.length || 0} Options
-                  </span>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <span style={{ fontSize: "11px", fontWeight: 700, padding: "2px 8px", borderRadius: "10px", background: "#f1f5f9", color: "#334155" }}>
+                      {attr.values?.length || 0} Options
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteAttribute(attr.id, attr.name)}
+                      title={`Delete ${attr.name}`}
+                      style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#dc2626", padding: "3px 8px", borderRadius: "6px", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
 
                 {/* Values list */}

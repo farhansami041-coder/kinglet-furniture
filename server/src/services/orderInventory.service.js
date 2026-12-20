@@ -198,12 +198,18 @@ export const orderInventoryService = {
       if (!shippingMethod.isActive) {
         throw createError(`Shipping method "${shippingCode}" is currently unavailable.`, 400);
       }
-      deliveryFee = shippingMethod.baseRate;
+      if (shippingCode === "based_on_location") {
+        deliveryFee = await settingsService.getLocationDeliveryFee({ division, district });
+      } else {
+        deliveryFee = shippingMethod.baseRate;
+      }
     } else if (shippingCode === "dhaka_flat") {
       deliveryFee = 500;
     } else if (shippingCode === "outside_dhaka_crate") {
       deliveryFee = 2500;
-    } else if (shippingCode === "based_on_location" || shippingCode === "showroom_pickup") {
+    } else if (shippingCode === "based_on_location") {
+      deliveryFee = await settingsService.getLocationDeliveryFee({ division, district });
+    } else if (shippingCode === "showroom_pickup") {
       deliveryFee = 0;
     } else {
       throw createError(`Invalid shipping method code: "${shippingCode}".`, 400);

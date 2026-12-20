@@ -280,6 +280,27 @@ router.get("/shipping-methods", async (req, res, next) => {
 });
 
 /**
+ * GET /api/v1/orders/delivery-quote
+ * Server-authoritative division/district delivery charge quote
+ */
+router.get("/delivery-quote", async (req, res, next) => {
+  try {
+    const { division = "Dhaka", district = "Dhaka City", shippingCode = "based_on_location" } = req.query;
+    const code = String(shippingCode);
+    if (code !== "based_on_location") {
+      const method = await prisma.shippingMethod.findUnique({ where: { code } });
+      if (method && method.isActive) {
+        return sendSuccess(res, { shippingCode: method.code, deliveryFee: method.baseRate, source: "shipping_method" });
+      }
+    }
+    const fee = await settingsService.getLocationDeliveryFee({ division: String(division), district: String(district) });
+    return sendSuccess(res, { shippingCode: code, division: String(division), district: String(district), deliveryFee: fee, source: "location_rate" });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * POST /api/v1/orders
  * Atomic, ACID-compliant checkout with server calculations, stock deduction, and idempotency
  */

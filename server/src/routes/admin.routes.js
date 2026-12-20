@@ -1,4 +1,5 @@
 import express from "express";
+import bcrypt from "bcryptjs";
 import { z } from "zod";
 import prisma from "../db/prisma.js";
 import { requireAuth, requireRole, requirePermission } from "../middleware/auth.js";
@@ -6,8 +7,43 @@ import { sendSuccess, sendError, sendPaginated } from "../utils/response.js";
 import { orderInventoryService, ORDER_STATUSES } from "../services/orderInventory.service.js";
 import { settingsService } from "../services/settings.service.js";
 import { notificationService } from "../services/notification.service.js";
+import { emailService } from "../services/email.service.js";
+import { smsService } from "../services/sms.service.js";
+import { schedulerService } from "../services/scheduler.service.js";
 import { storageService } from "../services/storage.service.js";
 import cache from "../utils/cache.js";
+
+const SECRET_SETTING_KEYS = new Set([
+  "smtp_pass",
+  "sms_api_key",
+  "google_client_secret",
+  "facebook_app_secret",
+  "sslcommerz_store_passwd",
+]);
+
+const STAFF_USER_SELECT = {
+  id: true,
+  phone: true,
+  email: true,
+  fullName: true,
+  avatarUrl: true,
+  isVerified: true,
+  isActive: true,
+  lastLoginAt: true,
+  createdAt: true,
+  updatedAt: true,
+  roles: {
+    include: { role: true },
+  },
+};
+
+const STANDARD_ROLES = [
+  { name: "SUPER_ADMIN", description: "Full system, settings, staff RBAC & financial control" },
+  { name: "ADMIN", description: "Full store operations, catalog, orders, and support desk" },
+  { name: "STORE_MANAGER", description: "Catalog, inventory stock, CMS & order pipeline management" },
+  { name: "DISPATCH_OFFICER", description: "Courier booking, consignment tracking & dispatch" },
+  { name: "STAFF", description: "Order verification, tickets & daily fulfillment assistance" },
+];
 
 function safeJsonParse(raw, fallback = []) {
   if (!raw) return fallback;
@@ -977,6 +1013,103 @@ router.post("/products/bulk", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGE
   }
 });
 
+/**
+ * Product Variants CRUD (per-product size/finish/timber SKUs)
+ */
+router.get("/products/:productId/variants", async (req, res, next) => {
+  try {
+    const { productId } = req.params;
+    const variants = await prisma.productVariant.findMany({
+      where: { productId },
+      orderBy: { createdAt: "asc" },
+    });
+    return sendSuccess(res, variants);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/products/:productId/variants", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+  try {
+    const { productId } = req.params;
+    const schema = z.object({
+      variantName: z.string().min(1, "Variant name is required"),
+      sku: z.string().min(2, "Variant SKU is required"),
+      priceAdjustment: z.number().optional(),
+      priceDelta: z.number().optional(),
+      finalPrice: z.number().positive("Variant final price must be positive"),
+      stockQuantity: z.number().int().min(0).default(5),
+      isActive: z.boolean().default(true),
+    });
+    const parsed = schema.parse(req.body);
+    const created = await prisma.productVariant.create({
+      data: {
+        productId,
+        variantName: parsed.variantName,
+        sku: parsed.sku,
+        priceAdjustment: parsed.priceAdjustment ?? parsed.priceDelta ?? 0,
+        finalPrice: parsed.finalPrice,
+        stockQuantity: parsed.stockQuantity,
+        isActive: parsed.isActive,
+      },
+    });
+    cache.invalidatePrefix("products");
+    return sendSuccess(res, created, "Variant created successfully!", 201);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put("/products/:productId/variants/:variantId", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+  try {
+    const { productId, variantId } = req.params;
+    const schema = z.object({
+      variantName: z.string().min(1).optional(),
+      sku: z.string().min(2).optional(),
+      priceAdjustment: z.number().optional(),
+      priceDelta: z.number().optional(),
+      finalPrice: z.number().positive().optional(),
+      stockQuantity: z.number().int().min(0).optional(),
+      isActive: z.boolean().optional(),
+    });
+    const parsed = schema.parse(req.body);
+    const existing = await prisma.productVariant.findFirst({ where: { id: variantId, productId } });
+    if (!existing) return sendError(res, "Variant not found for this product", 404);
+
+    const updateData = {
+      ...(parsed.variantName !== undefined ? { variantName: parsed.variantName } : {}),
+      ...(parsed.sku !== undefined ? { sku: parsed.sku } : {}),
+      ...(parsed.priceAdjustment !== undefined || parsed.priceDelta !== undefined
+        ? { priceAdjustment: parsed.priceAdjustment ?? parsed.priceDelta }
+        : {}),
+      ...(parsed.finalPrice !== undefined ? { finalPrice: parsed.finalPrice } : {}),
+      ...(parsed.stockQuantity !== undefined ? { stockQuantity: parsed.stockQuantity } : {}),
+      ...(parsed.isActive !== undefined ? { isActive: parsed.isActive } : {}),
+    };
+
+    const updated = await prisma.productVariant.update({
+      where: { id: variantId },
+      data: updateData,
+    });
+    cache.invalidatePrefix("products");
+    return sendSuccess(res, updated, "Variant updated successfully!");
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/products/:productId/variants/:variantId", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+  try {
+    const { productId, variantId } = req.params;
+    const deleted = await prisma.productVariant.deleteMany({ where: { id: variantId, productId } });
+    if (deleted.count === 0) return sendError(res, "Variant not found", 404);
+    cache.invalidatePrefix("products");
+    return sendSuccess(res, null, "Variant removed successfully.");
+  } catch (err) {
+    next(err);
+  }
+});
+
 // -------------------------------------------------------------
 // 3. CATEGORY MANAGEMENT (CRUD)
 // -------------------------------------------------------------
@@ -1801,7 +1934,93 @@ router.get("/settings", async (req, res, next) => {
     const settings = await prisma.websiteSetting.findMany({
       orderBy: { group: "asc" },
     });
-    return sendSuccess(res, settings);
+    const safeSettings = settings.map((s) =>
+      SECRET_SETTING_KEYS.has(s.key)
+        ? { ...s, isConfigured: Boolean(s.value && s.value.trim()), value: s.value ? "••••••••" : "" }
+        : s
+    );
+    return sendSuccess(res, safeSettings);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/cache/stats", (req, res) => {
+  return sendSuccess(res, cache.getStats());
+});
+
+router.post("/cache/clear", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+  try {
+    const clearedKeys = cache.flush();
+    await prisma.auditLog.create({
+      data: {
+        userId: req.user?.id || null,
+        action: "SERVER_CACHE_CLEARED",
+        module: "system",
+        targetId: "memory_cache",
+        diffJson: JSON.stringify({ clearedKeys }),
+      },
+    });
+    return sendSuccess(res, { clearedKeys }, `Cleared ${clearedKeys} cached server entries.`);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/maintenance/run-housekeeping", requireRole(["SUPER_ADMIN", "ADMIN"]), async (req, res, next) => {
+  try {
+    const summary = await schedulerService.runHousekeeping({
+      retryConfigRequired: Boolean(req.body?.retryConfigRequired),
+    });
+    return sendSuccess(res, summary, "Housekeeping cycle completed.");
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/notifications/retry-failed", requireRole(["SUPER_ADMIN", "ADMIN"]), async (req, res, next) => {
+  try {
+    const result = await notificationService.retryFailedNotifications({
+      includeConfigRequired: req.body?.includeConfigRequired !== false,
+      limit: Number(req.body?.limit) || 25,
+    });
+    return sendSuccess(res, result, `Retried ${result.processed} notification(s): ${result.sent} sent.`);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/settings/test-email", requireRole(["SUPER_ADMIN", "ADMIN"]), async (req, res, next) => {
+  try {
+    const { to } = z.object({ to: z.string().email("Valid recipient email required") }).parse(req.body);
+    const result = await emailService.sendTestEmail(to);
+    return sendSuccess(
+      res,
+      result,
+      result.simulated
+        ? "SMTP credentials not yet configured — simulated test log recorded."
+        : "Test email dispatched successfully!"
+    );
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/settings/test-sms", requireRole(["SUPER_ADMIN", "ADMIN"]), async (req, res, next) => {
+  try {
+    const { phone } = z.object({ phone: z.string().min(8, "Valid mobile number required") }).parse(req.body);
+    const result = await smsService.sendSms({
+      recipient: phone,
+      message: "Kinglet Furniture: SMS Gateway test verification succeeded.",
+      event: "ADMIN_TEST_SMS",
+    });
+    return sendSuccess(
+      res,
+      result,
+      result.simulated
+        ? "SMS API key not yet configured — simulated SMS test log recorded."
+        : "Test SMS dispatched successfully!"
+    );
   } catch (err) {
     next(err);
   }
@@ -1870,6 +2089,9 @@ router.put("/settings", requireRole(["SUPER_ADMIN"]), async (req, res, next) => 
     }
 
     for (const item of entries) {
+      if (SECRET_SETTING_KEYS.has(item.key) && item.value === "••••••••") {
+        continue;
+      }
       await prisma.websiteSetting.upsert({
         where: { key: item.key },
         update: {
@@ -1886,6 +2108,7 @@ router.put("/settings", requireRole(["SUPER_ADMIN"]), async (req, res, next) => 
       });
     }
 
+    cache.flush();
     return sendSuccess(res, { updatedCount: entries.length }, "Settings updated successfully!");
   } catch (err) {
     next(err);
@@ -2100,7 +2323,7 @@ router.get("/attributes", async (req, res, next) => {
   }
 });
 
-router.post("/attributes", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.post("/attributes", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { name, code } = req.body;
     if (!name || !code) return sendError(res, "Name and code required", 400);
@@ -2113,7 +2336,37 @@ router.post("/attributes", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async 
   }
 });
 
-router.post("/attributes/:id/values", requireRole(["SUPER_ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+router.put("/attributes/:id", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { name, code } = req.body;
+    const updated = await prisma.attribute.update({
+      where: { id },
+      data: {
+        name: name ? String(name).trim() : undefined,
+        code: code ? String(code).trim() : undefined,
+      },
+    });
+    return sendSuccess(res, updated, "Attribute updated!");
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/attributes/:id", requireRole(["SUPER_ADMIN", "ADMIN"]), async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    await prisma.$transaction([
+      prisma.attributeValue.deleteMany({ where: { attributeId: id } }),
+      prisma.attribute.delete({ where: { id } }),
+    ]);
+    return sendSuccess(res, null, "Attribute deleted!");
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/attributes/:id/values", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { id } = req.params;
     const { value, code, displayOrder } = req.body;
@@ -2132,7 +2385,25 @@ router.post("/attributes/:id/values", requireRole(["SUPER_ADMIN", "STORE_MANAGER
   }
 });
 
-router.delete("/attributes/values/:valueId", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
+router.put("/attributes/values/:valueId", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+  try {
+    const { valueId } = req.params;
+    const { value, code, displayOrder } = req.body;
+    const updated = await prisma.attributeValue.update({
+      where: { id: valueId },
+      data: {
+        value: value !== undefined ? String(value).trim() : undefined,
+        code: code !== undefined ? String(code).trim() : undefined,
+        displayOrder: displayOrder !== undefined ? Number(displayOrder) : undefined,
+      },
+    });
+    return sendSuccess(res, updated, "Attribute value updated!");
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/attributes/values/:valueId", requireRole(["SUPER_ADMIN", "ADMIN"]), async (req, res, next) => {
   try {
     const { valueId } = req.params;
     await prisma.attributeValue.delete({ where: { id: valueId } });
@@ -2216,7 +2487,44 @@ router.post("/blogs", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), as
   }
 });
 
-router.delete("/blogs/:id", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
+router.put("/blogs/:id", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const { title, slug, excerpt, content, coverImage, categoryId, isPublished } = req.body;
+    const existing = await prisma.blogPost.findUnique({ where: { id } });
+    if (!existing) return sendError(res, "Blog article not found", 404);
+
+    let nextSlug = undefined;
+    if (slug) {
+      let cleanSlug = String(slug).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      const conflict = await prisma.blogPost.findUnique({ where: { slug: cleanSlug } });
+      if (conflict && conflict.id !== id) {
+        cleanSlug = `${cleanSlug}-${Date.now().toString().slice(-4)}`;
+      }
+      nextSlug = cleanSlug;
+    }
+
+    const updated = await prisma.blogPost.update({
+      where: { id },
+      data: {
+        title: title !== undefined ? title : undefined,
+        slug: nextSlug,
+        excerpt: excerpt !== undefined ? excerpt : undefined,
+        content: content !== undefined ? content : undefined,
+        coverImage: coverImage !== undefined ? coverImage : undefined,
+        categoryId: categoryId !== undefined ? categoryId : undefined,
+        isPublished: isPublished !== undefined ? Boolean(isPublished) : undefined,
+      },
+      include: { category: true, author: { select: { fullName: true } } },
+    });
+
+    return sendSuccess(res, updated, "Blog article updated successfully!");
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/blogs/:id", requireRole(["SUPER_ADMIN", "ADMIN"]), async (req, res, next) => {
   try {
     const { id } = req.params;
     await prisma.blogPost.delete({ where: { id } });
@@ -2414,28 +2722,331 @@ router.get("/backup/export", requireRole(["SUPER_ADMIN"]), async (req, res, next
   }
 });
 
+/**
+ * POST /api/v1/admin/backup/restore
+ * Idempotent configuration & catalog metadata restore with dryRun preview support
+ */
+router.post("/backup/restore", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
+  try {
+    const schema = z.object({
+      dryRun: z.boolean().optional().default(false),
+      data: z.object({
+        settings: z.array(z.object({ key: z.string(), value: z.string(), group: z.string().optional(), description: z.string().optional().nullable() })).optional().default([]),
+        banners: z.array(z.object({ id: z.string(), title: z.string(), subtitle: z.string().optional().nullable(), badge: z.string().optional().nullable(), imageUrl: z.string(), targetUrl: z.string().optional().nullable(), ctaText: z.string().optional().nullable(), displayOrder: z.number().optional(), isActive: z.boolean().optional() })).optional().default([]),
+        shipping: z.array(z.object({ code: z.string(), title: z.string(), description: z.string().optional().nullable(), baseRate: z.number(), freeAssembly: z.boolean().optional(), isActive: z.boolean().optional() })).optional().default([]),
+        coupons: z.array(z.object({ code: z.string(), discountType: z.string(), discountValue: z.number(), minOrderValue: z.number().optional(), maxDiscount: z.number().optional().nullable(), startDate: z.string().or(z.date()), endDate: z.string().or(z.date()), usageLimit: z.number().optional(), perCustomerLimit: z.number().optional(), isActive: z.boolean().optional() })).optional().default([]),
+      }),
+    });
+
+    const { dryRun, data } = schema.parse(req.body);
+
+    const preview = {
+      dryRun,
+      counts: {
+        settings: data.settings.length,
+        banners: data.banners.length,
+        shipping: data.shipping.length,
+        coupons: data.coupons.length,
+      },
+    };
+
+    if (dryRun) {
+      return sendSuccess(res, preview, "Backup snapshot validated (dry run preview).");
+    }
+
+    await prisma.$transaction(async (tx) => {
+      for (const s of data.settings) {
+        await tx.websiteSetting.upsert({
+          where: { key: s.key },
+          update: { value: s.value, group: s.group ?? undefined, description: s.description ?? undefined },
+          create: { key: s.key, value: s.value, group: s.group || "general", description: s.description || null },
+        });
+      }
+      for (const sh of data.shipping) {
+        await tx.shippingMethod.upsert({
+          where: { code: sh.code },
+          update: { title: sh.title, description: sh.description ?? undefined, baseRate: sh.baseRate, freeAssembly: sh.freeAssembly ?? true, isActive: sh.isActive ?? true },
+          create: { code: sh.code, title: sh.title, description: sh.description || "", baseRate: sh.baseRate, freeAssembly: sh.freeAssembly ?? true, isActive: sh.isActive ?? true },
+        });
+      }
+      for (const b of data.banners) {
+        await tx.homepageBanner.upsert({
+          where: { id: b.id },
+          update: { title: b.title, subtitle: b.subtitle ?? undefined, badge: b.badge ?? undefined, imageUrl: b.imageUrl, targetUrl: b.targetUrl ?? undefined, ctaText: b.ctaText ?? undefined, displayOrder: b.displayOrder ?? 0, isActive: b.isActive ?? true },
+          create: { id: b.id, title: b.title, subtitle: b.subtitle || null, badge: b.badge || null, imageUrl: b.imageUrl, targetUrl: b.targetUrl || null, ctaText: b.ctaText || null, displayOrder: b.displayOrder ?? 0, isActive: b.isActive ?? true },
+        });
+      }
+      for (const c of data.coupons) {
+        await tx.coupon.upsert({
+          where: { code: c.code },
+          update: { discountType: c.discountType, discountValue: c.discountValue, minOrderValue: c.minOrderValue ?? 0, maxDiscount: c.maxDiscount ?? null, startDate: new Date(c.startDate), endDate: new Date(c.endDate), usageLimit: c.usageLimit ?? 100, perCustomerLimit: c.perCustomerLimit ?? 1, isActive: c.isActive ?? true },
+          create: { code: c.code, discountType: c.discountType, discountValue: c.discountValue, minOrderValue: c.minOrderValue ?? 0, maxDiscount: c.maxDiscount ?? null, startDate: new Date(c.startDate), endDate: new Date(c.endDate), usageLimit: c.usageLimit ?? 100, perCustomerLimit: c.perCustomerLimit ?? 1, isActive: c.isActive ?? true },
+        });
+      }
+
+      await tx.auditLog.create({
+        data: {
+          userId: req.user?.id || null,
+          action: "BACKUP_RESTORED",
+          module: "system",
+          targetId: "backup_snapshot",
+          diffJson: JSON.stringify(preview.counts),
+        },
+      });
+    });
+
+    cache.flush();
+    return sendSuccess(res, preview, "Backup snapshot restored cleanly!");
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Helper to ensure default RBAC roles exist
+async function ensureRolesExist() {
+  for (const r of STANDARD_ROLES) {
+    await prisma.role.upsert({
+      where: { name: r.name },
+      update: {},
+      create: r,
+    });
+  }
+  return prisma.role.findMany({ orderBy: { name: "asc" } });
+}
+
+router.get("/roles", requireRole(["SUPER_ADMIN", "ADMIN"]), async (req, res, next) => {
+  try {
+    const roles = await ensureRolesExist();
+    return sendSuccess(res, roles);
+  } catch (err) {
+    next(err);
+  }
+});
+
 // System Users (Staff / Admins — explicitly exclude sensitive credential fields)
 router.get("/users", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
   try {
     const users = await prisma.user.findMany({
-      select: {
-        id: true,
-        phone: true,
-        email: true,
-        fullName: true,
-        avatarUrl: true,
-        isVerified: true,
-        isActive: true,
-        lastLoginAt: true,
-        createdAt: true,
-        updatedAt: true,
-        roles: {
-          include: { role: true },
-        },
-      },
+      select: STAFF_USER_SELECT,
       orderBy: { createdAt: "desc" },
     });
     return sendSuccess(res, users);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/users", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
+  try {
+    const schema = z.object({
+      fullName: z.string().min(2, "Full name is required"),
+      phone: z.string().min(8, "Valid phone number required"),
+      email: z.string().email("Invalid email").optional().or(z.literal("")).nullable(),
+      password: z.string().min(6, "Password must be at least 6 characters"),
+      roles: z.array(z.string()).min(1, "At least one role is required"),
+      isActive: z.boolean().optional().default(true),
+    });
+
+    const data = schema.parse(req.body);
+    let cleanPhone = data.phone.replace(/[-\s+()]/g, "");
+    if (cleanPhone.startsWith("880")) cleanPhone = "0" + cleanPhone.slice(3);
+    else if (cleanPhone.length === 10 && cleanPhone.startsWith("1")) cleanPhone = "0" + cleanPhone;
+    if (!/^01[3-9]\d{8}$/.test(cleanPhone)) {
+      return sendError(res, "Please provide a valid 11-digit Bangladeshi mobile number.", 400);
+    }
+
+    const cleanEmail = data.email && data.email.trim() ? data.email.trim().toLowerCase() : null;
+    const dup = await prisma.user.findFirst({
+      where: { OR: [{ phone: cleanPhone }, ...(cleanEmail ? [{ email: cleanEmail }] : [])] },
+    });
+    if (dup) {
+      return sendError(res, "A user with this phone number or email already exists.", 409);
+    }
+
+    const allRoles = await ensureRolesExist();
+    const roleRecords = allRoles.filter((r) => data.roles.includes(r.name) || data.roles.includes(r.id));
+    if (roleRecords.length === 0) {
+      return sendError(res, "No valid roles selected.", 400);
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(data.password, salt);
+
+    const created = await prisma.$transaction(async (tx) => {
+      const usr = await tx.user.create({
+        data: {
+          fullName: data.fullName.trim(),
+          phone: cleanPhone,
+          email: cleanEmail,
+          passwordHash,
+          isActive: data.isActive,
+          isVerified: true,
+          roles: { create: roleRecords.map((r) => ({ roleId: r.id })) },
+        },
+        select: STAFF_USER_SELECT,
+      });
+
+      await tx.auditLog.create({
+        data: {
+          userId: req.user.id,
+          action: "STAFF_USER_CREATED",
+          module: "users",
+          targetId: usr.id,
+          diffJson: JSON.stringify({ phone: usr.phone, roles: roleRecords.map((r) => r.name) }),
+        },
+      });
+      return usr;
+    });
+
+    return sendSuccess(res, created, "System user created successfully!", 201);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put("/users/:id", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    const schema = z.object({
+      fullName: z.string().min(2).optional(),
+      email: z.string().email().optional().or(z.literal("")).nullable(),
+      password: z.string().min(6).optional().or(z.literal("")),
+      roles: z.array(z.string()).min(1).optional(),
+      isActive: z.boolean().optional(),
+    });
+    const data = schema.parse(req.body);
+
+    const existing = await prisma.user.findUnique({
+      where: { id },
+      include: { roles: { include: { role: true } } },
+    });
+    if (!existing) return sendError(res, "User not found", 404);
+
+    const wasSuperAdmin = existing.roles.some((r) => r.role.name === "SUPER_ADMIN");
+    const willBeActive = data.isActive !== undefined ? data.isActive : existing.isActive;
+    const willHaveSuperAdmin = data.roles ? data.roles.includes("SUPER_ADMIN") : wasSuperAdmin;
+
+    if (id === req.user.id && (!willBeActive || !willHaveSuperAdmin)) {
+      return sendError(res, "You cannot deactivate your own account or remove your own SUPER_ADMIN role.", 400);
+    }
+
+    if (wasSuperAdmin && (!willBeActive || !willHaveSuperAdmin)) {
+      const otherSuperAdmins = await prisma.user.count({
+        where: {
+          id: { not: id },
+          isActive: true,
+          roles: { some: { role: { name: "SUPER_ADMIN" } } },
+        },
+      });
+      if (otherSuperAdmins === 0) {
+        return sendError(res, "Cannot remove or deactivate the last active SUPER_ADMIN account.", 409);
+      }
+    }
+
+    let roleIdsToAssign = null;
+    if (data.roles) {
+      const allRoles = await ensureRolesExist();
+      roleIdsToAssign = allRoles
+        .filter((r) => data.roles.includes(r.name) || data.roles.includes(r.id))
+        .map((r) => r.id);
+      if (roleIdsToAssign.length === 0) {
+        return sendError(res, "At least one valid role is required.", 400);
+      }
+    }
+
+    let nextHash = undefined;
+    if (data.password && data.password.trim()) {
+      const salt = await bcrypt.genSalt(10);
+      nextHash = await bcrypt.hash(data.password.trim(), salt);
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      if (roleIdsToAssign) {
+        await tx.userRole.deleteMany({ where: { userId: id } });
+      }
+      const usr = await tx.user.update({
+        where: { id },
+        data: {
+          fullName: data.fullName !== undefined ? data.fullName.trim() : undefined,
+          email: data.email !== undefined ? (data.email ? data.email.trim().toLowerCase() : null) : undefined,
+          isActive: data.isActive !== undefined ? data.isActive : undefined,
+          passwordHash: nextHash,
+          ...(roleIdsToAssign ? { roles: { create: roleIdsToAssign.map((roleId) => ({ roleId })) } } : {}),
+        },
+        select: STAFF_USER_SELECT,
+      });
+
+      if (willBeActive === false || nextHash) {
+        await tx.refreshToken.updateMany({
+          where: { userId: id, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+      }
+
+      await tx.auditLog.create({
+        data: {
+          userId: req.user.id,
+          action: "STAFF_USER_UPDATED",
+          module: "users",
+          targetId: id,
+          diffJson: JSON.stringify({
+            isActive: usr.isActive,
+            roles: usr.roles.map((r) => r.role.name),
+            passwordChanged: Boolean(nextHash),
+          }),
+        },
+      });
+      return usr;
+    });
+
+    return sendSuccess(res, updated, "System user updated successfully!");
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete("/users/:id", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (id === req.user.id) {
+      return sendError(res, "You cannot delete your own active session user.", 400);
+    }
+
+    const existing = await prisma.user.findUnique({
+      where: { id },
+      include: { roles: { include: { role: true } } },
+    });
+    if (!existing) return sendError(res, "User not found", 404);
+
+    if (existing.roles.some((r) => r.role.name === "SUPER_ADMIN")) {
+      const otherSuperAdmins = await prisma.user.count({
+        where: {
+          id: { not: id },
+          isActive: true,
+          roles: { some: { role: { name: "SUPER_ADMIN" } } },
+        },
+      });
+      if (otherSuperAdmins === 0) {
+        return sendError(res, "Cannot delete the last active SUPER_ADMIN account.", 409);
+      }
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.refreshToken.deleteMany({ where: { userId: id } });
+      await tx.userRole.deleteMany({ where: { userId: id } });
+      await tx.user.delete({ where: { id } });
+      await tx.auditLog.create({
+        data: {
+          userId: req.user.id,
+          action: "STAFF_USER_DELETED",
+          module: "users",
+          targetId: id,
+          diffJson: JSON.stringify({ fullName: existing.fullName, phone: existing.phone }),
+        },
+      });
+    });
+
+    return sendSuccess(res, null, `User "${existing.fullName}" removed cleanly.`);
   } catch (err) {
     next(err);
   }

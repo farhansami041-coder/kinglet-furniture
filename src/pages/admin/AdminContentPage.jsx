@@ -595,6 +595,7 @@ export default function AdminContentPage() {
   const [blogLoading, setBlogLoading] = useState(false);
   const [blogSearch, setBlogSearch] = useState("");
   const [isBlogModalOpen, setIsBlogModalOpen] = useState(false);
+  const [editingBlog, setEditingBlog] = useState(null);
   const [blogForm, setBlogForm] = useState({
     title: "",
     excerpt: "",
@@ -621,16 +622,25 @@ export default function AdminContentPage() {
   const handlePublishBlog = async (e) => {
     e.preventDefault();
     try {
-      await adminAuthService.fetch("/api/v1/admin/blogs", {
-        method: "POST",
-        body: JSON.stringify(blogForm),
-      });
+      if (editingBlog) {
+        await adminAuthService.fetch(`/api/v1/admin/blogs/${editingBlog.id}`, {
+          method: "PUT",
+          body: JSON.stringify(blogForm),
+        });
+        showFeedback("Craftsmanship article updated!");
+      } else {
+        await adminAuthService.fetch("/api/v1/admin/blogs", {
+          method: "POST",
+          body: JSON.stringify(blogForm),
+        });
+        showFeedback("Craftsmanship article published!");
+      }
       setIsBlogModalOpen(false);
+      setEditingBlog(null);
       setBlogForm({ title: "", excerpt: "", content: "", coverImage: "https://images.unsplash.com/photo-1540518614846-7ede433c4ef0?auto=format&fit=crop&w=800&q=80" });
-      showFeedback("Craftsmanship article published!");
       fetchBlogs();
     } catch (err) {
-      alert("Failed to publish blog: " + err.message);
+      alert("Failed to save blog: " + err.message);
     }
   };
 
@@ -1293,7 +1303,11 @@ export default function AdminContentPage() {
               </span>
             </div>
             <button
-              onClick={() => setIsBlogModalOpen(true)}
+              onClick={() => {
+                setEditingBlog(null);
+                setBlogForm({ title: "", excerpt: "", content: "", coverImage: "https://images.unsplash.com/photo-1540518614846-7ede433c4ef0?auto=format&fit=crop&w=800&q=80" });
+                setIsBlogModalOpen(true);
+              }}
               style={{
                 padding: "8px 16px",
                 background: "#ef4444",
@@ -1346,6 +1360,21 @@ export default function AdminContentPage() {
                     <span style={{ fontSize: "11px", color: "#94a3b8" }}>
                       Published: {new Date(b.publishedAt || b.createdAt).toLocaleDateString("en-GB")}
                     </span>
+                    <button
+                      onClick={() => {
+                        setEditingBlog(b);
+                        setBlogForm({
+                          title: b.title || "",
+                          excerpt: b.excerpt || "",
+                          content: b.content || "",
+                          coverImage: b.coverImage || "",
+                        });
+                        setIsBlogModalOpen(true);
+                      }}
+                      style={{ padding: "3px 8px", background: "#fff", border: "1px solid #cbd5e1", borderRadius: "4px", color: "#0f172a", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                    >
+                      Edit Article
+                    </button>
                     <button
                       onClick={() => handleDeleteBlog(b.id)}
                       style={{ padding: "3px 8px", background: "none", border: "1px solid #fecaca", borderRadius: "4px", color: "#dc2626", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
@@ -1812,12 +1841,46 @@ export default function AdminContentPage() {
             </ul>
           </div>
 
-          <button
-            onClick={handleDownloadBackup}
-            style={{ padding: "12px 24px", background: "#0f172a", color: "#fff", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: 800, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "8px" }}
-          >
-            <span>⬇️</span> Download Database Backup (.json)
-          </button>
+          <div style={{ display: "flex", gap: "12px", flexWrap: "wrap", alignItems: "center" }}>
+            <button
+              onClick={handleDownloadBackup}
+              style={{ padding: "12px 24px", background: "#0f172a", color: "#fff", border: "none", borderRadius: "8px", fontSize: "14px", fontWeight: 800, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "8px" }}
+            >
+              <span>⬇️</span> Download Database Backup (.json)
+            </button>
+
+            <label style={{ padding: "12px 20px", background: "#fff", color: "#0f172a", border: "1.5px solid #cbd5e1", borderRadius: "8px", fontSize: "14px", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "8px" }}>
+              <span>⬆️</span> Restore Settings/Banners/Coupons (.json)
+              <input
+                type="file"
+                accept="application/json,.json"
+                style={{ display: "none" }}
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = "";
+                  if (!file) return;
+                  try {
+                    const text = await file.text();
+                    const parsed = JSON.parse(text);
+                    const dryRes = await adminAuthService.fetch("/api/v1/admin/backup/restore", {
+                      method: "POST",
+                      body: JSON.stringify({ dryRun: true, data: parsed.data || parsed }),
+                    });
+                    const c = dryRes.data?.counts || {};
+                    if (window.confirm(`Preview valid:\n• Settings: ${c.settings || 0}\n• Banners: ${c.banners || 0}\n• Shipping: ${c.shipping || 0}\n• Coupons: ${c.coupons || 0}\n\nProceed with live idempotent restore?`)) {
+                      await adminAuthService.fetch("/api/v1/admin/backup/restore", {
+                        method: "POST",
+                        body: JSON.stringify({ dryRun: false, data: parsed.data || parsed }),
+                      });
+                      showFeedback("Backup configuration restored cleanly!");
+                    }
+                  } catch (err) {
+                    alert("Restore failed: " + (err.message || "Invalid JSON snapshot"));
+                  }
+                }}
+              />
+            </label>
+          </div>
         </div>
       )}
 
@@ -2410,7 +2473,9 @@ export default function AdminContentPage() {
       {isBlogModalOpen && (
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center" }}>
           <div style={{ background: "#fff", padding: "24px", borderRadius: "12px", width: "100%", maxWidth: "560px" }}>
-            <h3 style={{ fontSize: "16px", fontWeight: 800, margin: "0 0 16px" }}>Publish Craftsmanship Blog</h3>
+            <h3 style={{ fontSize: "16px", fontWeight: 800, margin: "0 0 16px" }}>
+              {editingBlog ? `Edit Article: ${editingBlog.title}` : "Publish Craftsmanship Blog"}
+            </h3>
             <form onSubmit={handlePublishBlog} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
               <div>
                 <label style={{ display: "block", fontSize: "12px", fontWeight: 700 }}>Article Title</label>
@@ -2443,7 +2508,9 @@ export default function AdminContentPage() {
               </div>
               <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "12px" }}>
                 <button type="button" onClick={() => setIsBlogModalOpen(false)} style={{ padding: "8px 14px", border: "1px solid #cbd5e1", background: "#fff", borderRadius: "6px" }}>Cancel</button>
-                <button type="submit" style={{ padding: "8px 16px", background: "#ef4444", color: "#fff", border: "none", borderRadius: "6px", fontWeight: 700 }}>Publish Article</button>
+                <button type="submit" style={{ padding: "8px 16px", background: "#ef4444", color: "#fff", border: "none", borderRadius: "6px", fontWeight: 700 }}>
+                  {editingBlog ? "Save Changes" : "Publish Article"}
+                </button>
               </div>
             </form>
           </div>

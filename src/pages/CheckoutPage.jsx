@@ -81,6 +81,7 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
   const [shippingMethods, setShippingMethods] = useState([]);
   const [selectedShippingMethod, setSelectedShippingMethod] = useState(null);
   const [shippingLoading, setShippingLoading] = useState(true);
+  const [locationQuoteFee, setLocationQuoteFee] = useState(0);
 
   useEffect(() => {
     fetch("/api/v1/orders/shipping-methods")
@@ -94,6 +95,23 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
       .catch((err) => console.warn("Could not load dynamic shipping methods:", err))
       .finally(() => setShippingLoading(false));
   }, []);
+
+  useEffect(() => {
+    const needsLocationQuote = !selectedShippingMethod || selectedShippingMethod.code === "based_on_location";
+    if (!needsLocationQuote || !formData.division) return;
+    const params = new URLSearchParams({
+      division: formData.division,
+      district: formData.district || "",
+    });
+    fetch(`/api/v1/orders/delivery-quote?${params.toString()}`)
+      .then((res) => res.json())
+      .then((json) => {
+        if (json?.success && json.data) {
+          setLocationQuoteFee(Number(json.data.deliveryFee || 0));
+        }
+      })
+      .catch(() => {});
+  }, [selectedShippingMethod, formData.division, formData.district]);
 
   const [orderCompleted, setOrderCompleted] = useState(false);
   const [orderInvoice, setOrderInvoice] = useState("");
@@ -115,7 +133,10 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
 
   const subtotal = cartItems.reduce((acc, item) => acc + (Number(item.priceBDT ?? item.basePrice ?? item.price ?? 0) * (Number(item.quantity) || 1)), 0);
   const deliveryInfo = BANGLADESH_DIVISIONS.find((d) => d.name === formData.division) || BANGLADESH_DIVISIONS[0];
-  const deliveryFee = selectedShippingMethod ? Number(selectedShippingMethod.baseRate || 0) : 0;
+  const isLocationShipping = !selectedShippingMethod || selectedShippingMethod.code === "based_on_location";
+  const deliveryFee = isLocationShipping
+    ? Number(locationQuoteFee || 0)
+    : Number(selectedShippingMethod.baseRate || 0);
   const couponDiscount = appliedCouponData ? (appliedCouponData.discountAmountBDT || appliedCouponData.discountAmount || 0) : 0;
   const grandTotal = Math.max(0, subtotal - couponDiscount + deliveryFee);
   const COD_ADVANCE_BDT = Number(paymentConfig.codAdvanceBdt) || 5000;

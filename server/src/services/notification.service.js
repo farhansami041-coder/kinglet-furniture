@@ -327,6 +327,84 @@ export class NotificationService {
       take: Number(limit) || 50,
     });
   }
+
+  /**
+   * 9. Retry failed or deferred notifications (respecting max attempts)
+   */
+  async retryFailedNotifications({ maxAttempts = 3, limit = 20, includeConfigRequired = false } = {}) {
+    const statuses = includeConfigRequired ? ["FAILED", "QUEUED", "CONFIG_REQUIRED"] : ["FAILED", "QUEUED"];
+    const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+
+    const pendingLogs = await prisma.notificationLog.findMany({
+      where: {
+        status: { in: statuses },
+        channel: { in: ["SMS", "EMAIL"] },
+        createdAt: { gte: since },
+      },
+      orderBy: { createdAt: "asc" },
+      take: Number(limit) || 20,
+    });
+
+    let processed = 0;
+    let sent = 0;
+    let failed = 0;
+
+    for (const log of pendingLogs) {
+      let meta = {};
+      if (log.metadata) {
+        try {
+          meta = JSON.parse(log.metadata) || {};
+        } catch {
+          meta = {};
+        }
+      }
+      const attempts = Number(meta.retryAttempts || 0);
+      if (attempts >= maxAttempts) continue;
+
+      processed++;
+      let outcome = null;
+
+      if (log.channel === "SMS") {
+        await smsService.resolveConfig();
+        if (!smsService.isConfigured()) continue;
+        outcome = await smsService.sendSms({
+          recipient: log.recipient,
+          message: log.body,
+          event: log.event,
+        });
+      } else if (log.channel === "EMAIL") {
+        const transporter = await emailService.resolveTransporter();
+        if (!transporter) continue;
+        outcome = await emailService.sendMail({
+          to: log.recipient,
+          subject: log.subject || log.title || "Kinglet Furniture Notification",
+          html: `<p>${String(log.body || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>`,
+          text: log.body,
+        });
+      }
+
+      if (!outcome) continue;
+      const nextStatus = outcome.status || (outcome.success ? "SENT" : "FAILED");
+      if (nextStatus === "SENT") sent++;
+      else failed++;
+
+      await prisma.notificationLog.update({
+        where: { id: log.id },
+        data: {
+          status: nextStatus,
+          provider: outcome.provider || log.provider,
+          metadata: JSON.stringify({
+            ...meta,
+            retryAttempts: attempts + 1,
+            lastRetryAt: new Date().toISOString(),
+            lastRetryError: outcome.error || outcome.reason || null,
+          }),
+        },
+      });
+    }
+
+    return { processed, sent, failed };
+  }
 }
 
 export const notificationService = new NotificationService();

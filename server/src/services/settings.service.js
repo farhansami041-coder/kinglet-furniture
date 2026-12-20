@@ -755,6 +755,39 @@ Sitemap: https://www.kingletbd.com/sitemap.xml
     group: "cms",
     description: "Editable content and policy pages (FAQs, About Us, Privacy Policy, Warranty, Exchange & Return, Delivery, Care & Maintenance)",
   },
+  {
+    key: "shipping_division_rates_json",
+    value: JSON.stringify({
+      Dhaka: 500,
+      "Dhaka City": 500,
+      Gazipur: 900,
+      Narayanganj: 900,
+      Savar: 900,
+      Chattogram: 2000,
+      Chittagong: 2000,
+      Sylhet: 2200,
+      Rajshahi: 2200,
+      Khulna: 2200,
+      Barishal: 2500,
+      Rangpur: 2500,
+      Mymensingh: 1800,
+      DEFAULT_OUTSIDE_DHAKA: 2200,
+    }),
+    group: "shipping",
+    description: "Division & district-based fallback shipping fees (BDT) when using based_on_location",
+  },
+  {
+    key: "smtp_pass",
+    value: "",
+    group: "email",
+    description: "SMTP App Password / Secret Token (stored securely, masked on read)",
+  },
+  {
+    key: "sms_api_key",
+    value: "",
+    group: "sms",
+    description: "SMS Gateway API Key / Token (stored securely, masked on read)",
+  },
 ];
 
 let defaultsEnsured = false;
@@ -1024,5 +1057,115 @@ export const settingsService = {
     await Promise.all(updates);
     cache.flush();
     return this.getContactConfig();
+  },
+
+  /**
+   * Shared batched key lookup helper
+   */
+  async getSettingsByKeys(keys = []) {
+    await this.ensureDefaults();
+    const rows = await prisma.websiteSetting.findMany({
+      where: { key: { in: keys } },
+    });
+    const map = {};
+    rows.forEach((r) => {
+      map[r.key] = r.value;
+    });
+    return map;
+  },
+
+  /**
+   * Resolve live SMTP config (Admin DB Settings override env fallback cleanly)
+   */
+  async getSmtpConfig() {
+    const map = await this.getSettingsByKeys([
+      "smtp_host",
+      "smtp_port",
+      "smtp_user",
+      "smtp_pass",
+      "smtp_from_name",
+      "smtp_encryption",
+    ]);
+    const host = (map.smtp_host || process.env.SMTP_HOST || "").trim();
+    const port = Number(map.smtp_port || process.env.SMTP_PORT) || 587;
+    const user = (map.smtp_user || process.env.SMTP_USER || "").trim();
+    const pass = (map.smtp_pass || process.env.SMTP_PASS || "").trim();
+    const fromName = (map.smtp_from_name || "Kinglet Furniture & Interior").trim();
+    const encryption = (map.smtp_encryption || (port === 465 ? "ssl" : "tls")).toLowerCase();
+
+    return { host, port, user, pass, fromName, encryption };
+  },
+
+  /**
+   * Resolve live SMS Gateway config (Admin DB Settings override env fallback cleanly)
+   */
+  async getSmsConfig() {
+    const map = await this.getSettingsByKeys([
+      "sms_provider",
+      "sms_api_key",
+      "sms_sender_id",
+      "sms_order_placed_template",
+    ]);
+    return {
+      provider: (map.sms_provider || process.env.SMS_PROVIDER || "GREENWEB").trim().toUpperCase(),
+      apiKey: (map.sms_api_key || process.env.SMS_API_KEY || "").trim(),
+      senderId: (map.sms_sender_id || process.env.SMS_SENDER_ID || "KINGLET").trim(),
+      orderPlacedTemplate: map.sms_order_placed_template || "",
+    };
+  },
+
+  /**
+   * Resolve Social OAuth Client IDs configured via Admin Portal or env
+   */
+  async getSocialAuthConfig() {
+    const map = await this.getSettingsByKeys([
+      "google_login_enabled",
+      "google_client_id",
+      "facebook_login_enabled",
+      "facebook_app_id",
+    ]);
+    return {
+      googleEnabled: map.google_login_enabled === "true" || Boolean(process.env.GOOGLE_CLIENT_ID),
+      googleClientId: (map.google_client_id || process.env.GOOGLE_CLIENT_ID || "").trim(),
+      facebookEnabled: map.facebook_login_enabled === "true" || Boolean(process.env.FACEBOOK_APP_ID),
+      facebookAppId: (map.facebook_app_id || process.env.FACEBOOK_APP_ID || "").trim(),
+    };
+  },
+
+  /**
+   * Calculate division/district-based delivery fee for "based_on_location"
+   */
+  async getLocationDeliveryFee({ division = "", district = "" } = {}) {
+    const map = await this.getSettingsByKeys(["shipping_division_rates_json"]);
+    let rates = {
+      Dhaka: 500,
+      "Dhaka City": 500,
+      DEFAULT_OUTSIDE_DHAKA: 2200,
+    };
+    if (map.shipping_division_rates_json) {
+      try {
+        const parsed = JSON.parse(map.shipping_division_rates_json);
+        if (parsed && typeof parsed === "object") rates = { ...rates, ...parsed };
+      } catch {
+        // use defaults
+      }
+    }
+
+    const norm = (s) => String(s || "").trim().toLowerCase();
+    const dDist = norm(district);
+    const dDiv = norm(division);
+
+    for (const [k, v] of Object.entries(rates)) {
+      if (k === "DEFAULT_OUTSIDE_DHAKA") continue;
+      if (dDist && norm(k) === dDist) return Number(v) || 0;
+    }
+    for (const [k, v] of Object.entries(rates)) {
+      if (k === "DEFAULT_OUTSIDE_DHAKA") continue;
+      if (dDiv && norm(k) === dDiv) return Number(v) || 0;
+    }
+
+    if (dDiv.includes("dhaka") && dDist.includes("dhaka")) return Number(rates["Dhaka City"] ?? rates.Dhaka ?? 500);
+    if (dDiv.includes("dhaka")) return Number(rates.Dhaka ?? 500);
+    return Number(rates.DEFAULT_OUTSIDE_DHAKA ?? 2200);
   },
 };

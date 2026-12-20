@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { settingsService } from "./settings.service.js";
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -11,13 +12,15 @@ function escapeHtml(value) {
 
 /**
  * Kinglet Furniture - Transactional Email Dispatcher Service
- * Supports standard SMTP (Gmail, SendGrid, Amazon SES, Mailgun, or local Ethereal sandbox)
+ * Supports standard SMTP (Gmail, SendGrid, Amazon SES, Mailgun) dynamically from DB settings or .env
  */
 
 class EmailService {
   constructor() {
     this.transporter = null;
     this.initialized = false;
+    this.configFingerprint = "";
+    this.lastConfig = null;
     this.initTransporter();
   }
 
@@ -35,10 +38,39 @@ class EmailService {
         auth: { user, pass },
       });
       this.initialized = true;
+      this.configFingerprint = `${host}|${port}|${user}|${pass}`;
     } else {
-      // In development or when SMTP is unconfigured, create a memory/test transporter or simulated logger
       this.transporter = null;
       this.initialized = false;
+      this.configFingerprint = "";
+    }
+  }
+
+  async resolveTransporter() {
+    try {
+      const cfg = await settingsService.getSmtpConfig();
+      this.lastConfig = cfg;
+      if (!cfg.host || !cfg.user || !cfg.pass) {
+        this.transporter = null;
+        this.initialized = false;
+        this.configFingerprint = "";
+        return null;
+      }
+
+      const nextFingerprint = `${cfg.host}|${cfg.port}|${cfg.user}|${cfg.pass}|${cfg.encryption}`;
+      if (!this.transporter || this.configFingerprint !== nextFingerprint) {
+        this.transporter = nodemailer.createTransport({
+          host: cfg.host,
+          port: cfg.port,
+          secure: cfg.encryption === "ssl" || cfg.port === 465,
+          auth: { user: cfg.user, pass: cfg.pass },
+        });
+        this.initialized = true;
+        this.configFingerprint = nextFingerprint;
+      }
+      return this.transporter;
+    } catch {
+      return this.transporter;
     }
   }
 
@@ -222,8 +254,9 @@ class EmailService {
    * Low-level mail transport dispatch
    */
   async sendMail({ to, subject, html, text }) {
-    if (!this.isConfigured()) {
-      console.log(`[EmailService:Simulated] To: ${to} | Subject: "${subject}" | (SMTP not configured in .env)`);
+    const activeTransporter = await this.resolveTransporter();
+    if (!activeTransporter) {
+      console.log(`[EmailService:Simulated] To: ${to} | Subject: "${subject}" | (SMTP credentials not configured in DB settings or .env)`);
       return {
         success: true,
         simulated: true,
@@ -233,8 +266,10 @@ class EmailService {
     }
 
     try {
-      const from = process.env.SMTP_FROM || '"Kinglet Furniture & Interior" <no-reply@kingletbd.com>';
-      const info = await this.transporter.sendMail({
+      const fromName = this.lastConfig?.fromName || "Kinglet Furniture & Interior";
+      const fromUser = this.lastConfig?.user || "no-reply@kingletbd.com";
+      const from = process.env.SMTP_FROM || `"${fromName}" <${fromUser}>`;
+      const info = await activeTransporter.sendMail({
         from,
         to,
         subject,
@@ -246,6 +281,18 @@ class EmailService {
       console.error("[EmailService:Error]", err.message);
       return { success: false, error: err.message, status: "FAILED" };
     }
+  }
+
+  async sendTestEmail(to) {
+    return this.sendMail({
+      to,
+      subject: "Kinglet Furniture SMTP Configuration Verification",
+      html: `<div style="font-family:sans-serif;padding:24px;border:1px solid #e2e8f0;border-radius:10px;max-width:520px;margin:0 auto">
+        <h2 style="color:#ec2226;margin-top:0">SMTP Verified!</h2>
+        <p>This test email confirms that your outgoing Kinglet Furniture email configuration is active and delivering messages cleanly.</p>
+        <p style="font-size:12px;color:#64748b">Timestamp: ${escapeHtml(new Date().toISOString())}</p>
+      </div>`,
+    });
   }
 }
 

@@ -2485,13 +2485,30 @@ export function EmailSettingsTab({ settings, onSave, saving }) {
     smtp_host: getSettingValue(settings, "smtp_host", "smtp.gmail.com"),
     smtp_port: getSettingValue(settings, "smtp_port", "587"),
     smtp_user: getSettingValue(settings, "smtp_user", "info.kingletbd@gmail.com"),
+    smtp_pass: getSettingValue(settings, "smtp_pass", ""),
     smtp_from_name: getSettingValue(settings, "smtp_from_name", "Kinglet Furniture & Interior"),
     smtp_encryption: getSettingValue(settings, "smtp_encryption", "tls"),
   });
+  const [testEmail, setTestEmail] = useState("");
+  const [testStatus, setTestStatus] = useState(null);
 
   const handleSave = (e) => {
     e.preventDefault();
     onSave(form, "Email SMTP settings updated!");
+  };
+
+  const handleSendTestEmail = async () => {
+    if (!testEmail.trim()) return;
+    setTestStatus("Sending...");
+    try {
+      const res = await adminAuthService.fetch("/api/v1/admin/settings/test-email", {
+        method: "POST",
+        body: JSON.stringify({ to: testEmail.trim() }),
+      });
+      setTestStatus(res.message || "Test email sent!");
+    } catch (err) {
+      setTestStatus("Failed: " + err.message);
+    }
   };
 
   return (
@@ -2551,15 +2568,27 @@ export function EmailSettingsTab({ settings, onSave, saving }) {
           </div>
         </div>
 
-        <div>
-          <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>Sender Email Account</label>
-          <input
-            type="email"
-            required
-            value={form.smtp_user}
-            onChange={(e) => setForm({ ...form, smtp_user: e.target.value })}
-            style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box" }}
-          />
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+          <div>
+            <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>Sender Email Account</label>
+            <input
+              type="email"
+              required
+              value={form.smtp_user}
+              onChange={(e) => setForm({ ...form, smtp_user: e.target.value })}
+              style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box" }}
+            />
+          </div>
+          <div>
+            <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>SMTP App Password / Token</label>
+            <input
+              type="password"
+              placeholder="Enter SMTP password (•••••••• = saved)"
+              value={form.smtp_pass}
+              onChange={(e) => setForm({ ...form, smtp_pass: e.target.value })}
+              style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box" }}
+            />
+          </div>
         </div>
 
         <div>
@@ -2570,6 +2599,24 @@ export function EmailSettingsTab({ settings, onSave, saving }) {
           >
             {saving ? "Saving..." : "Save Email Settings"}
           </button>
+        </div>
+
+        <div style={{ marginTop: "8px", paddingTop: "16px", borderTop: "1px dashed #cbd5e1", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+          <input
+            type="email"
+            placeholder="Send verification email to..."
+            value={testEmail}
+            onChange={(e) => setTestEmail(e.target.value)}
+            style={{ flexGrow: 1, minWidth: "220px", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px" }}
+          />
+          <button
+            type="button"
+            onClick={handleSendTestEmail}
+            style={{ padding: "8px 16px", background: "#ec2226", color: "#fff", border: "none", borderRadius: "6px", fontSize: "12.5px", fontWeight: 700, cursor: "pointer" }}
+          >
+            Send Test Email
+          </button>
+          {testStatus && <span style={{ fontSize: "12px", fontWeight: 600, color: "#334155" }}>{testStatus}</span>}
         </div>
       </form>
     </div>
@@ -2582,6 +2629,7 @@ export function EmailSettingsTab({ settings, onSave, saving }) {
 export function SmsSettingsTab({ settings, onSave, saving }) {
   const [provider, setProvider] = useState(getSettingValue(settings, "sms_provider", "mim_sms"));
   const [senderId, setSenderId] = useState(getSettingValue(settings, "sms_sender_id", "KINGLET"));
+  const [apiKey, setApiKey] = useState(getSettingValue(settings, "sms_api_key", ""));
   const [orderTemplate, setOrderTemplate] = useState(
     getSettingValue(
       settings,
@@ -2589,6 +2637,8 @@ export function SmsSettingsTab({ settings, onSave, saving }) {
       "Dear {customer_name}, your Kinglet Furniture order {order_number} has been received. Track live: https://www.kingletbd.com/track-order?code={tracking_code}"
     )
   );
+  const [testPhone, setTestPhone] = useState("");
+  const [testStatus, setTestStatus] = useState(null);
 
   const handleSave = (e) => {
     e.preventDefault();
@@ -2596,10 +2646,25 @@ export function SmsSettingsTab({ settings, onSave, saving }) {
       {
         sms_provider: provider,
         sms_sender_id: senderId,
+        sms_api_key: apiKey,
         sms_order_placed_template: orderTemplate,
       },
       "SMS gateway configuration updated!"
     );
+  };
+
+  const handleSendTestSms = async () => {
+    if (!testPhone.trim()) return;
+    setTestStatus("Sending...");
+    try {
+      const res = await adminAuthService.fetch("/api/v1/admin/settings/test-sms", {
+        method: "POST",
+        body: JSON.stringify({ phone: testPhone.trim() }),
+      });
+      setTestStatus(res.message || "Test SMS processed!");
+    } catch (err) {
+      setTestStatus("Failed: " + err.message);
+    }
   };
 
   return (
@@ -2638,6 +2703,17 @@ export function SmsSettingsTab({ settings, onSave, saving }) {
         </div>
 
         <div>
+          <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>SMS Gateway API Key / Token</label>
+          <input
+            type="password"
+            placeholder="Enter SMS API key (•••••••• = saved)"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            style={{ width: "100%", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box" }}
+          />
+        </div>
+
+        <div>
           <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#334155", marginBottom: "4px" }}>
             Order Placed Customer SMS Template
           </label>
@@ -2661,6 +2737,24 @@ export function SmsSettingsTab({ settings, onSave, saving }) {
           >
             {saving ? "Saving..." : "Save SMS Settings"}
           </button>
+        </div>
+
+        <div style={{ marginTop: "8px", paddingTop: "16px", borderTop: "1px dashed #cbd5e1", display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
+          <input
+            type="tel"
+            placeholder="Test BD phone (e.g. 017XXXXXXXX)"
+            value={testPhone}
+            onChange={(e) => setTestPhone(e.target.value)}
+            style={{ flexGrow: 1, minWidth: "220px", padding: "8px 12px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px" }}
+          />
+          <button
+            type="button"
+            onClick={handleSendTestSms}
+            style={{ padding: "8px 16px", background: "#ec2226", color: "#fff", border: "none", borderRadius: "6px", fontSize: "12.5px", fontWeight: 700, cursor: "pointer" }}
+          >
+            Send Test SMS
+          </button>
+          {testStatus && <span style={{ fontSize: "12px", fontWeight: 600, color: "#334155" }}>{testStatus}</span>}
         </div>
       </form>
     </div>

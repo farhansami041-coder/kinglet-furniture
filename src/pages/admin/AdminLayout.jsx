@@ -248,12 +248,18 @@ export default function AdminLayout() {
     );
   }
 
-  const handleAction = (action) => {
+  const handleAction = async (action) => {
     if (action === "cache_clear") {
       try {
         localStorage.removeItem("kinglet_site_settings");
       } catch {}
-      showToast("Application & settings cache cleared successfully!");
+      try {
+        const res = await adminAuthService.fetch("/api/v1/admin/cache/clear", { method: "POST" });
+        window.dispatchEvent(new CustomEvent("kinglet:products-updated"));
+        showToast(res.message || "Server & application cache cleared successfully!");
+      } catch {
+        showToast("Browser settings cache cleared cleanly!");
+      }
     }
   };
 

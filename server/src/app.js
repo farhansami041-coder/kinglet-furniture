@@ -24,6 +24,8 @@ import courierRoutes from "./routes/courier.routes.js";
 import systemRoutes from "./routes/system.routes.js";
 import { seoService } from "./services/seo.service.js";
 import { openApiSpec, renderSwaggerHtml } from "./docs/openapi.js";
+import prisma from "./db/prisma.js";
+import cache from "./utils/cache.js";
 
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import {
@@ -107,15 +109,31 @@ if (process.env.NODE_ENV !== "test") {
   app.use(morgan("dev"));
 }
 
-// Health Check
-app.get("/health", (req, res) => {
-  res.json({
-    status: "ok",
-    service: "Kinglet Furniture Platform API",
-    version: "1.0.0",
-    uptime: process.uptime(),
-    timestamp: new Date().toISOString(),
-  });
+// Health Check with Database Readiness Probe
+app.get("/health", async (req, res) => {
+  const start = Date.now();
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({
+      status: "ok",
+      db: "connected",
+      dbLatencyMs: Date.now() - start,
+      cache: cache.getStats(),
+      service: "Kinglet Furniture Platform API",
+      version: "1.0.0",
+      uptime: process.uptime(),
+      timestamp: new Date().toISOString(),
+    });
+  } catch (err) {
+    res.status(503).json({
+      status: "degraded",
+      db: "disconnected",
+      error: process.env.NODE_ENV === "production" ? "Database unavailable" : err.message,
+      service: "Kinglet Furniture Platform API",
+      uptime: process.uptime(),
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 // Root Welcome & Navigation Page

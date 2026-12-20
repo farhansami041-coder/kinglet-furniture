@@ -7,6 +7,15 @@ import prisma from "../db/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { notificationService } from "../services/notification.service.js";
+import { smsService } from "../services/sms.service.js";
+import { settingsService } from "../services/settings.service.js";
+
+function normalizeBdPhone(rawPhone) {
+  let raw = String(rawPhone || "").replace(/[-\s+()]/g, "");
+  if (raw.startsWith("880")) raw = "0" + raw.slice(3);
+  else if (raw.length === 10 && raw.startsWith("1")) raw = "0" + raw;
+  return raw;
+}
 
 const router = express.Router();
 const JWT_SECRET =
@@ -711,6 +720,304 @@ router.post("/logout", async (req, res, next) => {
       });
     }
     return sendSuccess(res, null, "Logged out successfully.");
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/v1/auth/otp/request
+ * Generate 6-digit phone verification OTP, store SHA-256 hash, dispatch via SMS
+ */
+router.post("/otp/request", async (req, res, next) => {
+  try {
+    const { phone } = z.object({ phone: z.string().min(8, "Valid phone number required") }).parse(req.body);
+    const formattedPhone = normalizeBdPhone(phone);
+    if (!/^01[3-9]\d{8}$/.test(formattedPhone)) {
+      return sendError(res, "Please enter a valid 11-digit Bangladeshi mobile number.", 400);
+    }
+
+    const otpCode = String(crypto.randomInt(100000, 999999));
+    const otpHash = hashTokenValue(otpCode);
+    const otpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+    const user = await prisma.user.findUnique({ where: { phone: formattedPhone } });
+    if (user) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { otpHash, otpExpiresAt },
+      });
+      await smsService.sendSms({
+        recipient: formattedPhone,
+        message: `Kinglet Furniture: Your verification code is ${otpCode}. Valid for 10 minutes. Never share this code.`,
+        event: "OTP_VERIFICATION",
+      });
+    }
+
+    const exposeDevOtp = process.env.NODE_ENV === "development" || process.env.NODE_ENV === "test";
+    return sendSuccess(
+      res,
+      {
+        expiresInMinutes: 10,
+        ...(exposeDevOtp && user ? { devOtp: otpCode } : {}),
+      },
+      "If this mobile number is registered, a 6-digit verification OTP has been dispatched."
+    );
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/v1/auth/otp/verify
+ * Verify 6-digit OTP code, mark account verified, and optionally issue auth tokens
+ */
+router.post("/otp/verify", async (req, res, next) => {
+  try {
+    const schema = z.object({
+      phone: z.string().min(8),
+      otp: z.string().length(6, "6-digit OTP code required"),
+      issueSession: z.boolean().optional().default(true),
+    });
+    const { phone, otp, issueSession } = schema.parse(req.body);
+    const formattedPhone = normalizeBdPhone(phone);
+    const otpHash = hashTokenValue(otp.trim());
+
+    const user = await prisma.user.findFirst({
+      where: {
+        phone: formattedPhone,
+        otpHash,
+        otpExpiresAt: { gte: new Date() },
+        isActive: true,
+      },
+      include: { roles: { include: { role: true } } },
+    });
+
+    if (!user) {
+      return sendError(res, "Invalid or expired OTP code.", 400);
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        isVerified: true,
+        otpHash: null,
+        otpExpiresAt: null,
+        lastLoginAt: new Date(),
+      },
+      include: { roles: { include: { role: true } } },
+    });
+
+    if (!issueSession) {
+      return sendSuccess(res, { verified: true }, "Phone number verified successfully.");
+    }
+
+    const token = issueAccessToken(updatedUser);
+    const refreshToken = await issueRefreshToken(updatedUser.id, req);
+
+    return sendSuccess(
+      res,
+      {
+        verified: true,
+        token,
+        refreshToken,
+        user: {
+          id: updatedUser.id,
+          fullName: updatedUser.fullName,
+          phone: updatedUser.phone,
+          email: updatedUser.email,
+          isVerified: updatedUser.isVerified,
+          roles: updatedUser.roles.map((r) => r.role.name),
+        },
+      },
+      "Phone verified & signed in cleanly."
+    );
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * Helper to find or provision OAuth social customer cleanly
+ */
+async function upsertSocialCustomer({ provider, providerAccountId, email, fullName, avatarUrl, phone }) {
+  let user = null;
+  if (email) {
+    user = await prisma.user.findUnique({
+      where: { email },
+      include: { roles: { include: { role: true } } },
+    });
+  }
+  if (!user) {
+    user = await prisma.user.findFirst({
+      where: { authProvider: provider, providerAccountId: String(providerAccountId) },
+      include: { roles: { include: { role: true } } },
+    });
+  }
+
+  if (user) {
+    if (!user.isActive) {
+      const err = new Error("This account has been deactivated.");
+      err.statusCode = 403;
+      throw err;
+    }
+    return prisma.user.update({
+      where: { id: user.id },
+      data: {
+        isVerified: true,
+        lastLoginAt: new Date(),
+        avatarUrl: avatarUrl || user.avatarUrl,
+        authProvider: user.authProvider || provider,
+        providerAccountId: user.providerAccountId || String(providerAccountId),
+      },
+      include: { roles: { include: { role: true } } },
+    });
+  }
+
+  let customerRole = await prisma.role.findUnique({ where: { name: "CUSTOMER" } });
+  if (!customerRole) {
+    customerRole = await prisma.role.create({
+      data: { name: "CUSTOMER", description: "Storefront shopper account" },
+    });
+  }
+
+  const normalizedPhone = normalizeBdPhone(phone);
+  const safePhone = /^01[3-9]\d{8}$/.test(normalizedPhone)
+    ? normalizedPhone
+    : `019${String(crypto.randomInt(10000000, 99999999))}`;
+  const randomPasswordHash = await bcrypt.hash(crypto.randomBytes(24).toString("hex"), 10);
+
+  return prisma.$transaction(async (tx) => {
+    const created = await tx.user.create({
+      data: {
+        fullName: fullName || "Kinglet Customer",
+        email: email || null,
+        phone: safePhone,
+        passwordHash: randomPasswordHash,
+        avatarUrl: avatarUrl || null,
+        isVerified: true,
+        authProvider: provider,
+        providerAccountId: String(providerAccountId),
+        lastLoginAt: new Date(),
+        roles: { create: [{ roleId: customerRole.id }] },
+      },
+      include: { roles: { include: { role: true } } },
+    });
+
+    await tx.customer.upsert({
+      where: { phone: created.phone },
+      update: { userId: created.id, fullName: created.fullName, email: created.email },
+      create: {
+        userId: created.id,
+        fullName: created.fullName,
+        phone: created.phone,
+        email: created.email,
+      },
+    });
+
+    return created;
+  });
+}
+
+/**
+ * POST /api/v1/auth/social/google
+ * Verify Google ID token with Google TokenInfo & issue session
+ */
+router.post("/social/google", async (req, res, next) => {
+  try {
+    const { idToken } = z.object({ idToken: z.string().min(20, "Google ID token required") }).parse(req.body);
+    const socialCfg = await settingsService.getSocialAuthConfig();
+    if (!socialCfg.googleEnabled || !socialCfg.googleClientId) {
+      return sendError(res, "Google Sign-In is not configured on this server.", 503);
+    }
+
+    const verifyRes = await fetch(
+      `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(idToken)}`
+    );
+    const info = await verifyRes.json();
+    if (!verifyRes.ok || !info.sub || info.aud !== socialCfg.googleClientId) {
+      return sendError(res, "Invalid or mismatched Google authentication token.", 401);
+    }
+
+    const user = await upsertSocialCustomer({
+      provider: "GOOGLE",
+      providerAccountId: info.sub,
+      email: info.email || null,
+      fullName: info.name || info.email?.split("@")[0] || "Google Customer",
+      avatarUrl: info.picture || null,
+    });
+
+    const token = issueAccessToken(user);
+    const refreshToken = await issueRefreshToken(user.id, req);
+    return sendSuccess(
+      res,
+      {
+        token,
+        refreshToken,
+        user: {
+          id: user.id,
+          fullName: user.fullName,
+          phone: user.phone,
+          email: user.email,
+          avatarUrl: user.avatarUrl,
+          roles: user.roles.map((r) => r.role.name),
+        },
+      },
+      "Signed in with Google successfully!"
+    );
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/v1/auth/social/facebook
+ * Verify Facebook Graph accessToken & issue session
+ */
+router.post("/social/facebook", async (req, res, next) => {
+  try {
+    const { accessToken } = z
+      .object({ accessToken: z.string().min(20, "Facebook access token required") })
+      .parse(req.body);
+    const socialCfg = await settingsService.getSocialAuthConfig();
+    if (!socialCfg.facebookEnabled || !socialCfg.facebookAppId) {
+      return sendError(res, "Facebook Login is not configured on this server.", 503);
+    }
+
+    const profileRes = await fetch(
+      `https://graph.facebook.com/me?fields=id,name,email,picture.type(large)&access_token=${encodeURIComponent(accessToken)}`
+    );
+    const profile = await profileRes.json();
+    if (!profileRes.ok || !profile.id) {
+      return sendError(res, "Invalid Facebook access token.", 401);
+    }
+
+    const user = await upsertSocialCustomer({
+      provider: "FACEBOOK",
+      providerAccountId: profile.id,
+      email: profile.email || null,
+      fullName: profile.name || "Facebook Customer",
+      avatarUrl: profile.picture?.data?.url || null,
+    });
+
+    const token = issueAccessToken(user);
+    const refreshToken = await issueRefreshToken(user.id, req);
+    return sendSuccess(
+      res,
+      {
+        token,
+        refreshToken,
+        user: {
+          id: user.id,
+          fullName: user.fullName,
+          phone: user.phone,
+          email: user.email,
+          avatarUrl: user.avatarUrl,
+          roles: user.roles.map((r) => r.role.name),
+        },
+      },
+      "Signed in with Facebook successfully!"
+    );
   } catch (err) {
     next(err);
   }

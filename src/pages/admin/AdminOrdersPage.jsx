@@ -453,13 +453,31 @@ export default function AdminOrdersPage() {
   // TAB 5: SYSTEM USERS STATE & HANDLERS
   // ----------------------------------------------------------------------
   const [users, setUsers] = useState([]);
+  const [roles, setRoles] = useState([]);
   const [usersLoading, setUsersLoading] = useState(false);
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [userSaving, setUserSaving] = useState(false);
+  const [userForm, setUserForm] = useState({
+    fullName: "",
+    phone: "",
+    email: "",
+    password: "",
+    isActive: true,
+    roles: ["ADMIN"],
+  });
 
   const fetchUsers = async () => {
     setUsersLoading(true);
     try {
-      const res = await adminAuthService.fetch("/api/v1/admin/users");
-      setUsers(res.data || []);
+      const [uRes, rRes] = await Promise.all([
+        adminAuthService.fetch("/api/v1/admin/users"),
+        adminAuthService.fetch("/api/v1/admin/roles").catch(() => ({ data: [] })),
+      ]);
+      setUsers(uRes.data || []);
+      if (Array.isArray(rRes?.data) && rRes.data.length > 0) {
+        setRoles(rRes.data);
+      }
     } catch (err) {
       console.error(err);
     } finally {
@@ -472,6 +490,77 @@ export default function AdminOrdersPage() {
       fetchUsers();
     }
   }, [activeTab]);
+
+  const openCreateUserModal = () => {
+    setEditingUser(null);
+    setUserForm({
+      fullName: "",
+      phone: "",
+      email: "",
+      password: "",
+      isActive: true,
+      roles: ["ADMIN"],
+    });
+    setIsUserModalOpen(true);
+  };
+
+  const openEditUserModal = (u) => {
+    setEditingUser(u);
+    setUserForm({
+      fullName: u.fullName || "",
+      phone: u.phone || "",
+      email: u.email || "",
+      password: "",
+      isActive: u.isActive !== false,
+      roles: (u.roles || []).map((r) => r.role?.name).filter(Boolean),
+    });
+    setIsUserModalOpen(true);
+  };
+
+  const handleSaveUser = async (e) => {
+    e.preventDefault();
+    if (!userForm.roles || userForm.roles.length === 0) {
+      alert("Please select at least one role.");
+      return;
+    }
+    setUserSaving(true);
+    try {
+      if (editingUser) {
+        const payload = {
+          fullName: userForm.fullName,
+          email: userForm.email || null,
+          isActive: userForm.isActive,
+          roles: userForm.roles,
+          ...(userForm.password.trim() ? { password: userForm.password.trim() } : {}),
+        };
+        await adminAuthService.fetch(`/api/v1/admin/users/${editingUser.id}`, {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await adminAuthService.fetch("/api/v1/admin/users", {
+          method: "POST",
+          body: JSON.stringify(userForm),
+        });
+      }
+      setIsUserModalOpen(false);
+      fetchUsers();
+    } catch (err) {
+      alert(err.message || "Failed to save user.");
+    } finally {
+      setUserSaving(false);
+    }
+  };
+
+  const handleDeleteUser = async (u) => {
+    if (!window.confirm(`Remove staff user "${u.fullName}" (${u.phone}) permanently?`)) return;
+    try {
+      await adminAuthService.fetch(`/api/v1/admin/users/${u.id}`, { method: "DELETE" });
+      fetchUsers();
+    } catch (err) {
+      alert(err.message || "Failed to delete user.");
+    }
+  };
 
   return (
     <div>
@@ -1163,7 +1252,7 @@ export default function AdminOrdersPage() {
       {/* ====================================================================== */}
       {activeTab === "users" && (
         <div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "12px" }}>
             <div>
               <h1 style={{ fontSize: "22px", fontWeight: 800, color: "#0f172a", margin: "0 0 4px" }}>
                 System Users & Role-Based Access Control
@@ -1172,6 +1261,13 @@ export default function AdminOrdersPage() {
                 Authorized administrators, factory supervisors, and dispatch officers.
               </p>
             </div>
+            <button
+              type="button"
+              onClick={openCreateUserModal}
+              style={{ padding: "9px 16px", background: "#0f172a", color: "#ffffff", border: "none", borderRadius: "8px", fontSize: "13px", fontWeight: 700, cursor: "pointer" }}
+            >
+              + Add Staff User
+            </button>
           </div>
 
           <div style={{ background: "#ffffff", borderRadius: "12px", border: "1px solid #e2e8f0", overflow: "hidden" }}>
@@ -1187,6 +1283,7 @@ export default function AdminOrdersPage() {
                       <th style={{ padding: "12px 18px" }}>Assigned Roles</th>
                       <th style={{ padding: "12px 18px" }}>Account Status</th>
                       <th style={{ padding: "12px 18px" }}>Created At</th>
+                      <th style={{ padding: "12px 18px", textAlign: "right" }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1194,6 +1291,7 @@ export default function AdminOrdersPage() {
                       <tr key={u.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
                         <td style={{ padding: "14px 18px", fontWeight: 800, color: "#0f172a" }}>
                           {u.fullName}
+                          {u.email && <div style={{ fontSize: "11px", fontWeight: 400, color: "#64748b" }}>{u.email}</div>}
                         </td>
                         <td style={{ padding: "14px 18px", fontFamily: "monospace", color: "#334155" }}>
                           {u.phone}
@@ -1213,6 +1311,22 @@ export default function AdminOrdersPage() {
                         <td style={{ padding: "14px 18px", color: "#64748b", fontSize: "12px" }}>
                           {new Date(u.createdAt).toLocaleDateString("en-GB")}
                         </td>
+                        <td style={{ padding: "14px 18px", textAlign: "right", whiteSpace: "nowrap" }}>
+                          <button
+                            type="button"
+                            onClick={() => openEditUserModal(u)}
+                            style={{ padding: "5px 10px", marginRight: "6px", borderRadius: "6px", border: "1px solid #cbd5e1", background: "#fff", color: "#0f172a", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteUser(u)}
+                            style={{ padding: "5px 10px", borderRadius: "6px", border: "1px solid #fecaca", background: "#fef2f2", color: "#dc2626", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
+                          >
+                            Delete
+                          </button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -1220,6 +1334,100 @@ export default function AdminOrdersPage() {
               </div>
             )}
           </div>
+
+          {isUserModalOpen && (
+            <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.6)", zIndex: 1100, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
+              <div style={{ background: "#fff", padding: "24px", borderRadius: "12px", width: "100%", maxWidth: "480px" }}>
+                <h3 style={{ fontSize: "17px", fontWeight: 800, margin: "0 0 14px", color: "#0f172a" }}>
+                  {editingUser ? `Edit User: ${editingUser.fullName}` : "Create New Staff User"}
+                </h3>
+                <form onSubmit={handleSaveUser} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>Full Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={userForm.fullName}
+                      onChange={(e) => setUserForm({ ...userForm, fullName: e.target.value })}
+                      style={{ width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: "6px", boxSizing: "border-box" }}
+                    />
+                  </div>
+                  {!editingUser && (
+                    <div>
+                      <label style={{ display: "block", fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>Mobile Number (Login ID) *</label>
+                      <input
+                        type="tel"
+                        required
+                        placeholder="017XXXXXXXX"
+                        value={userForm.phone}
+                        onChange={(e) => setUserForm({ ...userForm, phone: e.target.value })}
+                        style={{ width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: "6px", boxSizing: "border-box" }}
+                      />
+                    </div>
+                  )}
+                  <div>
+                    <label style={{ display: "block", fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>Email Address</label>
+                    <input
+                      type="email"
+                      value={userForm.email}
+                      onChange={(e) => setUserForm({ ...userForm, email: e.target.value })}
+                      style={{ width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: "6px", boxSizing: "border-box" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "12px", fontWeight: 700, marginBottom: "4px" }}>
+                      {editingUser ? "New Password (leave blank to keep current)" : "Password *"}
+                    </label>
+                    <input
+                      type="password"
+                      required={!editingUser}
+                      minLength={6}
+                      value={userForm.password}
+                      onChange={(e) => setUserForm({ ...userForm, password: e.target.value })}
+                      style={{ width: "100%", padding: "8px 10px", border: "1px solid #cbd5e1", borderRadius: "6px", boxSizing: "border-box" }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: "12px", fontWeight: 700, marginBottom: "6px" }}>Assign RBAC Roles *</label>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                      {(roles.length > 0 ? roles.map((r) => r.name) : ["SUPER_ADMIN", "ADMIN", "STORE_MANAGER", "DISPATCH_OFFICER", "STAFF"]).map((rName) => {
+                        const checked = userForm.roles.includes(rName);
+                        return (
+                          <label key={rName} style={{ display: "inline-flex", alignItems: "center", gap: "6px", padding: "5px 10px", borderRadius: "6px", border: checked ? "1.5px solid #0284c7" : "1px solid #cbd5e1", background: checked ? "#f0f9ff" : "#fff", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}>
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={(e) => {
+                                const next = e.target.checked
+                                  ? [...userForm.roles, rName]
+                                  : userForm.roles.filter((x) => x !== rName);
+                                setUserForm({ ...userForm, roles: next });
+                              }}
+                            />
+                            {rName}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <label style={{ display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "12.5px", fontWeight: 700 }}>
+                    <input
+                      type="checkbox"
+                      checked={userForm.isActive}
+                      onChange={(e) => setUserForm({ ...userForm, isActive: e.target.checked })}
+                    />
+                    Account Active (allow portal sign-in)
+                  </label>
+                  <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px", marginTop: "8px" }}>
+                    <button type="button" onClick={() => setIsUserModalOpen(false)} style={{ padding: "8px 14px", border: "1px solid #cbd5e1", background: "#fff", borderRadius: "6px", cursor: "pointer" }}>Cancel</button>
+                    <button type="submit" disabled={userSaving} style={{ padding: "8px 16px", background: "#0f172a", color: "#fff", border: "none", borderRadius: "6px", fontWeight: 700, cursor: "pointer" }}>
+                      {userSaving ? "Saving..." : editingUser ? "Save Changes" : "Create User"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
