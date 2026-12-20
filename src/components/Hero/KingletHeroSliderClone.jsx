@@ -1,40 +1,60 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Volume2, VolumeX, Pause, Play } from "lucide-react";
 
-const HERO_SLIDES = [
+const HERO_VIDEO_SLIDE = {
+  type: "video",
+  videoUrl: "/videos/hero-banner.mp4",
+  poster: "/images/banners/hero-living-room.webp",
+  link: "/category/all",
+  title: "Kinglet Furniture & Interior — Craftsmanship Showcase",
+};
+
+const isVideoUrl = (url = "") => /\.(mp4|webm|ogg)(\?|$)/i.test(String(url));
+
+const HERO_IMAGE_SLIDES = [
   {
+    type: "image",
     image: "/images/banners/hero-dining.webp",
     link: "/category/dining",
     title: "Elegant Dining Furniture Collection",
   },
   {
+    type: "image",
     image: "/images/banners/hero-interior.webp",
     link: "/interior",
     title: "Professional Interior Design Service",
   },
   {
+    type: "image",
     image: "/images/banners/hero-office.webp",
     link: "/category/office",
     title: "Modern Office Furniture Solution",
   },
   {
+    type: "image",
     image: "/images/banners/hero-living-room.webp",
     link: "/category/living-room",
     title: "Premium Sofa & Living Furniture Collection",
   },
   {
+    type: "image",
     image: "/images/banners/hero-bedroom.webp",
     link: "/category/bed-room",
     title: "Premium Bedroom Furniture Collection",
   },
 ];
 
+const HERO_SLIDES = [HERO_VIDEO_SLIDE, ...HERO_IMAGE_SLIDES];
+
 export default function KingletHeroSliderClone() {
   const [slides, setSlides] = useState(HERO_SLIDES);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [isMuted, setIsMuted] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(true);
+  const videoRefs = useRef({});
 
-  // Fetch dynamic CMS banners from backend database
+  // Fetch dynamic CMS banners from backend database (preserving hero video as Slide #1 unless CMS provides one)
   useEffect(() => {
     let isMounted = true;
     fetch("/api/v1/cms/banners")
@@ -42,12 +62,24 @@ export default function KingletHeroSliderClone() {
       .then((json) => {
         if (!isMounted) return;
         if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-          const dynamicSlides = json.data.map((b) => ({
-            image: b.imageUrl,
-            link: b.targetUrl || "/category/all",
-            title: b.title || "Kinglet Furniture Flagship",
-          }));
-          setSlides(dynamicSlides);
+          const dynamicSlides = json.data.map((b) =>
+            isVideoUrl(b.imageUrl)
+              ? {
+                  type: "video",
+                  videoUrl: b.imageUrl,
+                  poster: "/images/banners/hero-living-room.webp",
+                  link: b.targetUrl || "/category/all",
+                  title: b.title || "Kinglet Furniture Showcase",
+                }
+              : {
+                  type: "image",
+                  image: b.imageUrl,
+                  link: b.targetUrl || "/category/all",
+                  title: b.title || "Kinglet Furniture Flagship",
+                }
+          );
+          const hasCmsVideo = dynamicSlides.some((s) => s.type === "video");
+          setSlides(hasCmsVideo ? dynamicSlides : [HERO_VIDEO_SLIDE, ...dynamicSlides]);
         }
       })
       .catch((err) => console.warn("Could not fetch CMS banners, using defaults:", err.message));
@@ -57,14 +89,34 @@ export default function KingletHeroSliderClone() {
     };
   }, []);
 
-  // Auto slide every 5.5 seconds
+  const activeSlide = slides[currentSlide] || slides[0];
+  const isVideoSlide = activeSlide?.type === "video";
+
+  // Keep video Hero continuous unless manually switched; auto-advance image slides every 5.5s
   useEffect(() => {
-    if (!slides.length) return;
+    if (!slides.length || isVideoSlide) return;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 5500);
     return () => clearInterval(timer);
-  }, [slides.length]);
+  }, [slides.length, isVideoSlide]);
+
+  // Ensure active video element stays synced with play/mute controls
+  useEffect(() => {
+    Object.entries(videoRefs.current).forEach(([idxStr, el]) => {
+      if (!el) return;
+      if (Number(idxStr) === currentSlide) {
+        el.muted = isMuted;
+        if (isPlaying) {
+          el.play().catch(() => {});
+        } else {
+          el.pause();
+        }
+      } else {
+        el.pause();
+      }
+    });
+  }, [currentSlide, isMuted, isPlaying, slides.length]);
 
   const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
   const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
@@ -132,24 +184,47 @@ export default function KingletHeroSliderClone() {
               }}
               title={slide.title}
             >
-              <img
-                src={slide.image}
-                alt={slide.title}
-                width="1920"
-                height="780"
-                fetchPriority={idx === 0 ? "high" : "auto"}
-                loading={idx === 0 ? "eager" : "lazy"}
-                onError={(e) => {
-                  e.currentTarget.src = "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1920&q=80";
-                }}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  objectPosition: "center",
-                  display: "block",
-                }}
-              />
+              {slide.type === "video" ? (
+                <video
+                  ref={(el) => {
+                    videoRefs.current[idx] = el;
+                  }}
+                  src={slide.videoUrl}
+                  poster={slide.poster}
+                  autoPlay
+                  muted={isMuted}
+                  loop
+                  playsInline
+                  preload="auto"
+                  aria-label={slide.title}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    objectPosition: "center",
+                    display: "block",
+                  }}
+                />
+              ) : (
+                <img
+                  src={slide.image}
+                  alt={slide.title}
+                  width="1920"
+                  height="780"
+                  fetchPriority={idx === 0 ? "high" : "auto"}
+                  loading={idx === 0 ? "eager" : "lazy"}
+                  onError={(e) => {
+                    e.currentTarget.src = "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1920&q=80";
+                  }}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    objectPosition: "center",
+                    display: "block",
+                  }}
+                />
+              )}
             </Link>
           </div>
         );
@@ -254,6 +329,71 @@ export default function KingletHeroSliderClone() {
       >
         <ChevronRight size={24} />
       </button>
+
+      {/* Video Playback & Sound Controls (shown when active slide is a video) */}
+      {isVideoSlide && (
+        <div
+          style={{
+            position: "absolute",
+            bottom: "20px",
+            right: "22px",
+            display: "flex",
+            gap: "8px",
+            zIndex: 20,
+          }}
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsPlaying((prev) => !prev);
+            }}
+            aria-label={isPlaying ? "Pause hero video" : "Play hero video"}
+            title={isPlaying ? "Pause video" : "Play video"}
+            style={{
+              width: "38px",
+              height: "38px",
+              borderRadius: "50%",
+              background: "rgba(0, 0, 0, 0.36)",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+              border: "1px solid rgba(255, 255, 255, 0.25)",
+              color: "#ffffff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+          >
+            {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsMuted((prev) => !prev);
+            }}
+            aria-label={isMuted ? "Unmute hero video" : "Mute hero video"}
+            title={isMuted ? "Turn sound on" : "Mute sound"}
+            style={{
+              width: "38px",
+              height: "38px",
+              borderRadius: "50%",
+              background: "rgba(0, 0, 0, 0.36)",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+              border: "1px solid rgba(255, 255, 255, 0.25)",
+              color: "#ffffff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              cursor: "pointer",
+            }}
+          >
+            {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+          </button>
+        </div>
+      )}
 
       {/* Slide Pagination Indicator Pills */}
       <div
