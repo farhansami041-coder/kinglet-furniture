@@ -3,7 +3,7 @@ import express from "express";
 import { z } from "zod";
 import { courierService } from "../services/courier.service.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
-import { sendSuccess, sendError } from "../utils/response.js";
+import { sendSuccess } from "../utils/response.js";
 
 const router = express.Router();
 
@@ -68,7 +68,7 @@ router.get("/track/:trackingCode", async (req, res, next) => {
  * POST /api/v1/courier/webhook/steadfast
  * Inbound automated webhook from Courier Gateway
  */
-router.post("/webhook/steadfast", async (req, res, next) => {
+router.post("/webhook/steadfast", async (req, res) => {
   try {
     const expectedSecret = process.env.STEADFAST_WEBHOOK_SECRET || process.env.COURIER_WEBHOOK_SECRET || null;
     if (process.env.NODE_ENV === "production" || expectedSecret) {

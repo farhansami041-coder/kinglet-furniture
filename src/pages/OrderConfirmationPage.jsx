@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { useParams, useSearchParams, Link, useNavigate } from "react-router-dom";
+import { useParams, useSearchParams, Link } from "react-router-dom";
 import {
-  CheckCircle2, AlertCircle, Clock, Truck, ShieldCheck, Copy, Check,
+  CheckCircle2, AlertCircle, Clock, ShieldCheck, Copy, Check,
   Printer, ArrowRight, PackageCheck, PhoneCall, Headphones, ExternalLink,
-  ChevronRight, RefreshCw, Calendar, MapPin
+  ChevronRight, RefreshCw, MapPin
 } from "lucide-react";
 import KingletSEO from "../components/Common/KingletSEO";
 import KingletPrintableInvoiceModal from "../components/Finance/KingletPrintableInvoiceModal";
@@ -22,8 +22,6 @@ const PRODUCTION_STEPS = [
 export default function OrderConfirmationPage() {
   const { orderNumber } = useParams();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-
   const paymentQuery = searchParams.get("payment"); // 'success' | 'failed' | 'cancelled'
   const tranIdQuery = searchParams.get("tran_id");
 

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
 import {
   ChevronRight,
@@ -242,7 +242,7 @@ export default function CategoryPage({
     CATEGORY_BACKGROUNDS.all;
 
   // Helper: Match product to category
-  const matchesCategory = (p) => {
+  const matchesCategory = useCallback((p) => {
     if (!slug || slug === "all") return true;
     const targetNorm = norm(categoryInfo.slug || slug);
     const catNorm = norm(p.category || p.categorySlug);
@@ -252,7 +252,7 @@ export default function CategoryPage({
 
     if (catNorm === targetNorm || catLabelNorm === targetNorm) return true;
     if (subNorm === targetNorm || subLabelNorm === targetNorm) return true;
-    if (targetNorm === "bedroom" && (catNorm === "bedroom" || catNorm === "bedroom" || catLabelNorm.includes("bedroom"))) return true;
+    if (targetNorm === "bedroom" && (catNorm === "bedroom" || catLabelNorm.includes("bedroom") || subNorm.includes("bedroom"))) return true;
     if (targetNorm === "livingroom" && (catNorm === "livingroom" || catLabelNorm.includes("living"))) return true;
     if (targetNorm === "kidsroom" && (catNorm === "kidsroom" || catLabelNorm.includes("kid"))) return true;
     if (targetNorm === "table" && (catNorm === "table" || catLabelNorm.includes("table") || subNorm.includes("table"))) return true;
@@ -268,10 +268,10 @@ export default function CategoryPage({
     }
 
     return false;
-  };
+  }, [slug, categoryInfo]);
 
   // Helper: Match product to subcategory strictly to prevent category conflicts
-  const matchesSubcategory = (p, subSlug) => {
+  const matchesSubcategory = useCallback((p, subSlug) => {
     if (!subSlug || subSlug === "all") return true;
     const subNorm = norm(subSlug);
     const pSubNorm = norm(p.subcategory || p.subcategorySlug);
@@ -331,7 +331,7 @@ export default function CategoryPage({
     }
 
     return false;
-  };
+  }, [categoryInfo]);
 
   // State for live product catalog
   const [catalogProducts, setCatalogProducts] = useState(PRODUCTS);
@@ -372,7 +372,7 @@ export default function CategoryPage({
       }
     });
     return counts;
-  }, [slug, categoryInfo, catalogProducts]);
+  }, [categoryInfo, catalogProducts, matchesCategory, matchesSubcategory]);
 
   // Filter products
   const filteredProducts = useMemo(() => {
@@ -452,8 +452,9 @@ export default function CategoryPage({
     inStockOnly,
     minRating,
     sortBy,
-    categoryInfo,
     catalogProducts,
+    matchesCategory,
+    matchesSubcategory,
   ]);
 
   const activeFiltersCount =

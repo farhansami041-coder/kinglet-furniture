@@ -4,7 +4,7 @@ import { z } from "zod";
 import prisma from "../db/prisma.js";
 import { requireAuth, requireRole, requirePermission } from "../middleware/auth.js";
 import { sendSuccess, sendError, sendPaginated } from "../utils/response.js";
-import { orderInventoryService, ORDER_STATUSES } from "../services/orderInventory.service.js";
+import { orderInventoryService } from "../services/orderInventory.service.js";
 import { settingsService } from "../services/settings.service.js";
 import { notificationService } from "../services/notification.service.js";
 import { emailService } from "../services/email.service.js";

@@ -33,9 +33,14 @@ import {
 import { adminAuthService } from "../../utils/adminAuthService";
 
 export default function AdminLayout() {
-  const [user, setUser] = useState(() => {
+  const [user] = useState(() => {
     if (typeof window !== "undefined" && adminAuthService.isAuthenticated()) {
-      return adminAuthService.getUser();
+      const activeAdmin = adminAuthService.getUser();
+      if (activeAdmin) {
+        if (!activeAdmin.fullName) activeAdmin.fullName = "Farhan";
+        localStorage.setItem("kinglet_admin_user", JSON.stringify(activeAdmin));
+      }
+      return activeAdmin;
     }
     return null;
   });
@@ -54,6 +59,15 @@ export default function AdminLayout() {
   const [toastMsg, setToastMsg] = useState(null);
   const location = useLocation();
   const navigate = useNavigate();
+
+  const routeKey = `${location.pathname}${location.search}`;
+  const [prevRouteKey, setPrevRouteKey] = useState(routeKey);
+  if (routeKey !== prevRouteKey) {
+    setPrevRouteKey(routeKey);
+    if (isMobile) setSidebarOpen(false);
+    setNotifOpen(false);
+    setProfileOpen(false);
+  }
 
   const showToast = (msg) => {
     setToastMsg(msg);
@@ -74,7 +88,7 @@ export default function AdminLayout() {
   };
 
   useEffect(() => {
-    loadAdminNotifications();
+    Promise.resolve().then(() => loadAdminNotifications());
     const timer = setInterval(loadAdminNotifications, 30000);
     return () => clearInterval(timer);
   }, [location.pathname]);
@@ -94,29 +108,15 @@ export default function AdminLayout() {
       navigate("/admin/login", { replace: true });
       return;
     }
-    const activeAdmin = adminAuthService.getUser();
-    if (activeAdmin) {
-      if (!activeAdmin.fullName) activeAdmin.fullName = "Farhan";
-      localStorage.setItem("kinglet_admin_user", JSON.stringify(activeAdmin));
-    }
-    setUser(activeAdmin);
 
     const checkMobile = () => {
       const mobile = window.innerWidth < 1024;
       setIsMobile(mobile);
       if (mobile) setSidebarOpen(false);
     };
-    checkMobile();
     window.addEventListener("resize", checkMobile);
     return () => window.removeEventListener("resize", checkMobile);
   }, [navigate]);
-
-  // Close mobile drawer automatically on route change
-  useEffect(() => {
-    if (isMobile) setSidebarOpen(false);
-    setNotifOpen(false);
-    setProfileOpen(false);
-  }, [location.pathname, location.search, isMobile]);
 
   const menuItems = useMemo(
     () => [

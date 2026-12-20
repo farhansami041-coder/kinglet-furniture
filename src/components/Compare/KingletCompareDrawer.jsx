@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { X, Trash2, ShoppingBag, Plus, Search, Scale, ArrowLeftRight } from "lucide-react";
+import { X, Trash2, ShoppingBag, Plus, Search } from "lucide-react";
 import { PRODUCTS } from "../../data/kingletData";
 import { productService } from "../../utils/productService";
 

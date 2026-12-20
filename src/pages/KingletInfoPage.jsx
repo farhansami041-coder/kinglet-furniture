@@ -1,5 +1,15 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
+
+const INFO_SLUG_MAP = {
+  faq: "faq",
+  "about-us": "about-us",
+  "privacy-policy": "privacy-policy",
+  "warranty-terms": "warranty-terms",
+  "exchange-return": "exchange-return",
+  delivery: "delivery",
+  "care-maintenance": "care-maintenance",
+};
 import {
   HelpCircle,
   Info,
@@ -120,16 +130,7 @@ export default function KingletInfoPage() {
   }, [siteSettings?.website_faqs]);
 
   const activePageData = useMemo(() => {
-    const slugMap = {
-      faq: "faq",
-      "about-us": "about-us",
-      "privacy-policy": "privacy-policy",
-      "warranty-terms": "warranty-terms",
-      "exchange-return": "exchange-return",
-      delivery: "delivery",
-      "care-maintenance": "care-maintenance",
-    };
-    const targetSlug = slugMap[activeTab] || activeTab;
+    const targetSlug = INFO_SLUG_MAP[activeTab] || activeTab;
     
     // First check policyPagesList state
     const foundFromState = policyPagesList.find(
@@ -153,7 +154,7 @@ export default function KingletInfoPage() {
     } catch {}
 
     return null;
-  }, [policyPagesList, siteSettings?.website_policy_pages, activeTab]);
+  }, [policyPagesList, siteSettings, activeTab]);
 
   const renderDynamicContent = (content) => {
     if (!content) return null;

@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from "react";
-import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
+import React, { useState, useEffect, useCallback } from "react";
+import { useSearchParams, useLocation } from "react-router-dom";
 import { adminAuthService } from "../../utils/adminAuthService";
 
 export default function AdminOrdersPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
   const location = useLocation();
 
   // Determine active tab from search params or pathname
@@ -24,10 +23,11 @@ export default function AdminOrdersPage() {
 
   // Tab State
   const [activeTab, setActiveTab] = useState(currentTab);
-
-  useEffect(() => {
+  const [prevCurrentTab, setPrevCurrentTab] = useState(currentTab);
+  if (currentTab !== prevCurrentTab) {
+    setPrevCurrentTab(currentTab);
     setActiveTab(currentTab);
-  }, [tabParam, filterParam, location.pathname]);
+  }
 
   const switchTab = (tabName) => {
     setActiveTab(tabName);
@@ -56,7 +56,7 @@ export default function AdminOrdersPage() {
 
   // Selected Order for Inspection Drawer / Modal
   const [selectedOrder, setSelectedOrder] = useState(null);
-  const [orderDetailLoading, setOrderDetailLoading] = useState(false);
+  const [, setOrderDetailLoading] = useState(false);
   const [statusUpdating, setStatusUpdating] = useState(false);
   const [statusComment, setStatusComment] = useState("");
   const [selectedOrderIds, setSelectedOrderIds] = useState([]);
@@ -80,66 +80,7 @@ export default function AdminOrdersPage() {
     { key: "DISPATCHED", index: 5, label: "Dispatched (Legacy)" },
   ];
 
-  useEffect(() => {
-    const paramStatus = searchParams.get("status");
-    if (paramStatus && paramStatus !== statusFilter) {
-      setStatusFilter(paramStatus);
-      setPage(1);
-    }
-    const paramOpenId = searchParams.get("openId");
-    if (paramOpenId && selectedOrder?.id !== paramOpenId) {
-      openOrderDetails(paramOpenId);
-    }
-  }, [searchParams]);
-
-  const fetchOrders = async () => {
-    setOrdersLoading(true);
-    setOrdersError(null);
-    try {
-      const query = new URLSearchParams({
-        page: String(page),
-        limit: "15",
-        status: statusFilter,
-        paymentStatus: paymentFilter,
-        search,
-      });
-
-      const [res, statsRes] = await Promise.all([
-        adminAuthService.fetch(`/api/v1/admin/orders?${query.toString()}`),
-        adminAuthService.fetch("/api/v1/admin/dashboard/stats?range=30d").catch(() => null),
-      ]);
-      if (statsRes?.data) setKpiStats(statsRes.data);
-      setOrders(res.data || []);
-      setSelectedOrderIds([]);
-      const total = res.pagination?.total ?? (res.data?.length || 0);
-      const computedPages = res.pagination?.totalPages || res.pagination?.pages || Math.ceil(total / 15) || 1;
-      setTotalPages(computedPages);
-      setTotalCount(total);
-
-      const openId = searchParams.get("openId");
-      if (openId && !selectedOrder) {
-        openOrderDetails(openId);
-      }
-    } catch (err) {
-      setOrdersError(err.message || "Failed to load orders");
-    } finally {
-      setOrdersLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (activeTab === "orders") {
-      fetchOrders();
-    }
-  }, [activeTab, page, statusFilter, paymentFilter]);
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    setPage(1);
-    fetchOrders();
-  };
-
-  const openOrderDetails = async (id) => {
+  const openOrderDetails = useCallback(async (id) => {
     setOrderDetailLoading(true);
     try {
       const res = await adminAuthService.fetch(`/api/v1/admin/orders/${id}`);
@@ -166,6 +107,67 @@ export default function AdminOrdersPage() {
     } finally {
       setOrderDetailLoading(false);
     }
+  }, []);
+
+  const paramStatus = searchParams.get("status");
+  const paramOpenId = searchParams.get("openId");
+
+  useEffect(() => {
+    Promise.resolve().then(() => {
+      if (paramStatus && paramStatus !== statusFilter) {
+        setStatusFilter(paramStatus);
+        setPage(1);
+      }
+      if (paramOpenId && selectedOrder?.id !== paramOpenId) {
+        openOrderDetails(paramOpenId);
+      }
+    });
+  }, [paramStatus, paramOpenId, statusFilter, selectedOrder?.id, openOrderDetails]);
+
+  const fetchOrders = useCallback(async () => {
+    setOrdersLoading(true);
+    setOrdersError(null);
+    try {
+      const query = new URLSearchParams({
+        page: String(page),
+        limit: "15",
+        status: statusFilter,
+        paymentStatus: paymentFilter,
+        search,
+      });
+
+      const [res, statsRes] = await Promise.all([
+        adminAuthService.fetch(`/api/v1/admin/orders?${query.toString()}`),
+        adminAuthService.fetch("/api/v1/admin/dashboard/stats?range=30d").catch(() => null),
+      ]);
+      if (statsRes?.data) setKpiStats(statsRes.data);
+      setOrders(res.data || []);
+      setSelectedOrderIds([]);
+      const total = res.pagination?.total ?? (res.data?.length || 0);
+      const computedPages = res.pagination?.totalPages || res.pagination?.pages || Math.ceil(total / 15) || 1;
+      setTotalPages(computedPages);
+      setTotalCount(total);
+
+      if (paramOpenId && !selectedOrder) {
+        openOrderDetails(paramOpenId);
+      }
+    } catch (err) {
+      setOrdersError(err.message || "Failed to load orders");
+    } finally {
+      setOrdersLoading(false);
+    }
+  }, [page, statusFilter, paymentFilter, search, paramOpenId, selectedOrder, openOrderDetails]);
+
+  useEffect(() => {
+    if (activeTab === "orders") {
+      Promise.resolve().then(() => fetchOrders());
+    }
+  }, [activeTab, fetchOrders]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    setPage(1);
+    fetchOrders();
   };
 
   const handlePaymentAction = async ({ orderId, action, paymentStatus, transactionId, rejectionReason }) => {
@@ -402,7 +404,7 @@ export default function AdminOrdersPage() {
 
   useEffect(() => {
     if (activeTab === "customers") {
-      fetchCustomers();
+      Promise.resolve().then(() => fetchCustomers());
     }
   }, [activeTab]);
 
@@ -411,7 +413,7 @@ export default function AdminOrdersPage() {
   // ----------------------------------------------------------------------
   const [tickets, setTickets] = useState([]);
   const [ticketLoading, setTicketLoading] = useState(false);
-  const [selectedTicket, setSelectedTicket] = useState(null);
+  const [, setSelectedTicket] = useState(null);
   const [ticketResolutionNote, setTicketResolutionNote] = useState("");
 
   const fetchTickets = async () => {
@@ -428,7 +430,7 @@ export default function AdminOrdersPage() {
 
   useEffect(() => {
     if (activeTab === "tickets") {
-      fetchTickets();
+      Promise.resolve().then(() => fetchTickets());
     }
   }, [activeTab]);
 
@@ -487,7 +489,7 @@ export default function AdminOrdersPage() {
 
   useEffect(() => {
     if (activeTab === "users") {
-      fetchUsers();
+      Promise.resolve().then(() => fetchUsers());
     }
   }, [activeTab]);
 

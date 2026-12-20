@@ -6,7 +6,6 @@ import {
   ShoppingBag,
   ShieldCheck,
   Truck,
-  MessageCircle,
   Star,
   CreditCard,
   Sparkles,

@@ -7,8 +7,16 @@ import {
 import { BRAND_INFO } from "../../data/kingletData";
 import { getChatbotResponse } from "../../utils/kingletChatbotBrain";
 
+const nowMs = () => Date.now();
+const formatNowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
 export default function Kinglet247HelplineModal({ isOpen, onClose, initialTab = "chat" }) {
   const [activeTab, setActiveTab] = useState(initialTab); // 'chat' | 'report' | 'hotline'
+  const [prevInitialTab, setPrevInitialTab] = useState(initialTab);
+  if (initialTab !== prevInitialTab) {
+    setPrevInitialTab(initialTab);
+    if (initialTab) setActiveTab(initialTab);
+  }
   
   // Chat state
   const [messages, setMessages] = useState([
@@ -35,12 +43,6 @@ export default function Kinglet247HelplineModal({ isOpen, onClose, initialTab = 
   const [submittedTicket, setSubmittedTicket] = useState(null);
 
   useEffect(() => {
-    if (initialTab) {
-      setActiveTab(initialTab);
-    }
-  }, [initialTab]);
-
-  useEffect(() => {
     if (activeTab === "chat") {
       messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
@@ -53,9 +55,9 @@ export default function Kinglet247HelplineModal({ isOpen, onClose, initialTab = 
     if (!text) return;
 
     const userMsg = {
-      id: Date.now(),
+      id: nowMs(),
       sender: "user",
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      time: formatNowTime(),
       text: text,
     };
 
@@ -67,9 +69,9 @@ export default function Kinglet247HelplineModal({ isOpen, onClose, initialTab = 
     setTimeout(() => {
       const responseData = getChatbotResponse(text);
       const botMsg = {
-        id: Date.now() + 1,
+        id: nowMs() + 1,
         sender: "bot",
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        time: formatNowTime(),
         text: responseData.reply,
         suggestions: responseData.suggestions || [],
       };
@@ -84,13 +86,6 @@ export default function Kinglet247HelplineModal({ isOpen, onClose, initialTab = 
       alert("Please provide your name, phone number, and issue details.");
       return;
     }
-
-    const ticketId = `KL-TICK-${Math.floor(100000 + Math.random() * 900000)}`;
-    const ticketData = {
-      id: ticketId,
-      ...reportForm,
-      createdAt: new Date().toISOString(),
-    };
 
     // Persist to real backend API database first & validate response
     try {

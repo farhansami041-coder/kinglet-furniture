@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Printer, Download, X, CheckCircle, ShieldCheck, Phone, MapPin, Mail, Globe, Loader2 } from "lucide-react";
+import { Printer, Download, X, ShieldCheck, Loader2 } from "lucide-react";
 import { BRAND_INFO } from "../../data/kingletData";
 
 export default function KingletPrintableInvoiceModal({ order, isOpen, onClose }) {

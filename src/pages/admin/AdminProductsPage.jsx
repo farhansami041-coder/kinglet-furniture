@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { useSearchParams, useLocation } from "react-router-dom";
 import {
   Eye,
@@ -79,7 +79,7 @@ export default function AdminProductsPage() {
 
   useEffect(() => {
     if (activeTab === "attributes") {
-      fetchAttributes();
+      Promise.resolve().then(() => fetchAttributes());
     }
   }, [activeTab]);
 
@@ -401,33 +401,36 @@ export default function AdminProductsPage() {
   ];
 
   // Fetch categories for dropdowns
-  const fetchCategories = async () => {
+  const fetchCategories = useCallback(async () => {
     try {
       const res = await adminAuthService.fetch("/api/v1/admin/categories");
       const cats = res.data || [];
       setCategories(cats);
-      if (cats.length > 0 && !formData.categoryId) {
+      if (cats.length > 0) {
         const rootCats = cats.filter((c) => !c.parentId || c.level === 1);
         const defaultParent = rootCats[0] || cats[0];
         const matchingSubs = defaultParent
           ? cats.filter((c) => (c.level === 2 && (c.parentId === defaultParent.id || c.rootParentId === defaultParent.id)) || c.parentId === defaultParent.id)
           : [];
         const defaultSub = matchingSubs[0]?.id || "";
-        setFormData((prev) => ({
-          ...prev,
-          parentCategoryId: defaultParent?.id || "",
-          subCategoryId: defaultSub,
-          childCategoryId: "",
-          categoryId: defaultSub || defaultParent?.id || "",
-        }));
+        setFormData((prev) => {
+          if (prev.categoryId) return prev;
+          return {
+            ...prev,
+            parentCategoryId: defaultParent?.id || "",
+            subCategoryId: defaultSub,
+            childCategoryId: "",
+            categoryId: defaultSub || defaultParent?.id || "",
+          };
+        });
       }
     } catch {
       // Non-blocking
     }
-  };
+  }, []);
 
   // Fetch products with filters
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -453,32 +456,28 @@ export default function AdminProductsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, limit, categoryFilter, woodFilter, stockFilter, statusFilter, placementFilter, search]);
 
   useEffect(() => {
-    fetchCategories();
-  }, []);
+    Promise.resolve().then(() => fetchCategories());
+  }, [fetchCategories]);
 
+  // Trigger product loads cleanly (debouncing when only `search` changes)
+  const prevSearchRef = useRef(search);
   useEffect(() => {
-    fetchProducts();
-  }, [page, limit, categoryFilter, woodFilter, stockFilter, statusFilter, placementFilter]);
-
-  // Live debounced search so admin doesn't need to manually click Filter
-  const searchMountedRef = useRef(false);
-  useEffect(() => {
-    if (!searchMountedRef.current) {
-      searchMountedRef.current = true;
-      return;
+    if (prevSearchRef.current !== search) {
+      prevSearchRef.current = search;
+      const timer = setTimeout(() => {
+        if (page !== 1) {
+          setPage(1);
+        } else {
+          fetchProducts();
+        }
+      }, 300);
+      return () => clearTimeout(timer);
     }
-    const timer = setTimeout(() => {
-      if (page !== 1) {
-        setPage(1);
-      } else {
-        fetchProducts();
-      }
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
+    Promise.resolve().then(() => fetchProducts());
+  }, [fetchProducts, search, page]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -847,7 +846,7 @@ export default function AdminProductsPage() {
     }
   };
 
-  const handleRestoreProduct = async (id, name) => {
+  const handleRestoreProduct = async (id, _name) => {
     try {
       await adminAuthService.fetch(`/api/v1/admin/products/${id}`, {
         method: "PUT",

@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
-import { ChevronDown, ShieldCheck, Award, Truck, Wrench, Sparkles, HelpCircle } from "lucide-react";
+import { ChevronDown, ShieldCheck, Award, Truck, Sparkles } from "lucide-react";
 
 export default function KingletSEOAuthorityBlock() {
   const [openFaqIndex, setOpenFaqIndex] = useState(0);

@@ -10,7 +10,8 @@
     "db:migrate": "prisma db push",
     "db:seed": "node prisma/seed.js",
     "db:generate": "prisma generate",
-    "test": "node tests/backend.test.js"
+    "test": "node tests/backend.test.js",
+    "verify:prod": "node scripts/verify-production.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1159.0",

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Trash2, ShoppingBag, ArrowRight, ShieldCheck, ChevronRight, Tag } from "lucide-react";
 import { BANGLADESH_DIVISIONS } from "../data/kingletData";
@@ -29,18 +29,17 @@ export default function CartPage({ cartItems, onUpdateQuantity, onRemoveItem }) 
   const fixedPriceSubtotal = fixedPriceItems.reduce((acc, i) => acc + (Number(i.priceBDT ?? i.basePrice ?? i.price ?? 0) * (i.quantity || 1)), 0);
 
   const subtotal = cartItems.reduce((acc, item) => acc + (Number(item.priceBDT ?? item.basePrice ?? item.price ?? 0) * (Number(item.quantity) || 1)), 0);
-  
-  const deliveryInfo = BANGLADESH_DIVISIONS.find((d) => d.name === selectedDivision) || BANGLADESH_DIVISIONS[0];
-  const deliveryFee = 0; // Based on customer location & distance
   const total = Math.max(0, subtotal - discountAmount);
 
   // Reset stale coupon discount whenever cart quantities or items change
   const cartFingerprint = cartItems.map((i) => `${i.id}:${i.quantity || 1}`).join(",");
-  useEffect(() => {
+  const [prevFingerprint, setPrevFingerprint] = useState(cartFingerprint);
+  if (cartFingerprint !== prevFingerprint) {
+    setPrevFingerprint(cartFingerprint);
     setDiscountAmount(0);
     setCouponApplied(false);
     setCouponError(null);
-  }, [cartFingerprint]);
+  }
 
   const handleApplyCoupon = async (e) => {
     e.preventDefault();
@@ -74,7 +73,7 @@ export default function CartPage({ cartItems, onUpdateQuantity, onRemoveItem }) 
         setCouponApplied(false);
         setCouponError(json.message || "Invalid coupon code.");
       }
-    } catch (err) {
+    } catch {
       // Local fallback for KINGLET10 (strictly calculates on fixed price items)
       if (cleanCode === "KINGLET10") {
         const disc = Math.round(fixedPriceSubtotal * 0.10);

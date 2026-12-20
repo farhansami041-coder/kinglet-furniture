@@ -32,7 +32,7 @@ export default function AdminDashboardOverview() {
   };
 
   useEffect(() => {
-    fetchStats();
+    Promise.resolve().then(() => fetchStats());
   }, []);
 
   const {

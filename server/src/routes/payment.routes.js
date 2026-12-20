@@ -120,7 +120,7 @@ router.post("/initiate", optionalAuth, async (req, res, next) => {
  * POST /api/v1/payments/sslcommerz/success
  * Browser return callback from SSLCommerz on successful payment
  */
-router.post("/sslcommerz/success", async (req, res, next) => {
+router.post("/sslcommerz/success", async (req, res) => {
   try {
     const payload = req.body || {};
     const val_id = payload.val_id || req.query.val_id;
@@ -191,7 +191,7 @@ router.post("/sslcommerz/cancel", async (req, res, next) => {
  * POST /api/v1/payments/sslcommerz/ipn
  * Idempotent Instant Payment Notification (IPN) webhook called server-to-server
  */
-router.post("/sslcommerz/ipn", async (req, res, next) => {
+router.post("/sslcommerz/ipn", async (req, res) => {
   try {
     const payload = req.body || {};
     const outcome = await paymentService.handleIpnWebhook(payload);

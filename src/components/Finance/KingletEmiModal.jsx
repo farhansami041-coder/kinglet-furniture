@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { X, Calculator, ShieldCheck, CheckCircle2, Table, Sparkles } from "lucide-react";
+import { X, Calculator, ShieldCheck, CheckCircle2, Table } from "lucide-react";
 import { EMI_PLANS, BD_BANKS, calculateEmi } from "../../utils/emiCalculator";
 
 export default function KingletEmiModal({ product = null, onClose }) {

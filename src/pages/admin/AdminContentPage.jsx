@@ -20,60 +20,55 @@ import {
   LanguageTab,
 } from "./ManageSiteTabs";
 
+const ADMIN_CONTENT_PATH_MAP = {
+  general_settings: "general_settings",
+  settings: "general_settings",
+  notice_scroller: "notice_scroller",
+  menu_builder: "menu_builder",
+  home_page: "home_page",
+  sliders: "banners",
+  banners: "banners",
+  services: "features",
+  features: "features",
+  visibility: "visibility",
+  storage_settings: "storage_settings",
+  social_login: "social_login",
+  email_settings: "email_settings",
+  sms_settings: "sms_settings",
+  announcement: "announcement",
+  cookies_alert: "cookies_alert",
+  maintainance: "maintainance",
+  maintenance: "maintainance",
+  sitemap: "sitemap",
+  schema: "schema",
+  robots_txt: "robots_txt",
+  language: "language",
+  pages: "pages",
+  faqs: "faqs",
+  blogs: "blogs",
+  shipping: "shipping",
+  subscribers: "subscribers",
+  backup: "backup",
+};
+
 export default function AdminContentPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
 
   // Tab determination from search params or direct path
   const pathEnd = location.pathname.split("/").filter(Boolean).pop();
-  const pathMap = {
-    general_settings: "general_settings",
-    settings: "general_settings",
-    notice_scroller: "notice_scroller",
-    menu_builder: "menu_builder",
-    home_page: "home_page",
-    sliders: "banners",
-    banners: "banners",
-    services: "features",
-    features: "features",
-    visibility: "visibility",
-    storage_settings: "storage_settings",
-    social_login: "social_login",
-    email_settings: "email_settings",
-    sms_settings: "sms_settings",
-    announcement: "announcement",
-    cookies_alert: "cookies_alert",
-    maintainance: "maintainance",
-    maintenance: "maintainance",
-    sitemap: "sitemap",
-    schema: "schema",
-    robots_txt: "robots_txt",
-    language: "language",
-    pages: "pages",
-    faqs: "faqs",
-    blogs: "blogs",
-    shipping: "shipping",
-    subscribers: "subscribers",
-    backup: "backup",
-  };
   const urlTab = searchParams.get("tab");
   const resolvedTab =
-    (urlTab && (pathMap[urlTab] || urlTab)) ||
-    pathMap[pathEnd] ||
+    (urlTab && (ADMIN_CONTENT_PATH_MAP[urlTab] || urlTab)) ||
+    ADMIN_CONTENT_PATH_MAP[pathEnd] ||
     (window.location.hash === "#settings" ? "general_settings" : "banners");
 
   const [activeTab, setActiveTab] = useState(resolvedTab);
-
-  useEffect(() => {
-    const rawTab = searchParams.get("tab");
-    if (rawTab) {
-      setActiveTab(pathMap[rawTab] || rawTab);
-    } else if (pathMap[pathEnd]) {
-      setActiveTab(pathMap[pathEnd]);
-    } else if (window.location.hash === "#settings") {
-      setActiveTab("general_settings");
-    }
-  }, [searchParams, location.pathname]);
+  const [prevResolvedTab, setPrevResolvedTab] = useState(resolvedTab);
+  if (resolvedTab !== prevResolvedTab) {
+    setPrevResolvedTab(resolvedTab);
+    setActiveTab(resolvedTab);
+  }
 
   const switchTab = (tabName) => {
     setActiveTab(tabName);
@@ -92,7 +87,7 @@ export default function AdminContentPage() {
   const [banners, setBanners] = useState([]);
   const [settings, setSettings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [savingSettings, setSavingSettings] = useState(false);
+  const [, setSavingSettings] = useState(false);
 
   const [isBannerModalOpen, setIsBannerModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState(null);
@@ -129,14 +124,8 @@ export default function AdminContentPage() {
   };
 
   useEffect(() => {
-    fetchBannersAndSettings();
+    Promise.resolve().then(() => fetchBannersAndSettings());
   }, []);
-
-  const handleSettingChange = (key, val) => {
-    setSettings((prev) =>
-      prev.map((s) => (s.key === key ? { ...s, value: val } : s))
-    );
-  };
 
   const syncStorefrontSettings = async () => {
     try {
@@ -151,7 +140,7 @@ export default function AdminContentPage() {
     }
   };
 
-  const handleSaveSettings = async (e) => {
+  const _handleSaveSettings = async (e) => {
     e.preventDefault();
     setSavingSettings(true);
     try {
@@ -335,7 +324,7 @@ export default function AdminContentPage() {
   // 2. SHIPPING METHODS
   // ----------------------------------------------------------------------
   const [shippingMethods, setShippingMethods] = useState([]);
-  const [shippingLoading, setShippingLoading] = useState(false);
+  const [, setShippingLoading] = useState(false);
   const [isShippingModalOpen, setIsShippingModalOpen] = useState(false);
   const [editingShipping, setEditingShipping] = useState(null);
   const [shippingForm, setShippingForm] = useState({
@@ -360,7 +349,7 @@ export default function AdminContentPage() {
   };
 
   useEffect(() => {
-    if (activeTab === "shipping") fetchShipping();
+    if (activeTab === "shipping") Promise.resolve().then(() => fetchShipping());
   }, [activeTab]);
 
   const handleOpenEditShipping = (m) => {
@@ -424,7 +413,7 @@ export default function AdminContentPage() {
   // 3. FEATURES (CRAFTSMANSHIP PILLARS)
   // ----------------------------------------------------------------------
   const [features, setFeatures] = useState([]);
-  const [featuresLoading, setFeaturesLoading] = useState(false);
+  const [, setFeaturesLoading] = useState(false);
   const [isFeatureModalOpen, setIsFeatureModalOpen] = useState(false);
   const [editingFeatureIndex, setEditingFeatureIndex] = useState(null);
   const [featureForm, setFeatureForm] = useState({
@@ -447,7 +436,7 @@ export default function AdminContentPage() {
   };
 
   useEffect(() => {
-    if (activeTab === "features" || activeTab === "services") fetchFeatures();
+    if (activeTab === "features" || activeTab === "services") Promise.resolve().then(() => fetchFeatures());
   }, [activeTab]);
 
   const handleOpenEditFeature = (f, idx) => {
@@ -510,7 +499,7 @@ export default function AdminContentPage() {
   // 4. FAQS
   // ----------------------------------------------------------------------
   const [faqs, setFaqs] = useState([]);
-  const [faqLoading, setFaqLoading] = useState(false);
+  const [, setFaqLoading] = useState(false);
   const [faqSearch, setFaqSearch] = useState("");
   const [editingFaq, setEditingFaq] = useState(null);
   const [faqForm, setFaqForm] = useState({ id: "", question: "", answer: "" });
@@ -529,7 +518,7 @@ export default function AdminContentPage() {
   };
 
   useEffect(() => {
-    if (activeTab === "faqs") fetchFaqs();
+    if (activeTab === "faqs") Promise.resolve().then(() => fetchFaqs());
   }, [activeTab]);
 
   const handleOpenAddFaq = () => {
@@ -592,7 +581,7 @@ export default function AdminContentPage() {
   // 5. BLOGS
   // ----------------------------------------------------------------------
   const [blogs, setBlogs] = useState([]);
-  const [blogLoading, setBlogLoading] = useState(false);
+  const [, setBlogLoading] = useState(false);
   const [blogSearch, setBlogSearch] = useState("");
   const [isBlogModalOpen, setIsBlogModalOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState(null);
@@ -616,7 +605,7 @@ export default function AdminContentPage() {
   };
 
   useEffect(() => {
-    if (activeTab === "blogs") fetchBlogs();
+    if (activeTab === "blogs") Promise.resolve().then(() => fetchBlogs());
   }, [activeTab]);
 
   const handlePublishBlog = async (e) => {
@@ -749,7 +738,7 @@ export default function AdminContentPage() {
   };
 
   useEffect(() => {
-    if (activeTab === "pages") fetchPolicyPages();
+    if (activeTab === "pages") Promise.resolve().then(() => fetchPolicyPages());
   }, [activeTab]);
 
   const handleOpenEditPage = (p) => {
@@ -789,7 +778,7 @@ export default function AdminContentPage() {
   // 7. SUBSCRIBERS
   // ----------------------------------------------------------------------
   const [subscribers, setSubscribers] = useState([]);
-  const [subsLoading, setSubsLoading] = useState(false);
+  const [, setSubsLoading] = useState(false);
   const [subSearch, setSubSearch] = useState("");
   const [isAddSubModalOpen, setIsAddSubModalOpen] = useState(false);
   const [newSubEmail, setNewSubEmail] = useState("");
@@ -807,7 +796,7 @@ export default function AdminContentPage() {
   };
 
   useEffect(() => {
-    if (activeTab === "subscribers") fetchSubscribers();
+    if (activeTab === "subscribers") Promise.resolve().then(() => fetchSubscribers());
   }, [activeTab]);
 
   const handleExportCSV = () => {

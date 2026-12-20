@@ -7,7 +7,7 @@ export default defineConfig({
   build: {
     cssCodeSplit: true,
     sourcemap: false,
-    chunkSizeWarningLimit: 600,
+    chunkSizeWarningLimit: 750,
     rollupOptions: {
       output: {
         manualChunks(id) {
@@ -23,8 +23,14 @@ export default defineConfig({
           if (id.includes('node_modules/canvas-confetti')) {
             return 'vendor-confetti';
           }
-          if (id.includes('src/pages/admin/')) {
-            return 'vendor-admin';
+          if (id.includes('node_modules/jspdf')) {
+            return 'vendor-jspdf';
+          }
+          if (id.includes('node_modules/html2canvas')) {
+            return 'vendor-html2canvas';
+          }
+          if (id.includes('node_modules/html2pdf.js')) {
+            return 'vendor-pdf';
           }
           if (id.includes('src/data/kingletData')) {
             return 'vendor-catalog';

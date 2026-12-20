@@ -2,7 +2,7 @@
 // Supports Fluent Bengali (বাংলা), English, and Banglish (রোমান বাংলা)
 // Polite, respectful, empathetic, and culturally accurate for Bangladesh luxury furniture
 
-import { BRAND_INFO, PRODUCTS } from "../data/kingletData.js";
+import { BRAND_INFO } from "../data/kingletData.js";
 
 /**
  * Detect language style of the user prompt

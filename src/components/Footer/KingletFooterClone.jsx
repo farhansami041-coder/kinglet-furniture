@@ -50,13 +50,10 @@ export default function KingletFooterClone() {
   const currentFacebook = siteSettings.facebook_url || BRAND_INFO.socials.facebook;
   const currentInstagram = siteSettings.instagram_url || BRAND_INFO.socials.instagram;
   const currentYoutube = siteSettings.youtube_url || BRAND_INFO.socials.youtube;
-  const currentTwitter = siteSettings.twitter_url || BRAND_INFO.socials.twitter;
   const currentWhatsapp = siteSettings.whatsapp_number || BRAND_INFO.whatsapp;
   const currentSiteName = siteSettings.title || siteSettings.site_name || "Kinglet Bangladesh Ltd";
   const currentGatewayImg = siteSettings.footer_gateway_img || BRAND_INFO.cardsImg;
   const currentCopyright = siteSettings.copy_right || `Designed and Developed by Ridgeben IT Solutions Ltd. Copyright©2026 ${currentSiteName}. All Rights Reserved.`;
-  const currentWorkingDays = siteSettings.working_days_from_to || "Everyday except Sunday";
-  const currentFridayHours = `Friday: ${siteSettings.friday_start || "9:00 AM"} – ${siteSettings.friday_end || "10:00 PM"}`;
 
   return (
     <footer className="kinglet-authentic-footer" role="contentinfo">

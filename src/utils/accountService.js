@@ -71,7 +71,7 @@ export function getUsersList() {
   try {
     const list = localStorage.getItem(STORAGE_KEY_USERS_LIST);
     return list ? JSON.parse(list) : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -79,7 +79,7 @@ export function getUsersList() {
 /**
  * Login by phone and password
  */
-export function loginUser(phone, password) {
+export function loginUser(phone, _password) {
   const users = getUsersList();
   const cleanPhone = (phone || "").trim().replace(/[-\s]/g, "");
   const found = users.find((u) => (u.phone || "").trim().replace(/[-\s]/g, "") === cleanPhone);
@@ -116,7 +116,7 @@ export function getAllOrders() {
   try {
     const data = localStorage.getItem(STORAGE_KEY_ORDERS);
     return data ? JSON.parse(data) : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 }

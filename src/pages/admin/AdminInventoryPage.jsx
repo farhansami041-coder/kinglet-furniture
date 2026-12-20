@@ -6,7 +6,7 @@ export default function AdminInventoryPage() {
   const [inventoryList, setInventoryList] = useState([]);
   const [movements, setMovements] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [, setError] = useState(null);
   const [search, setSearch] = useState("");
   const [alertFilter, setAlertFilter] = useState("ALL"); // 'ALL' | 'LOW' | 'OUT'
 
@@ -43,11 +43,13 @@ export default function AdminInventoryPage() {
   };
 
   useEffect(() => {
-    if (activeTab === "stock") {
-      fetchInventory();
-    } else {
-      fetchMovements();
-    }
+    Promise.resolve().then(() => {
+      if (activeTab === "stock") {
+        fetchInventory();
+      } else {
+        fetchMovements();
+      }
+    });
   }, [activeTab]);
 
   const handleOpenAdjust = (item) => {

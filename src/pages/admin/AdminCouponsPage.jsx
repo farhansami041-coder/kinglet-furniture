@@ -1,27 +1,36 @@
 import React, { useState, useEffect } from "react";
-import { Plus, Tag, Trash2, Edit3, CheckCircle2, AlertCircle, Percent, DollarSign, Calendar, Users } from "lucide-react";
+import { Plus, Trash2, Edit3 } from "lucide-react";
 import { adminAuthService } from "../../utils/adminAuthService";
+
+const getTodayDate = () => new Date().toISOString().split("T")[0];
+const getFutureDate = (days) => new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
 
 export default function AdminCouponsPage() {
   const [coupons, setCoupons] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [alertMsg, setAlertMsg] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [nowMs] = useState(() => Date.now());
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState(() => ({
     code: "",
     discountType: "PERCENT",
     discountValue: 10,
     minOrderValue: 20000,
     maxDiscount: 5000,
-    startDate: new Date().toISOString().split("T")[0],
-    endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+    startDate: getTodayDate(),
+    endDate: getFutureDate(30),
     usageLimit: 100,
     perCustomerLimit: 1,
     isActive: true,
-  });
+  }));
+
+  const showAlert = (msg, type = "success") => {
+    setAlertMsg({ text: msg, type });
+    setTimeout(() => setAlertMsg(null), 3500);
+  };
 
   const fetchCoupons = async () => {
     setLoading(true);
@@ -36,13 +45,8 @@ export default function AdminCouponsPage() {
   };
 
   useEffect(() => {
-    fetchCoupons();
+    Promise.resolve().then(() => fetchCoupons());
   }, []);
-
-  const showAlert = (msg, type = "success") => {
-    setAlertMsg({ text: msg, type });
-    setTimeout(() => setAlertMsg(null), 3500);
-  };
 
   const handleOpenCreate = () => {
     setEditingId(null);
@@ -187,7 +191,7 @@ export default function AdminCouponsPage() {
                 </tr>
               ) : (
                 coupons.map((c) => {
-                  const isExpired = new Date(c.endDate) < new Date();
+                  const isExpired = new Date(c.endDate).getTime() < nowMs;
                   return (
                     <tr key={c.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
                       <td style={{ padding: "14px 18px" }}>

@@ -2,6 +2,8 @@ import React, { useState, useEffect } from "react";
 import { X, CheckCircle2, Sparkles, Building2, Loader2, MessageCircle } from "lucide-react";
 import { BRAND_INFO } from "../../data/kingletData";
 
+const getTodayDateStr = () => new Date().toISOString().split("T")[0];
+
 const SHOWROOMS = [
   {
     id: "mirpur-flagship",
@@ -65,7 +67,7 @@ export default function KingletShowroomBookingModal({ onClose }) {
           name: name.trim(),
           phone: cleanPhone,
           showroomLocation: showroomObj.name,
-          visitingDate: date || new Date().toISOString().split("T")[0],
+          visitingDate: date || getTodayDateStr(),
           visitingTime: timeSlot,
           notes: `Interested Category: ${interest}`,
         }),

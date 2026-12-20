@@ -1,23 +1,25 @@
-import React, { useState, useEffect } from "react";
-import { Link, useNavigate, useLocation } from "react-router-dom";
-import { CheckCircle2, ChevronRight, Copy, Check, UserCheck, ShieldCheck, ArrowRight, Printer, AlertCircle, Smartphone, Tag, ShoppingBag } from "lucide-react";
-import { BANGLADESH_DIVISIONS, BRAND_INFO } from "../data/kingletData";
+import React, { useState, useEffect, useCallback } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { CheckCircle2, ChevronRight, Copy, Check, UserCheck, ShieldCheck, ArrowRight, Printer, AlertCircle, ShoppingBag } from "lucide-react";
+import { BANGLADESH_DIVISIONS } from "../data/kingletData";
 import { getCurrentUser, getCustomerToken, apiGetPaymentConfig, createOrder } from "../utils/accountService";
 import KingletPrintableInvoiceModal from "../components/Finance/KingletPrintableInvoiceModal";
 import KingletSEO from "../components/Common/KingletSEO";
-import { EMI_PLANS, BD_BANKS, calculateEmi } from "../utils/emiCalculator";
+import { BD_BANKS, calculateEmi } from "../utils/emiCalculator";
+
+const formatFallbackDate = () =>
+  new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
 export default function CheckoutPage({ cartItems, onClearCart }) {
   const _navigate = useNavigate();
-  const location = useLocation();
-  const [currentUser, setCurrentUser] = useState(getCurrentUser());
+  const [currentUser] = useState(() => getCurrentUser());
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedBkash, setCopiedBkash] = useState(false);
   const [trxId, setTrxId] = useState("");
   const [trxError, setTrxError] = useState("");
   const [codAdvanceChannel, setCodAdvanceChannel] = useState("gateway"); // "gateway" | "manual"
   const [emiTenure, setEmiTenure] = useState("12");
-  const [senderAccount, setSenderAccount] = useState("");
+  const [senderAccount] = useState("");
   const [paymentConfig, setPaymentConfig] = useState({
     codAdvanceBdt: 5000,
     bkashMerchantNumber: "+8801676-900442",
@@ -27,8 +29,9 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
   });
   const [phoneError, setPhoneError] = useState("");
   const [submitError, setSubmitError] = useState(null);
-  const [lastSavedOrder, setLastSavedOrder] = useState(null);
+  const [lastSavedOrder] = useState(null);
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
+  const [fallbackInvoiceDate] = useState(formatFallbackDate);
 
   // Coupon state
   const [couponCode, setCouponCode] = useState(() => {
@@ -43,38 +46,28 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
   const [couponLoading, setCouponLoading] = useState(false);
   const [couponError, setCouponError] = useState(null);
 
-  const [formData, setFormData] = useState({
-    fullName: "",
-    phone: "",
-    altPhone: "",
-    email: "",
-    division: "Dhaka",
-    district: "Dhaka City",
-    thana: "Mirpur / Gulshan",
-    address: "",
-    deliveryMethod: "express",
-    paymentMethod: "cod",
-    notes: "",
+  const [formData, setFormData] = useState(() => {
+    const user = getCurrentUser();
+    return {
+      fullName: user?.fullName || user?.name || "",
+      phone: user?.phone || "",
+      altPhone: "",
+      email: user?.email || "",
+      division: user?.division || "Dhaka",
+      district: user?.district || "Dhaka City",
+      thana: "Mirpur / Gulshan",
+      address: user?.address || "",
+      deliveryMethod: "express",
+      paymentMethod: "cod",
+      notes: "",
+    };
   });
 
-  // Auto-fill customer details & load dynamic payment configuration
+  // Load dynamic payment configuration
   useEffect(() => {
     apiGetPaymentConfig().then((cfg) => {
       if (cfg && cfg.codAdvanceBdt !== undefined) setPaymentConfig(cfg);
     });
-    const user = getCurrentUser();
-    if (user) {
-      setCurrentUser(user);
-      setFormData((prev) => ({
-        ...prev,
-        fullName: user.fullName || user.name || prev.fullName,
-        phone: user.phone || prev.phone,
-        email: user.email || prev.email,
-        address: user.address || prev.address,
-        division: user.division || prev.division,
-        district: user.district || prev.district,
-      }));
-    }
   }, []);
 
   // Dynamic Shipping Methods configured from Admin Panel
@@ -113,8 +106,8 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
       .catch(() => {});
   }, [selectedShippingMethod, formData.division, formData.district]);
 
-  const [orderCompleted, setOrderCompleted] = useState(false);
-  const [orderInvoice, setOrderInvoice] = useState("");
+  const [orderCompleted] = useState(false);
+  const [orderInvoice] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [stockAlert, setStockAlert] = useState(null);
 
@@ -132,7 +125,6 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
   const fixedPriceSubtotal = fixedPriceItems.reduce((acc, i) => acc + (Number(i.priceBDT ?? i.basePrice ?? i.price ?? 0) * (i.quantity || 1)), 0);
 
   const subtotal = cartItems.reduce((acc, item) => acc + (Number(item.priceBDT ?? item.basePrice ?? item.price ?? 0) * (Number(item.quantity) || 1)), 0);
-  const deliveryInfo = BANGLADESH_DIVISIONS.find((d) => d.name === formData.division) || BANGLADESH_DIVISIONS[0];
   const isLocationShipping = !selectedShippingMethod || selectedShippingMethod.code === "based_on_location";
   const deliveryFee = isLocationShipping
     ? Number(locationQuoteFee || 0)
@@ -144,7 +136,7 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
   const codAdvanceAmount = isCodSelected && grandTotal > 0 ? Math.min(COD_ADVANCE_BDT, grandTotal) : 0;
   const codRemainingDue = isCodSelected ? Math.max(0, grandTotal - codAdvanceAmount) : grandTotal;
 
-  const handleApplyCoupon = async (codeToApply) => {
+  const handleApplyCoupon = useCallback(async (codeToApply) => {
     const cleanCode = (typeof codeToApply === "string" ? codeToApply : couponCode).trim().toUpperCase();
     if (!cleanCode) return;
     setCouponError(null);
@@ -186,19 +178,19 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
     } finally {
       setCouponLoading(false);
     }
-  };
+  }, [couponCode, hasFixedPriceItems, fixedPriceSubtotal, subtotal, cartItems]);
 
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       const paramCode = params.get("coupon");
       if (paramCode && subtotal > 0 && hasFixedPriceItems && !appliedCouponData) {
-        handleApplyCoupon(paramCode);
+        Promise.resolve().then(() => handleApplyCoupon(paramCode));
       }
     } catch {
       // Non-blocking
     }
-  }, [subtotal, hasFixedPriceItems]);
+  }, [subtotal, hasFixedPriceItems, appliedCouponData, handleApplyCoupon]);
 
   const handleCopyCode = () => {
     if (!orderInvoice) return;
@@ -612,7 +604,7 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
               id: orderInvoice,
               trackingCode: orderInvoice,
               invoice: orderInvoice,
-              date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }),
+              date: fallbackInvoiceDate,
               customer: formData,
               items: cartItems,
               deliveryFee,

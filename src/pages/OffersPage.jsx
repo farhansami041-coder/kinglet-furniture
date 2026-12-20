@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Gift, ArrowRight, Check } from "lucide-react";
 import { ROOM_PACKAGES, PRODUCTS, BRAND_INFO } from "../data/kingletData";
 import { productService } from "../utils/productService";

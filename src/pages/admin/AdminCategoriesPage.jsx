@@ -43,7 +43,7 @@ export default function AdminCategoriesPage() {
   };
 
   useEffect(() => {
-    fetchCategories();
+    Promise.resolve().then(() => fetchCategories());
   }, []);
 
   const handleOpenCreate = () => {

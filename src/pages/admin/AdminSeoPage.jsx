@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from "react";
 import {
   Search, Globe, RefreshCw, CheckCircle2, AlertCircle, ArrowRight,
-  ExternalLink, Copy, Check, Plus, Trash2, Edit3, ShieldAlert,
-  Sliders, FileText, ShoppingBag, Terminal, Code
+  Copy, Check, Plus, Trash2, Edit3, Sliders
 } from "lucide-react";
 import { adminAuthService } from "../../utils/adminAuthService";
 
 export default function AdminSeoPage() {
   const [activeTab, setActiveTab] = useState("matrix"); // 'matrix' | 'redirects' | 'google'
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [matrixData, setMatrixData] = useState(null);
   const [redirects, setRedirects] = useState([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -51,6 +50,11 @@ export default function AdminSeoPage() {
   const [copiedUrl, setCopiedUrl] = useState(null);
   const [regeneratingSitemap, setRegeneratingSitemap] = useState(false);
 
+  const showAlert = (msg, type = "success") => {
+    setAlertMsg({ text: msg, type });
+    setTimeout(() => setAlertMsg(null), 4000);
+  };
+
   const fetchSeoData = async () => {
     setLoading(true);
     try {
@@ -75,13 +79,8 @@ export default function AdminSeoPage() {
   };
 
   useEffect(() => {
-    fetchSeoData();
+    Promise.resolve().then(() => fetchSeoData());
   }, []);
-
-  const showAlert = (msg, type = "success") => {
-    setAlertMsg({ text: msg, type });
-    setTimeout(() => setAlertMsg(null), 4000);
-  };
 
   const handleCopy = (text, key) => {
     navigator.clipboard.writeText(text);

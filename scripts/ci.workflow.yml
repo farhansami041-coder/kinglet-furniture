@@ -1,0 +1,91 @@
+name: Kinglet Full-Stack CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  frontend-and-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install backend dependencies for shared linting
+        working-directory: server
+        run: npm ci
+
+      - name: Lint frontend and backend (zero warnings allowed)
+        run: npx oxlint --deny-warnings src/ server/src/
+
+      - name: Run frontend unit and catalog integrity tests
+        run: npm test
+
+      - name: Build production bundle and generate sitemap
+        run: npm run build
+
+  backend-integration:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: kinglet_ci_root_password
+          MYSQL_DATABASE: kinglet_ci
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -pkinglet_ci_root_password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+    env:
+      NODE_ENV: test
+      PORT: "5000"
+      DATABASE_URL: mysql://root:kinglet_ci_root_password@127.0.0.1:3306/kinglet_ci
+      JWT_SECRET: ci-test-jwt-secret-key-at-least-32-chars-long
+      CORS_ORIGIN: http://localhost:5174
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Validate schema, push migrations, and seed database
+        working-directory: server
+        run: |
+          npx prisma validate
+          npx prisma generate
+          npx prisma db push
+          node prisma/seed.js
+
+      - name: Start Express server and run all 9 integration test suites
+        working-directory: server
+        run: |
+          node server.js > /tmp/server.log 2>&1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:5000/health > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          for suite in backend.test.js enterprise-edge-cases.test.js security-hardening.test.js cart-checkout-payment.test.js customer-business.test.js image-management.test.js inventory-order.test.js seo-management.test.js enterprise-gaps.test.js; do
+            echo "=== Running $suite ==="
+            node "tests/$suite"
+          done

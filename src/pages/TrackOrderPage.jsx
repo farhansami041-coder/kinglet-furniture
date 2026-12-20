@@ -22,8 +22,6 @@ import {
   MessageCircle,
   Calendar,
   Sparkles,
-  Building2,
-  Share2,
 } from "lucide-react";
 import { BRAND_INFO } from "../data/kingletData";
 import { getOrderByTrackingCode } from "../utils/accountService";
@@ -42,13 +40,14 @@ export default function TrackOrderPage() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
   const [lastRefreshedAt, setLastRefreshedAt] = useState(null);
-
-  useEffect(() => {
-    if (urlInv && urlInv !== searchedInv) {
+  const [prevUrlInv, setPrevUrlInv] = useState(urlInv);
+  if (urlInv !== prevUrlInv) {
+    setPrevUrlInv(urlInv);
+    if (urlInv) {
       setInvInput(urlInv);
       setSearchedInv(urlInv);
     }
-  }, [urlInv]);
+  }
 
   const loadTracking = useCallback(async (code, { silent = false } = {}) => {
     if (!code) return;
@@ -90,7 +89,10 @@ export default function TrackOrderPage() {
 
   useEffect(() => {
     if (!searchedInv) return;
-    loadTracking(searchedInv);
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) loadTracking(searchedInv);
+    });
 
     // Live auto-refresh every 15s while customer is watching the tracker
     const interval = setInterval(() => {
@@ -99,7 +101,10 @@ export default function TrackOrderPage() {
       }
     }, 15000);
 
-    return () => clearInterval(interval);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
   }, [searchedInv, loadTracking]);
 
   const handleSearch = (e) => {
@@ -1211,7 +1216,6 @@ export default function TrackOrderPage() {
                     {steps.map((step, idx) => {
                       const isStepCompleted = step.completed;
                       const isStepCurrent = step.current;
-                      const isPending = !isStepCompleted && !isStepCurrent;
 
                       return (
                         <div

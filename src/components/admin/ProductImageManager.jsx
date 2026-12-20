@@ -1,12 +1,13 @@
 import React, { useState, useRef, useEffect } from "react";
 import { adminAuthService } from "../../utils/adminAuthService";
 
+const buildExtItemId = () => `ext-${Date.now()}`;
+
 export default function ProductImageManager({
   productId,
   images = [],
   onChange,
   disabled = false,
-  deferredDelete = false,
 }) {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -128,7 +129,7 @@ export default function ProductImageManager({
     if (!externalUrl.trim()) return;
 
     const newItem = {
-      id: `ext-${Date.now()}`,
+      id: buildExtItemId(),
       url: externalUrl.trim(),
       thumbnailUrl: externalUrl.trim(),
       altText: "Furniture view",
@@ -157,10 +158,6 @@ export default function ProductImageManager({
     }));
 
     onChange(reordered);
-  };
-
-  const handleSetHero = (index) => {
-    handleMakeFirst(index);
   };
 
   const handleMove = async (index, direction) => {

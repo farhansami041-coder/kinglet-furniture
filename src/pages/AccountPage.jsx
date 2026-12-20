@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   User,
   Phone,
@@ -18,25 +18,18 @@ import {
   ChevronRight,
   ArrowRight,
   Clock,
-  Truck,
   Edit3,
   Printer,
-  MessageCircle,
   Bell,
-  XCircle,
   Eye,
   X,
 } from "lucide-react";
 import {
   getCurrentUser,
   saveUser,
-  loginUser,
-  logoutUser,
-  getCurrentUserOrders,
   getOrderByTrackingCode,
   apiRegisterCustomer,
   apiLoginCustomer,
-  apiGetCustomerProfile,
   apiUpdateCustomerProfile,
   apiGetCustomerOrders,
   apiGetFilteredCustomerOrders,
@@ -45,13 +38,12 @@ import {
   apiGetCustomerNotifications,
   apiMarkCustomerNotificationsRead,
 } from "../utils/accountService";
-import { BANGLADESH_DIVISIONS, BRAND_INFO } from "../data/kingletData";
+import { BANGLADESH_DIVISIONS } from "../data/kingletData";
 import KingletPrintableInvoiceModal from "../components/Finance/KingletPrintableInvoiceModal";
 import KingletSEO from "../components/Common/KingletSEO";
 
 export default function AccountPage() {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
 
   // State: current authenticated user
   const [user, setUser] = useState(getCurrentUser());

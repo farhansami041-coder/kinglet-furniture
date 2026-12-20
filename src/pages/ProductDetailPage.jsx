@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { 
   Star, ShoppingBag, Heart, MessageCircle, Truck, 
-  ShieldCheck, Check, ChevronRight, ChevronDown, CreditCard, Phone, Send, ThumbsUp,
+  ShieldCheck, Check, ChevronRight, ChevronDown, CreditCard, Phone, Send,
   Ruler, Layers, Zap, ArrowLeftRight, Loader2
 } from "lucide-react";
 import { PRODUCTS, BRAND_INFO, CUSTOMER_REVIEWS } from "../data/kingletData";
@@ -22,7 +22,6 @@ export default function ProductDetailPage({
   compareItems = [],
   isCompared: isComparedProp,
   onOpenEmi,
-  onOpenCustomSizing,
 }) {
   const { slug } = useParams();
   const navigate = useNavigate();
@@ -110,8 +109,7 @@ export default function ProductDetailPage({
   const [failedBankLogos, setFailedBankLogos] = useState({});
   const [liveRelatedProducts, setLiveRelatedProducts] = useState([]);
   const [dbReviews, setDbReviews] = useState([]);
-  const [_reviewsLoading, setReviewsLoading] = useState(false);
-  const [localReviews, setLocalReviews] = useState(() => {
+  const [localReviews] = useState(() => {
     try {
       if (!product) return [];
       const saved = localStorage.getItem(`kinglet_reviews_${product.id}`);
@@ -125,7 +123,6 @@ export default function ProductDetailPage({
   useEffect(() => {
     if (!product?.id) return;
     let isMounted = true;
-    setReviewsLoading(true);
     fetch(`/api/v1/reviews/product/${encodeURIComponent(product.id)}`)
       .then((res) => res.json())
       .then((json) => {
@@ -133,10 +130,7 @@ export default function ProductDetailPage({
           setDbReviews(json.data.reviews);
         }
       })
-      .catch(() => {})
-      .finally(() => {
-        if (isMounted) setReviewsLoading(false);
-      });
+      .catch(() => {});
 
     fetch(`/api/v1/products/${encodeURIComponent(product.id)}/related`)
       .then((res) => res.json())
@@ -247,8 +241,6 @@ export default function ProductDetailPage({
       setTimeout(() => setCopiedCoupon(false), 2500);
     }
   };
-
-  const emiPerMonth = Math.round(priceNum / 12);
 
   // Related products
   const relatedProducts =

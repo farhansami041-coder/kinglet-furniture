@@ -2,6 +2,15 @@ import { useState, useEffect } from "react";
 import { BRAND_INFO } from "../data/kingletData";
 
 /**
+ * Helper to read a setting value by key from an admin settings array
+ */
+export function getSettingValue(settings, key, defaultVal = "") {
+  if (!Array.isArray(settings)) return defaultVal;
+  const found = settings.find((s) => s.key === key);
+  return found && found.value !== undefined ? found.value : defaultVal;
+}
+
+/**
  * Get contact settings synchronously from cached localStorage or default BRAND_INFO
  */
 export function getContactSettings() {

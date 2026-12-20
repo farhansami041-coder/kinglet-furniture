@@ -3,7 +3,7 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 
   <url>
-    <loc>https://www.kingletbd.com/</loc>
+    <loc>https://www.kingletbd.com</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
@@ -18,7 +18,7 @@
     <loc>https://www.kingletbd.com/offers</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://www.kingletbd.com/interior</loc>
@@ -39,13 +39,25 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.kingletbd.com/about-us</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.kingletbd.com/faq</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/about-us</loc>
+    <loc>https://www.kingletbd.com/delivery</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/care-maintenance</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -69,22 +81,304 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/delivery</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/care-maintenance</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://www.kingletbd.com/contact</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/3-door-almirah-with-mirror</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/4-door-almirah-with-mirror</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/executive-reading-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/black-plum-wood-chowkath</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/mesh</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/5-drawer-tallboy-chest</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/islandcart</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wooden-tea-trolley</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wooden-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/1-drawer</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/executive</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wooden-jhula</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/double-main-entrance-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wall-cabinets</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/table-center-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/full-apartment-interior</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/open-file-rack</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/black-plum-wood-carved-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/compact-cabinet</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/oak-veneer-flush-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/student-study-desk</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/conference-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/file-cabinet</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/conference</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/double-engineered-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/8-seater-dining-set</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/compact-computer-desk</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/embroidered-table-runner</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/3-door-dinner-wagon</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/folding-reading-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/corner-sofa</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/mobile-kitchen-cart</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/water-filter-stand</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/glass-top-center-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/baby-cradle</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wall-shelves</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wooden-bunk-bed</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/fabric-divan</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/side-table-bedside-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/ergonomic-study-desk</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/lobby-sofa</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/adjustable-kids-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/regular-mattress</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/grooved-veneer-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/hanger-stand</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/resident</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/pattern-glass-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/water-resistant-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/easy-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.kingletbd.com/category/bed-room</loc>
@@ -93,64 +387,388 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/bed-room/bed-room-set</loc>
+    <loc>https://www.kingletbd.com/category/2-door-almirah</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/bed-room/bed</loc>
+    <loc>https://www.kingletbd.com/category/box-type-dressing-table</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/bed-room/almirah</loc>
+    <loc>https://www.kingletbd.com/category/crockery-showcase</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/bed-room/dressing-table</loc>
+    <loc>https://www.kingletbd.com/category/glass-top</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/bed-room/wardrobe</loc>
+    <loc>https://www.kingletbd.com/category/king-size-bed</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/bed-room/chest-of-drawers</loc>
+    <loc>https://www.kingletbd.com/category/l-shaped-sofa</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/bed-room/bedside-table</loc>
+    <loc>https://www.kingletbd.com/category/low-tv-cabinet</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/bed-room/reading-table</loc>
+    <loc>https://www.kingletbd.com/category/shoe-storage-rack</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/bed-room/mattress</loc>
+    <loc>https://www.kingletbd.com/category/solid-wooden-door</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/bed-room/stand</loc>
+    <loc>https://www.kingletbd.com/category/kids-room-kids-bunk-bed</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wardrobe-with-mirror</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/corporate-office-interior</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/microwave-stand</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/glass-coffee-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/bed-room-set</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/dining-table-set</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/sofa-set</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/4-door-dinner-wagon</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/cnc-pattern-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/corner-pc-desk</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/corner-filter-stand</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/sofa-end-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/cabinet-file-rack</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/reading-table-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/4-drawer-mahogany-chest</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/ergonomic</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wall-unit</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/rope-hanging-swing</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/french-style-double-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/study-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/modular-kitchen</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/modern-engineered-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wooden-top</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/iron-stand</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/shil-karai-chowkath</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/lobby-bench</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/bunk-bed-with-storage</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wooden-divan</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/divan</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/dining-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/solid-engineered-wooden-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wood-dining-runner</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/meeting-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/computer-desk</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/german-oak-veneer-flush-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/storage</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/seasoned-mahogany-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wooden-coffee-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wooden-study-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/bookcase</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/fabric-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/executive-suite-design</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/metal-tea-trolley</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/carved-wooden-center-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/shoe-cabinet-with-bench</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/kitchen-oven-rack</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/glass-hutch</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/book-shelves</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/storage-sideboard</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/granite-top-island</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/library-reading-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/orthopedic</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/side-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/frosted-glass-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.kingletbd.com/category/living-room</loc>
@@ -159,82 +777,268 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/sofa-set</loc>
+    <loc>https://www.kingletbd.com/category/study-table-with-bookcase</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/divan</loc>
+    <loc>https://www.kingletbd.com/category/2-drawer-bedside</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/center-table</loc>
+    <loc>https://www.kingletbd.com/category/3-door-almirah</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/tv-cabinet</loc>
+    <loc>https://www.kingletbd.com/category/6-seater-dining-set</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/coffee-table</loc>
+    <loc>https://www.kingletbd.com/category/corner-shelf</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/shoe-rack</loc>
+    <loc>https://www.kingletbd.com/category/fabrics-sofa</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/hanging-couch</loc>
+    <loc>https://www.kingletbd.com/category/queen-size-bed</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/file-rack</loc>
+    <loc>https://www.kingletbd.com/category/rocking-chair</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/shelves</loc>
+    <loc>https://www.kingletbd.com/category/solid-wood-dolona</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/chair</loc>
+    <loc>https://www.kingletbd.com/category/vanity</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/lobby</loc>
+    <loc>https://www.kingletbd.com/category/interior-office</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/dolona-cradle</loc>
+    <loc>https://www.kingletbd.com/category/executive-double-door</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/living-room/corner</loc>
+    <loc>https://www.kingletbd.com/category/living-room-makeover</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wardrobe-with-slide-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/base-cabinets</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/bed</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/tall-pantry-unit</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/open-shelf</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/spring</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/3-drawer-wide-chest</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/credenza</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/round-coffee-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/dressing-table-seater</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/office-chairs</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/metal-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/door-shoe-rack</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/folding-reading-desk</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/mahogany-chowkath</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/corner-shelves</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/l-shaped</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/hammock-swing</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/lamp-stand-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/conference-room-setup</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/balcony-swing</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/study-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/marble-top</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/dinner-wagon</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/modern-dinner-wagon</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/playhouse-bed</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/waiting-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/4-seater-dining-set</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/arm-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/table-reading-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/solid-wooden-double-leaf-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.kingletbd.com/category/dining</loc>
@@ -243,58 +1047,136 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/dining/dining-table-set</loc>
+    <loc>https://www.kingletbd.com/category/4-door-almirah</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/dining/dining-chair</loc>
+    <loc>https://www.kingletbd.com/category/bar-cabinet</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/dining/dinner-wagon</loc>
+    <loc>https://www.kingletbd.com/category/modular-wardrobe</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/dining/showcase</loc>
+    <loc>https://www.kingletbd.com/category/rexsin-sofa</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/dining/mini-cabinet</loc>
+    <loc>https://www.kingletbd.com/category/master-bedroom-setup</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/dining/oven-rack</loc>
+    <loc>https://www.kingletbd.com/category/executive-leather</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/dining/tea-trolley</loc>
+    <loc>https://www.kingletbd.com/category/corner-tv-stand</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/dining/dining-table-runner</loc>
+    <loc>https://www.kingletbd.com/category/marble-coffee-table</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/dining/filter-stands</loc>
+    <loc>https://www.kingletbd.com/category/single-bed</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/carved-main-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/corner-showcase</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/almirah</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/center-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/desks</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/solid-engineered-wooden-double-leaf-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/almirah-with-mirror</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/memory-foam</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/lounge-chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wooden-sofa</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wooden-top-dining</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/2-door-wardrobe</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/storage-bed</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.kingletbd.com/category/kids-room</loc>
@@ -303,28 +1185,76 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/kids-room/kids-bunk-bed</loc>
+    <loc>https://www.kingletbd.com/category/stool</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/kids-room/study-table</loc>
+    <loc>https://www.kingletbd.com/category/folding</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/kids-room/study-chair</loc>
+    <loc>https://www.kingletbd.com/category/storage-type</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/kids-room/computer-table</loc>
+    <loc>https://www.kingletbd.com/category/computer-table</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/dressing-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/showcase</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/tv-cabinet</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/coffee-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/mini-cabinet</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/solid-wooden-glass-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/slide-door-almirah</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/foam</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.kingletbd.com/category/kitchen</loc>
@@ -333,16 +1263,76 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/kitchen/islandcart</loc>
+    <loc>https://www.kingletbd.com/category/low-height-bed</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/kitchen/modular-kitchen</loc>
+    <loc>https://www.kingletbd.com/category/victoria-sofa</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/side-end-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/3-door-wardrobe</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/glass-top-dining</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/wardrobe</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/3-seater</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/plain-veneered-flush-door</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/nested-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/sofa-cum-bed</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/oven-rack</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/chest-of-drawers</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.kingletbd.com/category/door</loc>
@@ -351,52 +1341,52 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/door/solid-wooden-door</loc>
+    <loc>https://www.kingletbd.com/category/marble-top-dining</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/door/solid-engineered-wooden-door</loc>
+    <loc>https://www.kingletbd.com/category/4-door-wardrobe</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/door/solid-wooden-double-leaf-door</loc>
+    <loc>https://www.kingletbd.com/category/latex</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/door/solid-engineered-wooden-double-leaf-door</loc>
+    <loc>https://www.kingletbd.com/category/shoe-rack</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/door/solid-wooden-glass-door</loc>
+    <loc>https://www.kingletbd.com/category/tea-trolley</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/door/plain-veneered-flush-door</loc>
+    <loc>https://www.kingletbd.com/category/hanging-couch</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/door/decorative-veneered-flush-door</loc>
+    <loc>https://www.kingletbd.com/category/2-seater</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/door/door-frame</loc>
+    <loc>https://www.kingletbd.com/category/kids-bunk-bed</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.kingletbd.com/category/interior</loc>
@@ -405,16 +1395,46 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/interior/resident</loc>
+    <loc>https://www.kingletbd.com/category/decorative-veneered-flush-door</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/interior/office</loc>
+    <loc>https://www.kingletbd.com/category/round-dining-table</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/bedside-table</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/single-seater</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/dining-table-runner</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/door-frame</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/file-rack</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.kingletbd.com/category/office</loc>
@@ -423,28 +1443,22 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/office/conference</loc>
+    <loc>https://www.kingletbd.com/category/reading-table</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/office/storage</loc>
+    <loc>https://www.kingletbd.com/category/filter-stands</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/office/office-chairs</loc>
+    <loc>https://www.kingletbd.com/category/mattress</loc>
     <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/category/office/desks</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>https://www.kingletbd.com/category/table</loc>
@@ -453,1198 +1467,1035 @@
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/category/table/center-table</loc>
+    <loc>https://www.kingletbd.com/category/sofa-bed</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/shelves</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/stand</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/chair</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/lobby</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/dolona-cradle</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/category/corner</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/segun-bed</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/category/table/side-table</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/category/table/reading-table</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.85</priority>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/grain-craft-bed</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
     <image:image>
-      <image:loc>/images/catalog/bed-grain-craft.jpg</image:loc>
+      <image:loc>/storage/objects/products/draft/1796550550463-7b684c0c29d6-ornate-tufted-baroque-wooden-b-800w.webp</image:loc>
+      <image:title>segun bed</image:title>
+      <image:caption>segun bed - Handcrafted from Seasoned Mahogany. ৳28,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/arivan-0626</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>/storage/objects/products/draft/1794907093417-a98e9c3d9dd2-elegant-quilted-sectional-livi-800w.webp</image:loc>
+      <image:title>arivan</image:title>
+      <image:caption>arivan - Handcrafted from Seasoned Mahogany. ৳42,500 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/arivan</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>/storage/objects/products/draft/1794906895246-4152e617ad91-elegant-quilted-sectional-livi-800w.webp</image:loc>
+      <image:title>Arivan</image:title>
+      <image:caption>Arivan - Handcrafted from Seasoned Mahogany. ৳59,500 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/grain-craft-bed-118</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772949229FusT3wfZ.jpg</image:loc>
       <image:title>Grain Craft Bed</image:title>
-      <image:caption>Grain Craft Bed - Handcrafted from Seasoned Mahogany &amp; German Oak Veneer. Price: BDT 48500. 10-Year Timber Warranty.</image:caption>
+      <image:caption>Grain Craft Bed - Handcrafted from Canadian Oak Veneer. ৳34,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/pure-veneer</loc>
+    <loc>https://www.kingletbd.com/product/pure-veneer-117</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/bed-pure-veneer.jpg</image:loc>
-      <image:title>Pure Veneer Bed</image:title>
-      <image:caption>Pure Veneer Bed - Handcrafted from Canadian Oak Veneer &amp; Solid Hardwood Chassis. Price: BDT 42000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772698487Vw30E5Qb.jpg</image:loc>
+      <image:title>Pure Veneer</image:title>
+      <image:caption>Pure Veneer - Handcrafted from Seasoned Mahogany. ৳31,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/woodora-bed</loc>
+    <loc>https://www.kingletbd.com/product/earth-form-bed-116</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/bed-woodora.jpg</image:loc>
-      <image:title>Woodora Bed</image:title>
-      <image:caption>Woodora Bed - Handcrafted from Seasoned Mahogany &amp; German Oak Veneer. Price: BDT 52000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/earth-form-bed</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/bed-earth-form.jpg</image:loc>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772692592knDEHhG2.jpg</image:loc>
       <image:title>Earth Form Bed</image:title>
-      <image:caption>Earth Form Bed - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 46000. 10-Year Timber Warranty.</image:caption>
+      <image:caption>Earth Form Bed - Handcrafted from Canadian Oak Veneer. ৳38,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/sunflora-almira</loc>
+    <loc>https://www.kingletbd.com/product/woodora-bed-115</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/almira-sunflora.jpg</image:loc>
-      <image:title>Sunflora Almira (4-Door)</image:title>
-      <image:caption>Sunflora Almira (4-Door) - Handcrafted from Engineering Processed Wood &amp; Canadian Oak Veneer. Price: BDT 65000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17723451355NJxZFeB.jpeg</image:loc>
+      <image:title>Woodora Bed</image:title>
+      <image:caption>Woodora Bed - Handcrafted from Canadian Oak Veneer. ৳31,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/verona-almirah</loc>
+    <loc>https://www.kingletbd.com/product/urban-nest-sofa-114</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/almira-verona.jpg</image:loc>
-      <image:title>Verona Almirah (3-Door)</image:title>
-      <image:caption>Verona Almirah (3-Door) - Handcrafted from Seasoned Red Oak Veneer &amp; Hardwood. Price: BDT 54000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772268919YCgzW13r.jpg</image:loc>
+      <image:title>Urban Nest Sofa</image:title>
+      <image:caption>Urban Nest Sofa - Handcrafted from Seasoned Mahogany. ৳70,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/crown-mahogany-wardrobe</loc>
+    <loc>https://www.kingletbd.com/product/forestique-l-shaped-sofa-113</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/almira-3door.jpg</image:loc>
-      <image:title>Crown Mahogany &amp; Oak Wardrobe (3-Door)</image:title>
-      <image:caption>Crown Mahogany &amp; Oak Wardrobe (3-Door) - Handcrafted from Seasoned Mahogany &amp; Beveled Crystal Mirror. Price: BDT 58000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772086229nrIVRcPN.jpg</image:loc>
+      <image:title>Forestique L Shaped Sofa</image:title>
+      <image:caption>Forestique L Shaped Sofa - Handcrafted from Chittagong Teak (Segun). ৳85,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/tallinn-dressing-table</loc>
+    <loc>https://www.kingletbd.com/product/silvara-l-shaped-sofa-112</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/dressing-tallinn.jpg</image:loc>
-      <image:title>Tallinn Dressing Table</image:title>
-      <image:caption>Tallinn Dressing Table - Handcrafted from Engineering Processed Wood &amp; Mahogany. Price: BDT 24500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772085120cucYfEh0.jpg</image:loc>
+      <image:title>Silvara L Shaped Sofa</image:title>
+      <image:caption>Silvara L Shaped Sofa - Handcrafted from Seasoned Mahogany. ৳75,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/geneva-dressing-table</loc>
+    <loc>https://www.kingletbd.com/product/signature-plus-model-sofa-111</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/dressing-geneva.jpg</image:loc>
-      <image:title>Geneva Dressing Table</image:title>
-      <image:caption>Geneva Dressing Table - Handcrafted from Seasoned Mahogany Wood. Price: BDT 22000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/opulence-bedside-table</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/dressing-tallinn.png</image:loc>
-      <image:title>Opulence Bedside Table</image:title>
-      <image:caption>Opulence Bedside Table - Handcrafted from Black Plum Wood &amp; Brass Trim. Price: BDT 9500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/royal-orthopedic-mattress</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
       <image:loc>https://www.kingletbd.com/storage/images/OM_17714922900g7EesBr.jpg</image:loc>
-      <image:title>Royal Orthopedic Mattress</image:title>
-      <image:caption>Royal Orthopedic Mattress - Handcrafted from High-Density Rebonded Foam + Pocket Spring. Price: BDT 22500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/urban-nest-sofa</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/sofa-urban-nest.png</image:loc>
-      <image:title>Urban Nest Sofa Set</image:title>
-      <image:caption>Urban Nest Sofa Set - Handcrafted from Solid Gorjon &amp; Seasoned Mahogany Frame. Price: BDT 68000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/forestique-l-shaped-sofa</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/sofa-forestique.png</image:loc>
-      <image:title>Forestique L-Shaped Sofa</image:title>
-      <image:caption>Forestique L-Shaped Sofa - Handcrafted from Treated Seasoned Hardwood. Price: BDT 72000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/silvara-l-shaped-sofa</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/sofa-silvara.png</image:loc>
-      <image:title>Silvara L-Shaped Sofa</image:title>
-      <image:caption>Silvara L-Shaped Sofa - Handcrafted from Black Plum Wood Base &amp; Heavy-Duty Chassis. Price: BDT 75000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/signature-plus-model-sofa</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/sofa-signature.jpg</image:loc>
       <image:title>Signature Plus Model Sofa</image:title>
-      <image:caption>Signature Plus Model Sofa - Handcrafted from Seasoned Mahogany &amp; Gorjon. Price: BDT 62000. 10-Year Timber Warranty.</image:caption>
+      <image:caption>Signature Plus Model Sofa - Handcrafted from Seasoned Mahogany. ৳75,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/royal-victoria-living-suite</loc>
+    <loc>https://www.kingletbd.com/product/rawline-model-bed-cum-sofa-110</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/sofa-royal.png</image:loc>
-      <image:title>Royal Victoria Living Suite</image:title>
-      <image:caption>Royal Victoria Living Suite - Handcrafted from Seasoned Mahogany &amp; Hand-Carved Ornaments. Price: BDT 85000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771397467InkYWc4A.jpg</image:loc>
+      <image:title>Rawline Model Bed Cum Sofa</image:title>
+      <image:caption>Rawline Model Bed Cum Sofa - Handcrafted from Chittagong Teak (Segun). ৳75,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/rawline-model-bed-cum-sofa</loc>
+    <loc>https://www.kingletbd.com/product/sunflora-almira-109</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/sofa-rawline.jpg</image:loc>
-      <image:title>Rawline Model Bed-cum-Sofa</image:title>
-      <image:caption>Rawline Model Bed-cum-Sofa - Handcrafted from Engineering Processed Wood &amp; Steel Folding Mechanism. Price: BDT 38500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771316119KnRizeQ9.jpg</image:loc>
+      <image:title>Sunflora Almira</image:title>
+      <image:caption>Sunflora Almira - Handcrafted from Canadian Oak Veneer. ৳29,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/kyoto-rocking-chair</loc>
+    <loc>https://www.kingletbd.com/product/linea-model-sofa-108</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/sofa-forestique.png</image:loc>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771227851hoW3C41U.jpg</image:loc>
+      <image:title>Linea Model Sofa</image:title>
+      <image:caption>Linea Model Sofa - Handcrafted from Seasoned Mahogany. ৳65,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/vivid-core-godi-sofa-107</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17712236852QwVwAlj.jpg</image:loc>
+      <image:title>Vivid Core Godi Sofa</image:title>
+      <image:caption>Vivid Core Godi Sofa - Handcrafted from Seasoned Mahogany. ৳85,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/forma-model-sofa-106</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771134837YwvlGKpa.jpg</image:loc>
+      <image:title>Forma Model Sofa</image:title>
+      <image:caption>Forma Model Sofa - Handcrafted from Seasoned Mahogany. ৳75,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/tallinn-dressing-table-105</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17704446482XGYG1dD.jpg</image:loc>
+      <image:title>Tallinn Dressing Table</image:title>
+      <image:caption>Tallinn Dressing Table - Handcrafted from Canadian Oak Veneer. ৳20,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/verona-almirah-104</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1770285439Dh9coGfC.jpg</image:loc>
+      <image:title>Verona Almirah</image:title>
+      <image:caption>Verona Almirah - Handcrafted from Canadian Oak Veneer. ৳28,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/geneva-dressing-table-103</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17702752001gWoFigE.jpg</image:loc>
+      <image:title>Geneva dressing table</image:title>
+      <image:caption>Geneva dressing table - Handcrafted from Canadian Oak Veneer. ৳20,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/dubrovnik-almirah-102</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1770271478MmuvN7mI.jpg</image:loc>
+      <image:title>Dubrovnik Almirah</image:title>
+      <image:caption>Dubrovnik Almirah - Handcrafted from Canadian Oak Veneer. ৳45,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/valencia-almirah-101</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1770104997fyqd3SvR.jpg</image:loc>
+      <image:title>Valencia Almirah</image:title>
+      <image:caption>Valencia Almirah - Handcrafted from Canadian Oak Veneer. ৳44,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/monaco-dressing-table-100</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1770100915QtD6Sif7.jpg</image:loc>
+      <image:title>Monaco Dressing Table</image:title>
+      <image:caption>Monaco Dressing Table - Handcrafted from Canadian Oak Veneer. ৳22,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/kyoto-rocking-chair-99</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1770013778auszFqGp.jpg</image:loc>
       <image:title>Kyoto Rocking Chair</image:title>
-      <image:caption>Kyoto Rocking Chair - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 18500. 10-Year Timber Warranty.</image:caption>
+      <image:caption>Kyoto Rocking Chair - Handcrafted from Chittagong Teak (Segun). ৳23,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/andromeda-center-table</loc>
+    <loc>https://www.kingletbd.com/product/andromeda-center-table-98</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/dining-elite.png</image:loc>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1770012442Jpz4Q8C0.jpg</image:loc>
       <image:title>Andromeda Center Table</image:title>
-      <image:caption>Andromeda Center Table - Handcrafted from Seasoned Mahogany with 10mm Tempered Glass Top. Price: BDT 16500. 10-Year Timber Warranty.</image:caption>
+      <image:caption>Andromeda Center Table - Handcrafted from Canadian Oak Veneer. ৳23,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/celeste-center-table</loc>
+    <loc>https://www.kingletbd.com/product/celeste-center-table-97</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/dining-imperial.png</image:loc>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769844851pSxZt8pH.jpg</image:loc>
       <image:title>Celeste Center Table</image:title>
-      <image:caption>Celeste Center Table - Handcrafted from Canadian Oak Veneer Timber. Price: BDT 15000. 10-Year Timber Warranty.</image:caption>
+      <image:caption>Celeste Center Table - Handcrafted from Canadian Oak Veneer. ৳25,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/willow-shoe-rack</loc>
+    <loc>https://www.kingletbd.com/product/nebula-center-table-96</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1770285439Dh9coGfC.jpg</image:loc>
-      <image:title>Willow Modern Shoe Rack</image:title>
-      <image:caption>Willow Modern Shoe Rack - Handcrafted from Seasoned Mahogany &amp; Louvered Front Doors. Price: BDT 17500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/fern-wood-dolona</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17702752001gWoFigE.jpg</image:loc>
-      <image:title>Fern Wood Dolona (Swing Cradle)</image:title>
-      <image:caption>Fern Wood Dolona (Swing Cradle) - Handcrafted from Black Plum Wood &amp; Heavy Brass Chains. Price: BDT 28000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/elite-form-dining-set</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/dining-elite.png</image:loc>
-      <image:title>Elite Form Dining Set (6-Seater)</image:title>
-      <image:caption>Elite Form Dining Set (6-Seater) - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood Table &amp; 6 Chairs. Price: BDT 68500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/grand-alelier-dining-set</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/dining-imperial.png</image:loc>
-      <image:title>Grand Atelier Dining Set (8-Seater)</image:title>
-      <image:caption>Grand Atelier Dining Set (8-Seater) - Handcrafted from Seasoned Mahogany &amp; Italian Marble Top. Price: BDT 95000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/amber-root-showcase</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769844851pSxZt8pH.jpg</image:loc>
-      <image:title>Amber Root Crockery Showcase</image:title>
-      <image:caption>Amber Root Crockery Showcase - Handcrafted from Canadian Oak Veneer Frame &amp; Crystal Clear Glass. Price: BDT 48000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/cedar-bloom-showcase</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
       <image:loc>https://www.kingletbd.com/storage/images/OM_1769843372ZBvJSuNT.jpg</image:loc>
-      <image:title>Cedar Bloom Dinner Wagon</image:title>
-      <image:caption>Cedar Bloom Dinner Wagon - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood Inlay. Price: BDT 36000. 10-Year Timber Warranty.</image:caption>
+      <image:title>Nebula Center Table</image:title>
+      <image:caption>Nebula Center Table - Handcrafted from Canadian Oak Veneer. ৳20,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/kids-bunk-bed-junior</loc>
+    <loc>https://www.kingletbd.com/product/opulence-bedside-table-95</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769840719XJew9ifE.jpg</image:loc>
+      <image:title>Opulence Bedside Table</image:title>
+      <image:caption>Opulence Bedside Table - Handcrafted from Seasoned Mahogany. ৳25,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/royal-edge-bed-94</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769667776sEN9ABKf.jpg</image:loc>
+      <image:title>Royal Edge Bed</image:title>
+      <image:caption>Royal Edge Bed - Handcrafted from Canadian Oak Veneer. ৳45,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/elite-form-dining-set-93</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769666317zxRJ9Y9T.jpg</image:loc>
+      <image:title>Elite Form Dining Set</image:title>
+      <image:caption>Elite Form Dining Set - Handcrafted from Seasoned Mahogany. ৳81,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/grand-alelier-dining-set-92</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17695875501xjw1dYV.jpg</image:loc>
+      <image:title>Grand Alelier Dining Set</image:title>
+      <image:caption>Grand Alelier Dining Set - Handcrafted from Seasoned Mahogany. ৳80,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/amber-root-showcase-91</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769494384Fqr2Kqm0.jpg</image:loc>
+      <image:title>Amber Root Showcase</image:title>
+      <image:caption>Amber Root Showcase - Handcrafted from Canadian Oak Veneer. ৳45,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/venice-corner-90</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769492683HSjFyP5x.jpg</image:loc>
+      <image:title>Venice Corner</image:title>
+      <image:caption>Venice Corner - Handcrafted from Canadian Oak Veneer. ৳32,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/cedar-bloom-showcase-88</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769407692nrNjk2xN.jpg</image:loc>
+      <image:title>Cedar Bloom Showcase</image:title>
+      <image:caption>Cedar Bloom Showcase - Handcrafted from Canadian Oak Veneer. ৳57,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/fern-wood-dolona-87</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17692473673Bg8jCZd.jpg</image:loc>
+      <image:title>Fern Wood Dolona</image:title>
+      <image:caption>Fern Wood Dolona - Handcrafted from Seasoned Mahogany. ৳50,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/willow-shoe-rack-86</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769240613IPIU8K46.jpg</image:loc>
+      <image:title>Willow Shoe Rack</image:title>
+      <image:caption>Willow Shoe Rack - Handcrafted from Canadian Oak Veneer. ৳22,500 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/olive-grove-shoe-rack-85</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17692395222sxKn1TB.jpg</image:loc>
+      <image:title>Olive Grove Shoe Rack</image:title>
+      <image:caption>Olive Grove Shoe Rack - Handcrafted from Canadian Oak Veneer. ৳25,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/eclipse-wardrupe-84</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769237672yxnyKDvT.jpg</image:loc>
+      <image:title>Eclipse Wardrupe</image:title>
+      <image:caption>Eclipse Wardrupe - Handcrafted from Canadian Oak Veneer. ৳22,500 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/helios-reading-table-83</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769073381Kee4I1Pr.jpg</image:loc>
+      <image:title>Helios Reading Table</image:title>
+      <image:caption>Helios Reading Table - Handcrafted from Canadian Oak Veneer. ৳20,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/atlas-reading-table-82</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769071244tBwo4bdb.jpg</image:loc>
+      <image:title>Atlas Reading Table</image:title>
+      <image:caption>Atlas Reading Table - Handcrafted from Canadian Oak Veneer. ৳32,500 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/sovereign-tv-cabinet-81</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1769069755x1A1vnQv.jpg</image:loc>
+      <image:title>Sovereign TV Cabinet</image:title>
+      <image:caption>Sovereign TV Cabinet - Handcrafted from Canadian Oak Veneer. ৳37,500 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/khaimah-dressing-table-80</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1768628011iym3yxum.webp</image:loc>
+      <image:title>Khaimah Dressing Table</image:title>
+      <image:caption>Khaimah Dressing Table - Handcrafted from Canadian Oak Veneer. ৳37,500 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/aden-dressing-table-79</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1768464572Ks2YhVvI.webp</image:loc>
+      <image:title>Aden Dressing Table</image:title>
+      <image:caption>Aden Dressing Table - Handcrafted from Canadian Oak Veneer. ৳35,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/rajani-dressing-table-78</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1768461234LxSOIPj3.webp</image:loc>
+      <image:title>Rajani Dressing Table</image:title>
+      <image:caption>Rajani Dressing Table - Handcrafted from Canadian Oak Veneer. ৳37,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/sana-a-dressing-table-77</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17684582388FcqfcMn.webp</image:loc>
+      <image:title>Sana\&apos;a Dressing Table</image:title>
+      <image:caption>Sana\&apos;a Dressing Table - Handcrafted from Canadian Oak Veneer. ৳35,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/baku-dressing-table-76</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1768455498peWXLWAj.webp</image:loc>
+      <image:title>Baku Dressing Table</image:title>
+      <image:caption>Baku Dressing Table - Handcrafted from Canadian Oak Veneer. ৳20,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/incheon-dressing-table-75</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1770269776WA0YRrpE.jpg</image:loc>
+      <image:title>Incheon Dressing Table</image:title>
+      <image:caption>Incheon Dressing Table - Handcrafted from Canadian Oak Veneer. ৳20,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/male-bed-74</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772518674a5pBQq8Y.jpg</image:loc>
+      <image:title>Male Bed</image:title>
+      <image:caption>Male Bed - Handcrafted from Canadian Oak Veneer. ৳31,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/galle-bed-73</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772605297NTGBEaob.jpg</image:loc>
+      <image:title>Galle Bed</image:title>
+      <image:caption>Galle Bed - Handcrafted from Canadian Oak Veneer. ৳31,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/lamu-bed-72</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772518151tpXoE2ne.jpg</image:loc>
+      <image:title>Lamu Bed</image:title>
+      <image:caption>Lamu Bed - Handcrafted from Canadian Oak Veneer. ৳44,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/arusha-bed-71</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772517732Gb0qua8Y.jpg</image:loc>
+      <image:title>Arusha Bed</image:title>
+      <image:caption>Arusha Bed - Handcrafted from Canadian Oak Veneer. ৳48,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/moshi-bed-70</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17725171519z1wyivu.jpg</image:loc>
+      <image:title>Moshi Bed</image:title>
+      <image:caption>Moshi Bed - Handcrafted from Canadian Oak Veneer. ৳48,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/nakshi-bed-69</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772516584LhGnEaZg.jpg</image:loc>
+      <image:title>Nakshi Bed</image:title>
+      <image:caption>Nakshi Bed - Handcrafted from Canadian Oak Veneer. ৳45,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/cali-slim-bed-68</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1770098313aHijLZ46.jpg</image:loc>
+      <image:title>Cali Slim Bed</image:title>
+      <image:caption>Cali Slim Bed - Handcrafted from Canadian Oak Veneer. ৳45,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/elegant-bed-67</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772605478r0KzjBaZ.jpg</image:loc>
+      <image:title>Elegant Bed</image:title>
+      <image:caption>Elegant Bed - Handcrafted from Canadian Oak Veneer. ৳31,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/signature-bed-66</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772345792MumEHEja.jpg</image:loc>
+      <image:title>Signature Bed</image:title>
+      <image:caption>Signature Bed - Handcrafted from Canadian Oak Veneer. ৳60,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/kanso-bed-65</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772345986Dzq9zPkj.jpg</image:loc>
+      <image:title>Kanso Bed</image:title>
+      <image:caption>Kanso Bed - Handcrafted from Canadian Oak Veneer. ৳65,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/monal-bed-64</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_177251608919xNCqjy.jpg</image:loc>
+      <image:title>Monal Bed</image:title>
+      <image:caption>Monal Bed - Handcrafted from Canadian Oak Veneer. ৳30,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/punama-bed-63</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1772343704O3tYTixj.jpg</image:loc>
+      <image:title>Punama Bed</image:title>
+      <image:caption>Punama Bed - Handcrafted from Canadian Oak Veneer. ৳30,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/sofia-almirah-62</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1767078769EIWtHIXL.webp</image:loc>
+      <image:title>Sofia Almirah</image:title>
+      <image:caption>Sofia Almirah - Handcrafted from Canadian Oak Veneer. ৳85,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/novi-almirah-61</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1766993339fT7tG7Ep.webp</image:loc>
+      <image:title>Novi Almirah</image:title>
+      <image:caption>Novi Almirah - Handcrafted from Canadian Oak Veneer. ৳42,000 BDT. 10-Year Timber Warranty.</image:caption>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://www.kingletbd.com/product/mostar-almirah-60</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
     <image:image>
       <image:loc>https://www.kingletbd.com/storage/images/OM_17713953776wfUquh8.jpg</image:loc>
-      <image:title>Junior Explorer Bunk Bed</image:title>
-      <image:caption>Junior Explorer Bunk Bed - Handcrafted from Solid Seasoned Hardwood &amp; Non-Toxic Paint. Price: BDT 45000. 10-Year Timber Warranty.</image:caption>
+      <image:title>Mostar Almirah</image:title>
+      <image:caption>Mostar Almirah - Handcrafted from Canadian Oak Veneer. ৳28,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/helios-reading-table</loc>
+    <loc>https://www.kingletbd.com/product/kosice-mirror-almirah-59</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769667776sEN9ABKf.jpg</image:loc>
-      <image:title>Helios Study Table &amp; Bookshelf</image:title>
-      <image:caption>Helios Study Table &amp; Bookshelf - Handcrafted from Engineering Processed Wood &amp; Mahogany Shelving. Price: BDT 19500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1773040224TnV7xnAU.jpg</image:loc>
+      <image:title>Kosice Mirror Almirah</image:title>
+      <image:caption>Kosice Mirror Almirah - Handcrafted from Canadian Oak Veneer. ৳85,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/chefs-island-kitchen-cart</loc>
+    <loc>https://www.kingletbd.com/product/dijon-almirah-58</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771397467InkYWc4A.jpg</image:loc>
-      <image:title>Chefs Island Kitchen Cart</image:title>
-      <image:caption>Chefs Island Kitchen Cart - Handcrafted from Waterproof Marine Ply &amp; Canadian Oak Veneer Top. Price: BDT 32000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_176698712974BCxrSh.webp</image:loc>
+      <image:title>Dijon Almirah</image:title>
+      <image:caption>Dijon Almirah - Handcrafted from Canadian Oak Veneer. ৳56,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/solid-wooden-door-burma</loc>
+    <loc>https://www.kingletbd.com/product/luxor-mirror-almira-57</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771227851hoW3C41U.jpg</image:loc>
-      <image:title>Royal Carved Mahogany Main Door</image:title>
-      <image:caption>Royal Carved Mahogany Main Door - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 28500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1773040090s2bd8dYb.jpg</image:loc>
+      <image:title>Luxor Mirror Almira</image:title>
+      <image:caption>Luxor Mirror Almira - Handcrafted from Canadian Oak Veneer. ৳65,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/solid-wooden-double-leaf-door</loc>
+    <loc>https://www.kingletbd.com/product/petra-mirror-almirah-56</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17712236852QwVwAlj.jpg</image:loc>
-      <image:title>Contemporary Engineered Double Door</image:title>
-      <image:caption>Contemporary Engineered Double Door - Handcrafted from Engineering Processed Wood with German Oak Veneer. Price: BDT 49000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1766473490wvZ3lAXG.webp</image:loc>
+      <image:title>Petra Mirror Almirah</image:title>
+      <image:caption>Petra Mirror Almirah - Handcrafted from Canadian Oak Veneer. ৳42,500 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/executive-director-desk</loc>
+    <loc>https://www.kingletbd.com/product/jadevine-dining-set-55</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17695875501xjw1dYV.jpg</image:loc>
-      <image:title>Executive Director Desk &amp; Credenza</image:title>
-      <image:caption>Executive Director Desk &amp; Credenza - Handcrafted from Black Plum Wood &amp; Canadian Oak Veneer. Price: BDT 58000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1766388221RHGYfvEk.webp</image:loc>
+      <image:title>Jadevine Dining Set</image:title>
+      <image:caption>Jadevine Dining Set - Handcrafted from Chittagong Teak (Segun). ৳60,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/office-chairs-ergonomic</loc>
+    <loc>https://www.kingletbd.com/product/prabhat-dining-set-54</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771134837YwvlGKpa.jpg</image:loc>
-      <image:title>Ergo-Comfort High Back Office Chair</image:title>
-      <image:caption>Ergo-Comfort High Back Office Chair - Handcrafted from Nylon Fiberglass Frame &amp; Class 4 Gas Lift. Price: BDT 16500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17663876964VvzSVIZ.webp</image:loc>
+      <image:title>Prabhat Dining Set</image:title>
+      <image:caption>Prabhat Dining Set - Handcrafted from Seasoned Mahogany. ৳60,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/sovereign-tv-cabinet</loc>
+    <loc>https://www.kingletbd.com/product/cosmos-dining-set-53</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1770100915QtD6Sif7.jpg</image:loc>
-      <image:title>Sovereign TV Cabinet &amp; Entertainment Unit</image:title>
-      <image:caption>Sovereign TV Cabinet &amp; Entertainment Unit - Handcrafted from Seasoned Mahogany &amp; Tempered Glass. Price: BDT 29500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1766385877l5UYsQEC.webp</image:loc>
+      <image:title>Cosmos Dining Set</image:title>
+      <image:caption>Cosmos Dining Set - Handcrafted from Seasoned Mahogany. ৳60,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/atlas-reading-table</loc>
+    <loc>https://www.kingletbd.com/product/milano-marble-top-dining-set-6-1--52</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769666317zxRJ9Y9T.jpg</image:loc>
-      <image:title>Atlas Modern Reading Table</image:title>
-      <image:caption>Atlas Modern Reading Table - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 18500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17662262960Ms0HVCp.webp</image:loc>
+      <image:title>Milano Marble Top Dining Set (6+1)</image:title>
+      <image:caption>Milano Marble Top Dining Set (6+1) - Handcrafted from Seasoned Mahogany. ৳83,750 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/royal-bridal-bedroom-suite</loc>
+    <loc>https://www.kingletbd.com/product/ravi-dining-set-6-1--51</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/bed-woodora.jpg</image:loc>
-      <image:title>Royal Mahogany Master Bedroom Suite Combo</image:title>
-      <image:caption>Royal Mahogany Master Bedroom Suite Combo - Handcrafted from 100% Seasoned Mahogany &amp; German Oak Veneer. Price: BDT 135000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1766225490IbrtRr6w.webp</image:loc>
+      <image:title>Ravi Dining Set (6+1)</image:title>
+      <image:caption>Ravi Dining Set (6+1) - Handcrafted from Seasoned Mahogany. ৳33,750 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/imperial-sliding-wardrobe</loc>
+    <loc>https://www.kingletbd.com/product/bentick-dining-set-6-1--50</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/almira-verona.jpg</image:loc>
-      <image:title>Imperial 4-Door Sliding Oak Wardrobe</image:title>
-      <image:caption>Imperial 4-Door Sliding Oak Wardrobe - Handcrafted from Seasoned Mahogany &amp; Marine Plywood. Price: BDT 72000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1766224059bskXalid.webp</image:loc>
+      <image:title>Bentick Dining Set (6+1)</image:title>
+      <image:caption>Bentick Dining Set (6+1) - Handcrafted from Seasoned Mahogany. ৳41,250 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/nordic-chest-of-drawers</loc>
+    <loc>https://www.kingletbd.com/product/puffin-dining-set-6-1--49</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769843372ZBvJSuNT.jpg</image:loc>
-      <image:title>Nordic 5-Drawer Solid Mahogany Chest</image:title>
-      <image:caption>Nordic 5-Drawer Solid Mahogany Chest - Handcrafted from Seasoned Mahogany. Price: BDT 31000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1766216536FCOkePpE.webp</image:loc>
+      <image:title>Puffin Dining Set (6+1)</image:title>
+      <image:caption>Puffin Dining Set (6+1) - Handcrafted from Seasoned Mahogany. ৳50,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/royal-mahogany-divan</loc>
+    <loc>https://www.kingletbd.com/product/hames-dining-set-6-1--48</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/sofa-royal.png</image:loc>
-      <image:title>Royal Mahogany Traditional Carved Divan</image:title>
-      <image:caption>Royal Mahogany Traditional Carved Divan - Handcrafted from Seasoned Mahogany &amp; Turkish Velvet Upholstery. Price: BDT 38500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1766215340miia5XSm.webp</image:loc>
+      <image:title>Hames Dining Set (6+1)</image:title>
+      <image:caption>Hames Dining Set (6+1) - Handcrafted from Seasoned Mahogany. ৳31,250 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/nordic-mahogany-tv-console</loc>
+    <loc>https://www.kingletbd.com/product/pitta-marble-top-dining-6-1--47</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1770100915QtD6Sif7.jpg</image:loc>
-      <image:title>Nordic Minimalist Mahogany TV Console</image:title>
-      <image:caption>Nordic Minimalist Mahogany TV Console - Handcrafted from German Oak Veneer &amp; Fluted Glass. Price: BDT 29500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1766213777tlZWvxoQ.webp</image:loc>
+      <image:title>Pitta Marble Top Dining (6+1)</image:title>
+      <image:caption>Pitta Marble Top Dining (6+1) - Handcrafted from Chittagong Teak (Segun). ৳100,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/celeste-nesting-coffee-table</loc>
+    <loc>https://www.kingletbd.com/product/trogon-marbel-top-dining-6-1--46</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/dining-imperial.png</image:loc>
-      <image:title>Celeste Marble Nesting Coffee Table Duo</image:title>
-      <image:caption>Celeste Marble Nesting Coffee Table Duo - Handcrafted from Imported Italian Marble &amp; Black Plum Wood Legs. Price: BDT 18500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771744229EaZPe16Q.jpg</image:loc>
+      <image:title>Trogon Marbel Top Dining (6+1)</image:title>
+      <image:caption>Trogon Marbel Top Dining (6+1) - Handcrafted from Seasoned Mahogany. ৳81,250 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/boho-mahogany-hanging-couch</loc>
+    <loc>https://www.kingletbd.com/product/monte-marble-top-dining-6-1--45</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17702752001gWoFigE.jpg</image:loc>
-      <image:title>Boho Veranda Mahogany Hanging Couch</image:title>
-      <image:caption>Boho Veranda Mahogany Hanging Couch - Handcrafted from Black Plum Wood &amp; Industrial Steel Shackles. Price: BDT 34000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771744990FCAztBlw.jpg</image:loc>
+      <image:title>Monte Marble Top Dining (6+1)</image:title>
+      <image:caption>Monte Marble Top Dining (6+1) - Handcrafted from Chittagong Teak (Segun). ৳83,750 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/imperial-mahogany-dining-chairs</loc>
+    <loc>https://www.kingletbd.com/product/zuka-model-dining-set-6-1--44</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/dining-elite.png</image:loc>
-      <image:title>Imperial Mahogany Dining Chairs (Set of 2)</image:title>
-      <image:caption>Imperial Mahogany Dining Chairs (Set of 2) - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 19500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17702759036UqeYd5R.jpg</image:loc>
+      <image:title>Zuka Model Dining Set (6+1)</image:title>
+      <image:caption>Zuka Model Dining Set (6+1) - Handcrafted from Chittagong Teak (Segun). ৳110,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/aristocrat-mahogany-tea-trolley</loc>
+    <loc>https://www.kingletbd.com/product/gobi-model-diven-43</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769843372ZBvJSuNT.jpg</image:loc>
-      <image:title>Aristocrat Seasoned Mahogany 2-Tier Tea Trolley</image:title>
-      <image:caption>Aristocrat Seasoned Mahogany 2-Tier Tea Trolley - Handcrafted from Seasoned Mahogany &amp; Brass Castor Wheels. Price: BDT 16500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771135640MDV3FLTx.jpg</image:loc>
+      <image:title>Gobi Model Diven</image:title>
+      <image:caption>Gobi Model Diven - Handcrafted from Seasoned Mahogany. ৳21,250 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/amber-root-mini-cabinet</loc>
+    <loc>https://www.kingletbd.com/product/sinai-model-bed-cum-sofa-42</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769844851pSxZt8pH.jpg</image:loc>
-      <image:title>Amber Root Mini Crockery Cabinet &amp; Wine Bar</image:title>
-      <image:caption>Amber Root Mini Crockery Cabinet &amp; Wine Bar - Handcrafted from Seasoned Mahogany &amp; Tempered Glass Doors. Price: BDT 24500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771482156VHBwjSKu.jpg</image:loc>
+      <image:title>Sinai Model Bed Cum Sofa</image:title>
+      <image:caption>Sinai Model Bed Cum Sofa - Handcrafted from Seasoned Mahogany. ৳50,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/ergo-comfort-study-chair</loc>
+    <loc>https://www.kingletbd.com/product/arivan-model-sofa-41</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771134837YwvlGKpa.jpg</image:loc>
-      <image:title>Ergo-Comfort Student Study Chair</image:title>
-      <image:caption>Ergo-Comfort Student Study Chair - Handcrafted from Heavy-Duty Polypropylene &amp; Mahogany Base. Price: BDT 8500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1765633488964w8EhP.png</image:loc>
+      <image:title>Arivan Model Sofa</image:title>
+      <image:caption>Arivan Model Sofa - Handcrafted from Seasoned Mahogany. ৳43,750 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/helios-computer-table</loc>
+    <loc>https://www.kingletbd.com/product/bursa-model-victoria-bed-cum-sofa-40</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769667776sEN9ABKf.jpg</image:loc>
-      <image:title>Helios Compact PC Workstation &amp; Gaming Desk</image:title>
-      <image:caption>Helios Compact PC Workstation &amp; Gaming Desk - Handcrafted from Seasoned Mahogany &amp; Anti-Scratch Laminate. Price: BDT 17500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17714892465JDQTjnq.jpg</image:loc>
+      <image:title>Bursa Model Victoria Bed Cum Sofa</image:title>
+      <image:caption>Bursa Model Victoria Bed Cum Sofa - Handcrafted from Seasoned Mahogany. ৳70,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/atelier-modular-kitchen</loc>
+    <loc>https://www.kingletbd.com/product/irish-model-sofa-39</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/showcase/kitchen-solution.webp</image:loc>
-      <image:title>Atelier Italian Gloss L-Shaped Modular Kitchen</image:title>
-      <image:caption>Atelier Italian Gloss L-Shaped Modular Kitchen - Handcrafted from Boiling Waterproof Marine Grade HDHMR &amp; German Oak Veneer. Price: BDT 185000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771827250R5Ja9jlW.jpg</image:loc>
+      <image:title>Irish Model Sofa</image:title>
+      <image:caption>Irish Model Sofa - Handcrafted from Seasoned Mahogany. ৳68,750 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/engineered-wooden-door-acoustic</loc>
+    <loc>https://www.kingletbd.com/product/salvia-model-sofa-38</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17712236852QwVwAlj.jpg</image:loc>
-      <image:title>Acoustic Engineered Mahogany Apartment Door</image:title>
-      <image:caption>Acoustic Engineered Mahogany Apartment Door - Handcrafted from Engineered Solid Core with Seasoned Mahogany Skin. Price: BDT 22500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771393420YL6tAgtt.jpg</image:loc>
+      <image:title>Salvia Model Sofa</image:title>
+      <image:caption>Salvia Model Sofa - Handcrafted from Seasoned Mahogany. ৳50,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/plain-veneered-flush-door</loc>
+    <loc>https://www.kingletbd.com/product/karakum-model-sofa-37</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771227851hoW3C41U.jpg</image:loc>
-      <image:title>Modern Mahogany Plain Veneered Flush Door</image:title>
-      <image:caption>Modern Mahogany Plain Veneered Flush Door - Handcrafted from Engineering Processed Wood with German Oak Veneer. Price: BDT 14500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771392842S1fXRKg7.jpg</image:loc>
+      <image:title>Karakum Model Sofa</image:title>
+      <image:caption>Karakum Model Sofa - Handcrafted from Chittagong Teak (Segun). ৳81,250 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/solid-mahogany-door-frame</loc>
+    <loc>https://www.kingletbd.com/product/nefud-model-sofa-36</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771227851hoW3C41U.jpg</image:loc>
-      <image:title>Solid Chittagong Black Plum Wood Chowkath (10x4 Frame)</image:title>
-      <image:caption>Solid Chittagong Black Plum Wood Chowkath (10x4 Frame) - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 12500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_17713924275lGMKywY.jpg</image:loc>
+      <image:title>Nefud Model Sofa</image:title>
+      <image:caption>Nefud Model Sofa - Handcrafted from Seasoned Mahogany. ৳65,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/executive-boardroom-conference-table</loc>
+    <loc>https://www.kingletbd.com/product/maple-model-sofa-35</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/showcase/office-furniture.webp</image:loc>
-      <image:title>Executive 12-Seater Boardroom Conference Table</image:title>
-      <image:caption>Executive 12-Seater Boardroom Conference Table - Handcrafted from Seasoned Mahogany Chassis with Canadian Oak Veneer Top. Price: BDT 85000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771392987VzxTbx0q.jpg</image:loc>
+      <image:title>Maple  Model Sofa</image:title>
+      <image:caption>Maple  Model Sofa - Handcrafted from Seasoned Mahogany. ৳65,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/director-mahogany-file-cabinet</loc>
+    <loc>https://www.kingletbd.com/product/passion-l-shaped-sofa-34</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17695875501xjw1dYV.jpg</image:loc>
-      <image:title>Director 4-Drawer Seasoned Mahogany File Cabinet</image:title>
-      <image:caption>Director 4-Drawer Seasoned Mahogany File Cabinet - Handcrafted from Engineering Processed Wood &amp; Telescopic Rails. Price: BDT 27500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771136208JtUe9MBe.jpg</image:loc>
+      <image:title>Passion L Shaped Sofa</image:title>
+      <image:caption>Passion L Shaped Sofa - Handcrafted from Chittagong Teak (Segun). ৳56,500 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/opulence-mahogany-side-table</loc>
+    <loc>https://www.kingletbd.com/product/infinity-l-shaped-sofa-33</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/catalog/dressing-tallinn.png</image:loc>
-      <image:title>Opulence Mahogany Bedside &amp; Sofa Side Table</image:title>
-      <image:caption>Opulence Mahogany Bedside &amp; Sofa Side Table - Handcrafted from Seasoned Mahogany Timber. Price: BDT 11500. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771221681IUqbndCR.jpg</image:loc>
+      <image:title>Infinity L Shaped Sofa</image:title>
+      <image:caption>Infinity L Shaped Sofa - Handcrafted from Seasoned Mahogany. ৳68,750 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/turnkey-luxury-penthouse-interior</loc>
+    <loc>https://www.kingletbd.com/product/tarkis-model-l-shaped-sofa-30</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/showcase/interior-solution.png</image:loc>
-      <image:title>Turnkey Luxury Penthouse Interior Solution</image:title>
-      <image:caption>Turnkey Luxury Penthouse Interior Solution - Handcrafted from Canadian Oak Veneer &amp; Italian Marble Fitout. Price: BDT 450000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771827492j9xgbAR8.jpg</image:loc>
+      <image:title>Tarkis Model L Shaped Sofa</image:title>
+      <image:caption>Tarkis Model L Shaped Sofa - Handcrafted from Seasoned Mahogany. ৳48,750 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.kingletbd.com/product/corporate-executive-office-interior</loc>
+    <loc>https://www.kingletbd.com/product/arivan-model-l-shaped-sofa-28</loc>
     <lastmod>2026-12-20</lastmod>
     <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
     <image:image>
-      <image:loc>/images/showcase/office-furniture.webp</image:loc>
-      <image:title>Corporate Executive Office Interior Fitout</image:title>
-      <image:caption>Corporate Executive Office Interior Fitout - Handcrafted from German Oak Veneer Paneling &amp; Aluminum Partitions. Price: BDT 350000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/oxford-mahogany-bedroom-reading-table</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769666317zxRJ9Y9T.jpg</image:loc>
-      <image:title>Oxford Seasoned Mahogany Bedroom Reading Table with Bookshelf</image:title>
-      <image:caption>Oxford Seasoned Mahogany Bedroom Reading Table with Bookshelf - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 24500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/cambridge-minimalist-mahogany-study-desk</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769667776sEN9ABKf.jpg</image:loc>
-      <image:title>Cambridge Minimalist Mahogany Study &amp; Laptop Desk</image:title>
-      <image:caption>Cambridge Minimalist Mahogany Study &amp; Laptop Desk - Handcrafted from Seasoned Mahogany &amp; Canadian Oak Veneer. Price: BDT 19500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/grand-imperial-mahogany-bridal-suite</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/bed-grain-craft.jpg</image:loc>
-      <image:title>Grand Imperial Mahogany Bridal Bedroom Suite (5-Piece Combo)</image:title>
-      <image:caption>Grand Imperial Mahogany Bridal Bedroom Suite (5-Piece Combo) - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 185000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/scandinavian-minimalist-oak-bedroom-suite</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/bed-pure-veneer.jpg</image:loc>
-      <image:title>Scandinavian Minimalist Natural Oak Bedroom Suite</image:title>
-      <image:caption>Scandinavian Minimalist Natural Oak Bedroom Suite - Handcrafted from Black Plum Wood Frame &amp; German Oak Veneer. Price: BDT 148000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/sovereign-4door-mirror-mahogany-wardrobe</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/almira-verona.jpg</image:loc>
-      <image:title>Sovereign 4-Door Mirror Mahogany Wardrobe with Internal Locker</image:title>
-      <image:caption>Sovereign 4-Door Mirror Mahogany Wardrobe with Internal Locker - Handcrafted from Canadian Oak Veneer &amp; Marine Ply Core. Price: BDT 82000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/elegance-5drawer-mahogany-tallboy-chest</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769843372ZBvJSuNT.jpg</image:loc>
-      <image:title>Elegance 5-Drawer Seasoned Mahogany Tallboy Chest</image:title>
-      <image:caption>Elegance 5-Drawer Seasoned Mahogany Tallboy Chest - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 28500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/heritage-fluted-mahogany-bedside-nightstand</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/dressing-tallinn.png</image:loc>
-      <image:title>Heritage Fluted Mahogany Bedside Nightstand</image:title>
-      <image:caption>Heritage Fluted Mahogany Bedside Nightstand - Handcrafted from Seasoned Mahogany Timber. Price: BDT 12500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/cloudcomfort-hybrid-pocket-spring-king-mattress</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17714922900g7EesBr.jpg</image:loc>
-      <image:title>CloudComfort Hybrid Pocket Spring King Mattress</image:title>
-      <image:caption>CloudComfort Hybrid Pocket Spring King Mattress - Handcrafted from Zero Motion Transfer Pocket Spring &amp; Cooling Gel Memory Foam. Price: BDT 38500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/verona-solid-mahogany-file-rack</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17695875501xjw1dYV.jpg</image:loc>
-      <image:title>Verona Multi-Tier Seasoned Mahogany File &amp; Display Rack</image:title>
-      <image:caption>Verona Multi-Tier Seasoned Mahogany File &amp; Display Rack - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 21500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/contemporary-5shelf-mahogany-file-rack</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769667776sEN9ABKf.jpg</image:loc>
-      <image:title>Contemporary 5-Shelf Home Office Mahogany File Rack</image:title>
-      <image:caption>Contemporary 5-Shelf Home Office Mahogany File Rack - Handcrafted from Engineering Processed Wood &amp; Mahogany. Price: BDT 18500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/geometric-mahogany-floating-wall-shelf</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1770100915QtD6Sif7.jpg</image:loc>
-      <image:title>Geometric Architectural Mahogany Floating Wall Shelf Unit</image:title>
-      <image:caption>Geometric Architectural Mahogany Floating Wall Shelf Unit - Handcrafted from 100% Solid Seasoned Mahogany. Price: BDT 11500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/nordic-tower-bookshelf-display-unit</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769844851pSxZt8pH.jpg</image:loc>
-      <image:title>Nordic Solid Wood Tower Bookshelf &amp; Display Unit</image:title>
-      <image:caption>Nordic Solid Wood Tower Bookshelf &amp; Display Unit - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 16800. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/metropolitan-reception-lobby-sofa-bench</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/sofa-urban-nest.png</image:loc>
-      <image:title>Metropolitan Executive Reception Lobby Sofa Bench</image:title>
-      <image:caption>Metropolitan Executive Reception Lobby Sofa Bench - Handcrafted from Seasoned Mahogany &amp; High-Density Orthopedic Foam. Price: BDT 38000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/aura-waiting-lounge-bench</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/sofa-silvara.png</image:loc>
-      <image:title>Aura Commercial Waiting Lounge Bench with Cushioned Seating</image:title>
-      <image:caption>Aura Commercial Waiting Lounge Bench with Cushioned Seating - Handcrafted from Black Plum Wood &amp; Premium Leatherette. Price: BDT 31000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/haven-fluted-mahogany-corner-showcase</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769844851pSxZt8pH.jpg</image:loc>
-      <image:title>Haven Fluted Seasoned Mahogany Corner Display Showcase</image:title>
-      <image:caption>Haven Fluted Seasoned Mahogany Corner Display Showcase - Handcrafted from Seasoned Mahogany &amp; Toughened Curved Glass. Price: BDT 32000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/nordic-modular-corner-sofa-chaise</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/sofa-forestique.png</image:loc>
-      <image:title>Nordic Luxury Modular Corner Sofa with Chaise</image:title>
-      <image:caption>Nordic Luxury Modular Corner Sofa with Chaise - Handcrafted from Seasoned Mahogany Internal Structure &amp; Molty-Foam Core. Price: BDT 74000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/chittagong-mahogany-royal-carved-diwan</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/sofa-royal.png</image:loc>
-      <image:title>Seasoned Mahogany Royal Carved Diwan with Bolster Cushions</image:title>
-      <image:caption>Seasoned Mahogany Royal Carved Diwan with Bolster Cushions - Handcrafted from 100% Seasoned Mahogany &amp; German Oak Veneer. Price: BDT 46000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/aura-floating-tv-cabinet-wall-unit</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1770100915QtD6Sif7.jpg</image:loc>
-      <image:title>Aura 6-Foot Floating Wall Entertainment Unit &amp; TV Cabinet</image:title>
-      <image:caption>Aura 6-Foot Floating Wall Entertainment Unit &amp; TV Cabinet - Handcrafted from German Oak Veneer &amp; Fluted Accents. Price: BDT 39500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/zenith-oval-mahogany-glass-coffee-table</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/dining-elite.png</image:loc>
-      <image:title>Zenith Oval Seasoned Mahogany &amp; Tempered Glass Coffee Table</image:title>
-      <image:caption>Zenith Oval Seasoned Mahogany &amp; Tempered Glass Coffee Table - Handcrafted from Seasoned Mahogany &amp; 10mm Tempered Glass. Price: BDT 18500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/grand-entryway-ventilated-shoe-cabinet</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1770285439Dh9coGfC.jpg</image:loc>
-      <image:title>Grand Entryway 3-Door Ventilated Shoe Cabinet with Seating Bench</image:title>
-      <image:caption>Grand Entryway 3-Door Ventilated Shoe Cabinet with Seating Bench - Handcrafted from Engineering Processed Wood &amp; Mahogany Louvers. Price: BDT 23500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/royal-mahogany-balcony-swing-jhula</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17702752001gWoFigE.jpg</image:loc>
-      <image:title>Royal Mahogany Balcony Swing (Jhula) with Hand-Carved Arch</image:title>
-      <image:caption>Royal Mahogany Balcony Swing (Jhula) with Hand-Carved Arch - Handcrafted from 100% Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 56000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/midcentury-velvet-lounge-armchair</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/sofa-forestique.png</image:loc>
-      <image:title>Mid-Century Modern Velvet Lounge Armchair with Mahogany Legs</image:title>
-      <image:caption>Mid-Century Modern Velvet Lounge Armchair with Mahogany Legs - Handcrafted from Seasoned Mahogany &amp; High-Density Molded Foam. Price: BDT 23500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/heritage-mahogany-baby-cradle-dolona</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17702752001gWoFigE.jpg</image:loc>
-      <image:title>Heritage Handcrafted Mahogany Baby Cradle (Dolona) with Safety Rails</image:title>
-      <image:caption>Heritage Handcrafted Mahogany Baby Cradle (Dolona) with Safety Rails - Handcrafted from Seasoned Mahogany (Non-Toxic Child-Safe). Price: BDT 24500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/grand-imperial-8seater-mahogany-dining-suite</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/dining-imperial.png</image:loc>
-      <image:title>Grand Imperial 8-Seater Seasoned Mahogany Dining Suite</image:title>
-      <image:caption>Grand Imperial 8-Seater Seasoned Mahogany Dining Suite - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood &amp; 12mm Bevelled Tempered Glass. Price: BDT 118000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/nordic-curve-mahogany-dining-chairs-pair</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/dining-elite.png</image:loc>
-      <image:title>Nordic Curve Seasoned Mahogany Dining Chairs (Set of 2)</image:title>
-      <image:caption>Nordic Curve Seasoned Mahogany Dining Chairs (Set of 2) - Handcrafted from Seasoned Mahogany &amp; High-Density Foam. Price: BDT 17500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/royal-palace-4door-dinner-wagon</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769843372ZBvJSuNT.jpg</image:loc>
-      <image:title>Royal Palace 4-Door Glass Front Dinner Wagon &amp; Sideboard</image:title>
-      <image:caption>Royal Palace 4-Door Glass Front Dinner Wagon &amp; Sideboard - Handcrafted from German Oak Veneer &amp; Toughened Fluted Glass. Price: BDT 62000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/contemporary-compact-crockery-mini-cabinet</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769844851pSxZt8pH.jpg</image:loc>
-      <image:title>Contemporary Compact Mahogany Crockery Mini Cabinet</image:title>
-      <image:caption>Contemporary Compact Mahogany Crockery Mini Cabinet - Handcrafted from Seasoned Mahogany &amp; Tempered Glass Doors. Price: BDT 31000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/elegance-2tier-solid-mahogany-tea-trolley</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769843372ZBvJSuNT.jpg</image:loc>
-      <image:title>Elegance 2-Tier Seasoned Mahogany Tea Trolley with Rolling Wheels</image:title>
-      <image:caption>Elegance 2-Tier Seasoned Mahogany Tea Trolley with Rolling Wheels - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 14500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/adventure-castle-twin-wood-bunk-bed</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17713953776wfUquh8.jpg</image:loc>
-      <image:title>Adventure Castle Twin Solid Wood Bunk Bed with Safety Stairs</image:title>
-      <image:caption>Adventure Castle Twin Solid Wood Bunk Bed with Safety Stairs - Handcrafted from Seasoned Pine &amp; Mahogany Joinery (Round Edges). Price: BDT 62000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/junior-smart-study-desk-book-hutch</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769667776sEN9ABKf.jpg</image:loc>
-      <image:title>Junior Smart Ergonomic Study Desk with Book Hutch</image:title>
-      <image:caption>Junior Smart Ergonomic Study Desk with Book Hutch - Handcrafted from Engineering Processed Wood &amp; Canadian Oak Veneer. Price: BDT 24500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/orthopedic-height-adjustable-kids-study-chair</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771134837YwvlGKpa.jpg</image:loc>
-      <image:title>Orthopedic Height-Adjustable Kids Study Chair</image:title>
-      <image:caption>Orthopedic Height-Adjustable Kids Study Chair - Handcrafted from Breathable Korean Mesh &amp; Reinforced Nylon Base. Price: BDT 10500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/progamer-student-compact-computer-desk</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769666317zxRJ9Y9T.jpg</image:loc>
-      <image:title>ProGamer &amp; Student Compact Computer Desk with Cable Management</image:title>
-      <image:caption>ProGamer &amp; Student Compact Computer Desk with Cable Management - Handcrafted from Black Plum Wood &amp; Heavy Steel Frame Support. Price: BDT 18500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/granite-top-rolling-kitchen-island-trolley</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771397467InkYWc4A.jpg</image:loc>
-      <image:title>Granite Top Rolling Kitchen Island Trolley with Spice Rack</image:title>
-      <image:caption>Granite Top Rolling Kitchen Island Trolley with Spice Rack - Handcrafted from Waterproof Black Plum Wood &amp; Galaxy Black Granite. Price: BDT 32000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/european-high-gloss-acrylic-modular-kitchen</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/showcase/kitchen-solution.webp</image:loc>
-      <image:title>European High-Gloss Acrylic Modular Kitchen Suite</image:title>
-      <image:caption>European High-Gloss Acrylic Modular Kitchen Suite - Handcrafted from Waterproof Marine Grade HDMR &amp; German Blum Hardware. Price: BDT 95000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/waterproof-marine-mahogany-veneer-modular-kitchen</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/showcase/kitchen-solution.webp</image:loc>
-      <image:title>Waterproof Marine Ply &amp; Mahogany Veneer Modular Kitchen Setup</image:title>
-      <image:caption>Waterproof Marine Ply &amp; Mahogany Veneer Modular Kitchen Setup - Handcrafted from 100% Seasoned Mahogany Trim &amp; Marine Ply. Price: BDT 125000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/imperial-chittagong-mahogany-handcarved-entrance-door</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771227851hoW3C41U.jpg</image:loc>
-      <image:title>Imperial Seasoned Mahogany Hand-Carved Entrance Door</image:title>
-      <image:caption>Imperial Seasoned Mahogany Hand-Carved Entrance Door - Handcrafted from 100% Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 46000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/acoustic-fire-rated-engineered-mahogany-door</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17712236852QwVwAlj.jpg</image:loc>
-      <image:title>Acoustic Fire-Rated Engineered Mahogany Interior Door</image:title>
-      <image:caption>Acoustic Fire-Rated Engineered Mahogany Interior Door - Handcrafted from Engineering Processed Wood with German Oak Veneer. Price: BDT 24500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/grand-victoria-double-main-entrance-door</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771227851hoW3C41U.jpg</image:loc>
-      <image:title>Grand Victoria Double Main Entrance Wooden Door</image:title>
-      <image:caption>Grand Victoria Double Main Entrance Wooden Door - Handcrafted from 100% Seasoned Black Plum Wood. Price: BDT 82000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/premium-mahogany-plain-veneered-flush-door</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17712236852QwVwAlj.jpg</image:loc>
-      <image:title>Premium Mahogany Plain Veneered Waterproof Flush Door</image:title>
-      <image:caption>Premium Mahogany Plain Veneered Waterproof Flush Door - Handcrafted from Engineering Processed Wood with Canadian Oak Veneer. Price: BDT 13500. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/seasoned-shil-karai-door-frame-chowkath</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771227851hoW3C41U.jpg</image:loc>
-      <image:title>Seasoned Shil Karai Heavy Duty Door Frame (Chowkath)</image:title>
-      <image:caption>Seasoned Shil Karai Heavy Duty Door Frame (Chowkath) - Handcrafted from Kiln-Seasoned Solid Shil Karai (100% Heartwood). Price: BDT 10800. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/modern-minimalist-3bhk-apartment-interior</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/showcase/interior-solution.png</image:loc>
-      <image:title>Modern Minimalist 3BHK Apartment Turnkey Interior Package</image:title>
-      <image:caption>Modern Minimalist 3BHK Apartment Turnkey Interior Package - Handcrafted from Seasoned Mahogany, Italian Marble &amp; High-Grade MDF. Price: BDT 520000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/luxury-master-bedroom-walkin-closet-interior</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/showcase/interior-solution.png</image:loc>
-      <image:title>Luxury Master Bedroom &amp; Walk-in Closet Interior Architecture</image:title>
-      <image:caption>Luxury Master Bedroom &amp; Walk-in Closet Interior Architecture - Handcrafted from German Oak Veneer Fluting &amp; Tinted Glass. Price: BDT 240000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/corporate-headquarters-turnkey-interior-fitout</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/showcase/office-furniture.webp</image:loc>
-      <image:title>Corporate Headquarters Turnkey Floor Interior Fitout</image:title>
-      <image:caption>Corporate Headquarters Turnkey Floor Interior Fitout - Handcrafted from Canadian Oak Veneer Paneling &amp; Acoustic Ceilings. Price: BDT 650000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/modern-tech-studio-workspace-interior</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/showcase/office-furniture.webp</image:loc>
-      <image:title>Modern Tech Studio &amp; Open Collaborative Workspace Interior</image:title>
-      <image:caption>Modern Tech Studio &amp; Open Collaborative Workspace Interior - Handcrafted from Black Plum Wood &amp; Matte Black Steel Structure. Price: BDT 320000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/prestige-16seater-boardroom-conference-table</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/showcase/office-furniture.webp</image:loc>
-      <image:title>Prestige 16-Seater Boardroom Conference Table with Pop-up Power Hubs</image:title>
-      <image:caption>Prestige 16-Seater Boardroom Conference Table with Pop-up Power Hubs - Handcrafted from Mahogany Rim with Engineering Processed Core. Price: BDT 110000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/executive-4door-mahogany-credenza-file-cabinet</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17695875501xjw1dYV.jpg</image:loc>
-      <image:title>Executive 4-Door Mahogany Credenza &amp; File Storage Cabinet</image:title>
-      <image:caption>Executive 4-Door Mahogany Credenza &amp; File Storage Cabinet - Handcrafted from Canadian Oak Veneer &amp; Frosted Glass. Price: BDT 36000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/presidential-genuine-leather-boss-chair</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1771134837YwvlGKpa.jpg</image:loc>
-      <image:title>Presidential Genuine Leather High-Back Executive Boss Chair</image:title>
-      <image:caption>Presidential Genuine Leather High-Back Executive Boss Chair - Handcrafted from Hand-Stitched Brazilian Top-Grain Leather &amp; Heavy-Duty Chrome Base. Price: BDT 32000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/imperial-lshaped-director-executive-desk</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_17695875501xjw1dYV.jpg</image:loc>
-      <image:title>Imperial L-Shaped Director Executive Desk with Side Return</image:title>
-      <image:caption>Imperial L-Shaped Director Executive Desk with Side Return - Handcrafted from Seasoned Mahogany &amp; Leather Inset Top. Price: BDT 62000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/artisan-carved-mahogany-center-table-glass</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/dining-elite.png</image:loc>
-      <image:title>Artisan Carved Seasoned Mahogany Center Table with Glass Top</image:title>
-      <image:caption>Artisan Carved Seasoned Mahogany Center Table with Glass Top - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood &amp; 10mm Tempered Glass. Price: BDT 23000. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/aura-round-fluted-mahogany-sofa-side-table</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>/images/catalog/dressing-tallinn.png</image:loc>
-      <image:title>Aura Round Fluted Seasoned Mahogany Sofa End &amp; Side Table</image:title>
-      <image:caption>Aura Round Fluted Seasoned Mahogany Sofa End &amp; Side Table - Handcrafted from Seasoned Mahogany Wood. Price: BDT 11800. 10-Year Timber Warranty.</image:caption>
-    </image:image>
-  </url>
-  <url>
-    <loc>https://www.kingletbd.com/product/oxford-solid-mahogany-executive-reading-table</loc>
-    <lastmod>2026-12-20</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-    <image:image>
-      <image:loc>https://www.kingletbd.com/storage/images/OM_1769666317zxRJ9Y9T.jpg</image:loc>
-      <image:title>Oxford Seasoned Mahogany Executive Reading Table with 3 Drawers</image:title>
-      <image:caption>Oxford Seasoned Mahogany Executive Reading Table with 3 Drawers - Handcrafted from Seasoned Mahogany &amp; Black Plum Wood. Price: BDT 26000. 10-Year Timber Warranty.</image:caption>
+      <image:loc>https://www.kingletbd.com/storage/images/OM_1771393700GFjD7rJq.jpg</image:loc>
+      <image:title>Arivan model L shaped sofa</image:title>
+      <image:caption>Arivan model L shaped sofa - Handcrafted from Seasoned Mahogany. ৳76,000 BDT. 10-Year Timber Warranty.</image:caption>
     </image:image>
   </url>
 </urlset>

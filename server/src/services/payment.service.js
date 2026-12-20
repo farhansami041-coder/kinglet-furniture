@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import prisma from "../db/prisma.js";
-import { orderInventoryService, ORDER_STATUSES, STATUS_STEP_MAP } from "./orderInventory.service.js";
+import { ORDER_STATUSES, STATUS_STEP_MAP } from "./orderInventory.service.js";
 import { notificationService } from "./notification.service.js";
 import { settingsService, DEFAULT_COD_SECURITY_ADVANCE_BDT } from "./settings.service.js";
 import { createError } from "../utils/AppError.js";

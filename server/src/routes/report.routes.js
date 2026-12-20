@@ -1,7 +1,7 @@
 import express from "express";
 import prisma from "../db/prisma.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
-import { sendSuccess, sendError } from "../utils/response.js";
+import { sendSuccess } from "../utils/response.js";
 
 const router = express.Router();
 

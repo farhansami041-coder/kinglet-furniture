@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import Lenis from "lenis";
 import KingletHeaderClone from "./components/Header/KingletHeaderClone";
@@ -922,7 +922,9 @@ function AppInner() {
 export default function App() {
   return (
     <Router>
-      <AppInner />
+      <ErrorBoundary>
+        <AppInner />
+      </ErrorBoundary>
     </Router>
   );
 }

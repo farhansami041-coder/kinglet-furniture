@@ -17,7 +17,7 @@ import {
   Send,
 } from "lucide-react";
 
-export const SHOWROOM_REVIEWS_DATA = [
+const SHOWROOM_REVIEWS_DATA = [
   {
     id: 1,
     name: "Dr. Farhana Yasmin",
@@ -200,10 +200,13 @@ export default function KingletVerifiedReviews() {
   const totalReviews = filteredReviews.length;
   const maxIndex = Math.max(0, totalReviews - visibleCards);
 
-  // Reset index when category or visibleCards change
-  useEffect(() => {
+  const [prevCategory, setPrevCategory] = useState(activeCategory);
+  const [prevVisibleCards, setPrevVisibleCards] = useState(visibleCards);
+  if (activeCategory !== prevCategory || visibleCards !== prevVisibleCards) {
+    setPrevCategory(activeCategory);
+    setPrevVisibleCards(visibleCards);
     setCurrentIndex(0);
-  }, [activeCategory, visibleCards]);
+  }
 
   const handleNext = useCallback(() => {
     setCurrentIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));

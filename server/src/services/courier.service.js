@@ -1,6 +1,5 @@
 import prisma from "../db/prisma.js";
 import { orderInventoryService, ORDER_STATUSES } from "./orderInventory.service.js";
-import { notificationService } from "./notification.service.js";
 
 /**
  * Kinglet Furniture - Courier Integration Service
@@ -24,7 +23,7 @@ class CourierService {
   /**
    * 1. Book Parcel / Create Consignment with Courier
    */
-  async createConsignment({ orderId, codAmount, deliveryType = 48, note }) {
+  async createConsignment({ orderId, codAmount, note }) {
     const order = await prisma.order.findUnique({
       where: { id: orderId },
       include: { items: true },

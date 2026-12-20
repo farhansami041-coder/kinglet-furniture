@@ -652,7 +652,6 @@ export default function KingletHeaderClone({
                       setIsSearchFocused(false);
                     }}
                     className="header-search-input"
-                    autoComplete="off"
                     spellCheck="false"
                   />
 
