@@ -9,6 +9,7 @@ import {
   ArrowUp,
   MessageCircle,
   ExternalLink,
+  TrainFront,
 } from "lucide-react";
 import { BRAND_INFO } from "../../data/kingletData";
 
@@ -85,8 +86,9 @@ export default function KingletFooterClone() {
                 <span className="live-beacon-dot" />
                 <span>Showroom Open</span>
               </div>
-              <div style={{ fontSize: "11px", color: "#64748b", marginTop: "6px", display: "flex", alignItems: "center", gap: "4px" }}>
-                <span>🚇 Beside Metro Rail</span>
+              <div style={{ fontSize: "11px", color: "#64748b", marginTop: "6px", display: "flex", alignItems: "center", gap: "5px" }}>
+                <TrainFront size={13} color="#ec2226" />
+                <span>Beside Metro Rail</span>
               </div>
             </div>
           </div>

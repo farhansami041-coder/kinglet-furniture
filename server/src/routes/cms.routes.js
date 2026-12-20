@@ -72,6 +72,7 @@ router.put("/settings", requireAuth, requireRole(["SUPER_ADMIN"]), async (req, r
  */
 router.get("/banners", async (req, res, next) => {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
     const banners = await prisma.homepageBanner.findMany({
       where: { isActive: true },
       orderBy: { displayOrder: "asc" },

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import { Wrench, Phone, MapPin, Crown, Bell, X } from "lucide-react";
 import Lenis from "lenis";
 import KingletHeaderClone from "./components/Header/KingletHeaderClone";
 import KingletFooterClone from "./components/Footer/KingletFooterClone";
@@ -475,7 +476,9 @@ function AppInner() {
     return (
       <div style={{ minHeight: "100vh", background: "#0a0d14", color: "#ffffff", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "32px 20px", textAlign: "center", fontFamily: "system-ui, sans-serif" }}>
         <div style={{ maxWidth: "560px", background: "#111827", border: "1px solid #1f2937", borderRadius: "16px", padding: "40px 32px", boxShadow: "0 25px 50px -12px rgba(0,0,0,0.5)" }}>
-          <div style={{ fontSize: "56px", marginBottom: "16px" }}>🚧</div>
+          <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "72px", height: "72px", borderRadius: "50%", background: "rgba(239, 68, 68, 0.14)", color: "#ef4444", marginBottom: "16px" }}>
+            <Wrench size={34} />
+          </div>
           <span style={{ display: "inline-block", background: "#ef4444", color: "#fff", fontSize: "11px", fontWeight: 800, padding: "4px 12px", borderRadius: "20px", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "16px" }}>
             Scheduled System Upgrade
           </span>
@@ -486,8 +489,14 @@ function AppInner() {
             {siteSettings.maintenance_mode_message || "We are currently optimizing our timber manufacturing inventory, custom dimension engine, and showroom reservations. We will be back online shortly."}
           </p>
           <div style={{ background: "#1f2937", padding: "16px", borderRadius: "10px", fontSize: "13px", color: "#d1d5db", marginBottom: "24px" }}>
-            <div>📞 Direct Concierge: <strong style={{ color: "#ef4444" }}>{siteSettings.primary_phone || "+880 1898-878815"}</strong></div>
-            <div style={{ marginTop: "4px", fontSize: "12px", color: "#9ca3af" }}>📍 Mirpur Showroom: {siteSettings.showroom_address || "752/2 West Shewrapara, Mirpur, Dhaka"}</div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
+              <Phone size={14} color="#ef4444" />
+              <span>Direct Concierge: <strong style={{ color: "#ef4444" }}>{siteSettings.primary_phone || "+880 1898-878815"}</strong></span>
+            </div>
+            <div style={{ marginTop: "6px", fontSize: "12px", color: "#9ca3af", display: "flex", alignItems: "center", justifyContent: "center", gap: "6px" }}>
+              <MapPin size={13} color="#9ca3af" />
+              <span>Mirpur Showroom: {siteSettings.showroom_address || "752/2 West Shewrapara, Mirpur, Dhaka"}</span>
+            </div>
           </div>
           <div style={{ display: "flex", justifyContent: "center", gap: "12px" }}>
             <a
@@ -568,7 +577,9 @@ function AppInner() {
             }}
           >
             <div style={{ maxWidth: "560px" }}>
-              <div style={{ fontSize: "52px", marginBottom: "16px" }}>👑</div>
+              <div style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: "68px", height: "68px", borderRadius: "50%", background: "rgba(236, 34, 38, 0.14)", color: "#ec2226", marginBottom: "16px" }}>
+                <Crown size={32} />
+              </div>
               <h1 style={{ fontSize: "28px", fontWeight: 800, marginBottom: "12px", letterSpacing: "-0.5px" }}>
                 Under Scheduled Upgrades
               </h1>
@@ -586,9 +597,13 @@ function AppInner() {
                     textDecoration: "none",
                     fontWeight: 700,
                     fontSize: "14px",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "7px",
                   }}
                 >
-                  📞 Call Hotline: {siteSettings.primary_phone || "+880 1898-878815"}
+                  <Phone size={15} />
+                  <span>Call Hotline: {siteSettings.primary_phone || "+880 1898-878815"}</span>
                 </a>
                 <a
                   href="/admin"
@@ -883,7 +898,7 @@ function AppInner() {
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span style={{ fontSize: "20px" }}>🔔</span>
+                    <Bell size={18} color="#ec2226" />
                     <strong style={{ fontSize: "14px", fontWeight: 800, color: "#f8fafc" }}>
                       {siteSettings.announcement_title || "Special VIP Announcement"}
                     </strong>
@@ -893,10 +908,11 @@ function AppInner() {
                       setAnnouncementDismissed(true);
                       try { sessionStorage.setItem("kinglet_announcement_dismissed", "true"); } catch {}
                     }}
-                    style={{ background: "none", border: "none", color: "#94a3b8", fontSize: "16px", cursor: "pointer", padding: "0 4px" }}
+                    style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", padding: "2px", display: "inline-flex", alignItems: "center" }}
                     title="Dismiss announcement"
+                    aria-label="Dismiss announcement"
                   >
-                    ✕
+                    <X size={16} />
                   </button>
                 </div>
                 <p style={{ fontSize: "12.5px", color: "#cbd5e1", lineHeight: 1.5, margin: "0 0 14px" }}>

@@ -271,8 +271,9 @@ export default function KingletBudgetEstimator({ currency }) {
                 >
                   {displayTotal}
                 </div>
-                <div style={{ fontSize: "12px", color: "#ffffff", marginTop: "4px" }}>
-                  ✔ Includes 10-Year Anti-Borer Warranty & On-Site Installation inside Dhaka
+                <div style={{ fontSize: "12px", color: "#ffffff", marginTop: "4px", display: "flex", alignItems: "center", gap: "6px" }}>
+                  <Check size={14} color="#4ade80" style={{ flexShrink: 0 }} />
+                  <span>Includes 10-Year Anti-Borer Warranty &amp; On-Site Installation inside Dhaka</span>
                 </div>
               </div>
             </div>

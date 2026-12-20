@@ -70,11 +70,14 @@ export const imageProcessor = {
     // 3. Sharp pipeline configurations (Retaining color accuracy & timber grain texture)
     const baseSharp = sharp(buffer, { failOn: "error" }).rotate(); // Auto-rotates based on EXIF orientation
 
-    // Variant 1: Original High-Fidelity Master (Max 2048px, Quality 88, 4:4:4 chroma subsampling)
+    // Variant 1: Original High-Fidelity Master (Up to 4K 3840px for banners, 2048px for catalog, 4:4:4 chroma)
+    const isBanner = String(productId || "").toLowerCase().includes("banner");
+    const masterMaxDim = isBanner ? 3840 : 2048;
+    const masterQuality = isBanner ? 94 : 88;
     const originalBuffer = await baseSharp
       .clone()
-      .resize({ width: 2048, height: 2048, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: 88, effort: 6, chromaSubsampling: "4:4:4" })
+      .resize({ width: masterMaxDim, height: masterMaxDim, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: masterQuality, effort: 6, chromaSubsampling: "4:4:4" })
       .toBuffer();
 
     // Variant 2: Large Showcase / Zoom (1400px wide)

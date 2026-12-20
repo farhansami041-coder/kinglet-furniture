@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Printer, Download, X, ShieldCheck, Loader2 } from "lucide-react";
+import { Printer, Download, X, ShieldCheck, Loader2, Phone, MapPin } from "lucide-react";
 import { BRAND_INFO } from "../../data/kingletData";
 
 export default function KingletPrintableInvoiceModal({ order, isOpen, onClose }) {
@@ -281,14 +281,18 @@ export default function KingletPrintableInvoiceModal({ order, isOpen, onClose })
               <div style={{ fontSize: "14px", fontWeight: "800", color: "#0f172a" }}>
                 {customerName}
               </div>
-              <div style={{ color: "#334155", fontSize: "12px", marginTop: "2px" }}>
-                📞 Mobile: <strong>{customerPhone}</strong>
+              <div style={{ color: "#334155", fontSize: "12px", marginTop: "3px", display: "flex", alignItems: "center", gap: "5px" }}>
+                <Phone size={12} color="#64748b" />
+                <span>Mobile: <strong>{customerPhone}</strong></span>
                 {customer.altPhone && <span> (Alt: {customer.altPhone})</span>}
               </div>
-              <div style={{ color: "#475569", fontSize: "12px", marginTop: "4px" }}>
-                📍 Address: {customerAddress}
-                {customerDistrict && !customerAddress.includes(customerDistrict) && `, ${customerDistrict}`}
-                {customerDivision && !customerAddress.includes(customerDivision) && `, ${customerDivision}`}
+              <div style={{ color: "#475569", fontSize: "12px", marginTop: "4px", display: "flex", alignItems: "flex-start", gap: "5px" }}>
+                <MapPin size={12} color="#64748b" style={{ marginTop: "2px", flexShrink: 0 }} />
+                <span>
+                  Address: {customerAddress}
+                  {customerDistrict && !customerAddress.includes(customerDistrict) && `, ${customerDistrict}`}
+                  {customerDivision && !customerAddress.includes(customerDivision) && `, ${customerDivision}`}
+                </span>
               </div>
             </div>
 

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, Mail } from "lucide-react";
+import { X, Mail, CheckCircle2 } from "lucide-react";
 import { BRAND_INFO } from "../../data/kingletData";
 
 export default function KingletAnnouncementModalClone({ isOpen, onClose }) {
@@ -87,8 +87,9 @@ export default function KingletAnnouncementModalClone({ isOpen, onClose }) {
           </p>
 
           {subscribed ? (
-            <div style={{ background: "#ecfdf5", color: "#065f46", padding: "12px", borderRadius: "8px", fontSize: "13px", fontWeight: "600" }}>
-              ✓ Thank you for subscribing to Kinglet updates!
+            <div style={{ background: "#ecfdf5", color: "#065f46", padding: "12px", borderRadius: "8px", fontSize: "13px", fontWeight: "600", display: "flex", alignItems: "center", gap: "8px" }}>
+              <CheckCircle2 size={16} color="#16a34a" />
+              <span>Thank you for subscribing to Kinglet updates!</span>
             </div>
           ) : (
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "10px" }}>

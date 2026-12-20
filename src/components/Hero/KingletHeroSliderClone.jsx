@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Volume2, VolumeX, Pause, Play } from "lucide-react";
 
@@ -10,7 +10,7 @@ const HERO_VIDEO_SLIDE = {
   title: "Kinglet Furniture & Interior — Craftsmanship Showcase",
 };
 
-const isVideoUrl = (url = "") => /\.(mp4|webm|ogg)(\?|$)/i.test(String(url));
+const isVideoUrl = (url = "") => /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(String(url));
 
 const HERO_IMAGE_SLIDES = [
   {
@@ -48,46 +48,80 @@ const HERO_IMAGE_SLIDES = [
 const HERO_SLIDES = [HERO_VIDEO_SLIDE, ...HERO_IMAGE_SLIDES];
 
 export default function KingletHeroSliderClone() {
-  const [slides, setSlides] = useState(HERO_SLIDES);
+  const [slides, setSlides] = useState([]);
+  const [loaded, setLoaded] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
   const [isPlaying, setIsPlaying] = useState(true);
   const videoRefs = useRef({});
+  const hasLoadedCmsRef = useRef(false);
 
-  // Fetch dynamic CMS banners from backend database (preserving hero video as Slide #1 unless CMS provides one)
-  useEffect(() => {
-    let isMounted = true;
-    fetch("/api/v1/cms/banners")
+  const loadBanners = useCallback((isMountedCheck = () => true) => {
+    fetch(`/api/v1/cms/banners?ts=${Date.now()}`, { cache: "no-store" })
       .then((res) => res.json())
       .then((json) => {
-        if (!isMounted) return;
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        if (!isMountedCheck()) return;
+        if (json.success && Array.isArray(json.data)) {
+          hasLoadedCmsRef.current = true;
           const dynamicSlides = json.data.map((b) =>
             isVideoUrl(b.imageUrl)
               ? {
                   type: "video",
+                  id: b.id,
                   videoUrl: b.imageUrl,
-                  poster: "/images/banners/hero-living-room.webp",
                   link: b.targetUrl || "/category/all",
                   title: b.title || "Kinglet Furniture Showcase",
                 }
               : {
                   type: "image",
+                  id: b.id,
                   image: b.imageUrl,
                   link: b.targetUrl || "/category/all",
                   title: b.title || "Kinglet Furniture Flagship",
                 }
           );
-          const hasCmsVideo = dynamicSlides.some((s) => s.type === "video");
-          setSlides(hasCmsVideo ? dynamicSlides : [HERO_VIDEO_SLIDE, ...dynamicSlides]);
+          setSlides(dynamicSlides);
+          setCurrentSlide((prev) => (dynamicSlides.length === 0 ? 0 : prev >= dynamicSlides.length ? 0 : prev));
+          setLoaded(true);
         }
       })
-      .catch((err) => console.warn("Could not fetch CMS banners, using defaults:", err.message));
+      .catch((err) => {
+        if (!isMountedCheck()) return;
+        console.warn("Could not fetch CMS banners:", err.message);
+        if (!hasLoadedCmsRef.current) {
+          setSlides(HERO_SLIDES);
+        }
+        setLoaded(true);
+      });
+  }, []);
+
+  // Fetch dynamic CMS banners from backend & stay live-synced across edits/deletes
+  useEffect(() => {
+    let isMounted = true;
+    const isActive = () => isMounted;
+    loadBanners(isActive);
+
+    const handleSync = () => loadBanners(isActive);
+    const handleStorageSync = (e) => {
+      if (e.key === "kinglet_banners_sync") loadBanners(isActive);
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") loadBanners(isActive);
+    };
+
+    window.addEventListener("kinglet_banners_updated", handleSync);
+    window.addEventListener("storage", handleStorageSync);
+    window.addEventListener("focus", handleSync);
+    document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
       isMounted = false;
+      window.removeEventListener("kinglet_banners_updated", handleSync);
+      window.removeEventListener("storage", handleStorageSync);
+      window.removeEventListener("focus", handleSync);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, []);
+  }, [loadBanners]);
 
   const activeSlide = slides[currentSlide] || slides[0];
   const isVideoSlide = activeSlide?.type === "video";
@@ -120,6 +154,10 @@ export default function KingletHeroSliderClone() {
 
   const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
   const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+
+  if (loaded && slides.length === 0) {
+    return null;
+  }
 
   return (
     <div

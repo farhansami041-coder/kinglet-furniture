@@ -1914,10 +1914,26 @@ router.put("/banners/:id", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]
   }
 });
 
-router.delete("/banners/:id", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
+router.delete("/banners/:id", requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"]), async (req, res, next) => {
   try {
     const { id } = req.params;
+    const existing = await prisma.homepageBanner.findUnique({ where: { id } });
+    if (!existing) {
+      return sendError(res, "Banner not found", 404);
+    }
+
     await prisma.homepageBanner.delete({ where: { id } });
+
+    if (existing.imageUrl && existing.imageUrl.startsWith("/storage/objects/")) {
+      const stillReferenced = await prisma.homepageBanner.count({
+        where: { imageUrl: existing.imageUrl },
+      });
+      if (stillReferenced === 0) {
+        const objectKey = existing.imageUrl.replace(/^\/storage\/objects\//, "");
+        storageService.deleteObject(objectKey).catch(() => {});
+      }
+    }
+
     return sendSuccess(res, null, "Banner deleted successfully!");
   } catch (err) {
     next(err);

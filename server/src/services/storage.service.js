@@ -41,8 +41,18 @@ export const storageService = {
       region: process.env.AWS_REGION || (isCloudStorage ? "auto" : "local"),
       endpoint: process.env.S3_ENDPOINT || null,
       localStoragePath: LOCAL_STORAGE_ROOT,
-      maxFileSizeBytes: 15 * 1024 * 1024, // 15MB
-      allowedFormats: ["image/jpeg", "image/png", "image/webp", "image/avif"],
+      maxFileSizeBytes: 25 * 1024 * 1024, // 25MB images
+      maxVideoSizeBytes: 250 * 1024 * 1024, // 250MB high-res hero videos
+      allowedFormats: [
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+        "image/avif",
+        "video/mp4",
+        "video/webm",
+        "video/ogg",
+        "video/quicktime",
+      ],
     };
   },
 

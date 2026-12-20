@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { X, Trash2, ShoppingBag, Plus, Search } from "lucide-react";
+import { X, Trash2, ShoppingBag, Plus, Search, Scale } from "lucide-react";
 import { PRODUCTS } from "../../data/kingletData";
 import { productService } from "../../utils/productService";
 
@@ -289,10 +289,9 @@ export default function KingletCompareDrawer({
                   alignItems: "center",
                   justifyContent: "center",
                   margin: "0 auto 12px",
-                  fontSize: "24px",
                 }}
               >
-                ⚖️
+                <Scale size={24} />
               </div>
               <h4 style={{ fontSize: "20px", color: "#0f172a", fontWeight: "800", marginBottom: "6px" }}>
                 No pieces selected for comparison

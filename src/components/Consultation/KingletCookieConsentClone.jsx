@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Cookie } from "lucide-react";
 
 export default function KingletCookieConsentClone() {
   const [accepted, setAccepted] = useState(() => {
@@ -36,8 +37,9 @@ export default function KingletCookieConsentClone() {
 
   return (
     <div className="cookie-consent-bar" style={{ zIndex: 9998 }}>
-      <div>
-        🍪 {settings.cookies_alert_message || "Your experience on this site will be improved by allowing cookies. We respect customer privacy and never sell browsing data."}
+      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+        <Cookie size={16} color="#f59e0b" style={{ flexShrink: 0 }} />
+        <span>{settings.cookies_alert_message || "Your experience on this site will be improved by allowing cookies. We respect customer privacy and never sell browsing data."}</span>
       </div>
       <button className="cookie-consent-btn" onClick={handleAccept}>
         {settings.cookies_alert_button_text || "Allow Cookies"}

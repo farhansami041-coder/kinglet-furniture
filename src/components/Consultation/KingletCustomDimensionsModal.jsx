@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { X, Ruler, CheckCircle2, MessageCircle, Hammer, Loader2 } from "lucide-react";
+import { X, Ruler, CheckCircle2, MessageCircle, Hammer, Loader2, AlertTriangle } from "lucide-react";
 import { BRAND_INFO } from "../../data/kingletData";
 
 export default function KingletCustomDimensionsModal({ product = null, onClose }) {
@@ -245,8 +245,9 @@ export default function KingletCustomDimensionsModal({ product = null, onClose }
           ) : (
             <form onSubmit={handleSubmit}>
               {errorMsg && (
-                <div style={{ padding: "10px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "8px", color: "#991b1b", fontSize: "12.5px", fontWeight: "600", marginBottom: "14px" }}>
-                  ⚠️ {errorMsg}
+                <div style={{ padding: "10px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "8px", color: "#991b1b", fontSize: "12.5px", fontWeight: "600", marginBottom: "14px", display: "flex", alignItems: "center", gap: "8px" }}>
+                  <AlertTriangle size={15} style={{ flexShrink: 0 }} />
+                  <span>{errorMsg}</span>
                 </div>
               )}
               <div style={{ marginBottom: "14px" }}>

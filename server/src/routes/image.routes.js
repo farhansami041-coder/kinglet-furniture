@@ -1,5 +1,9 @@
 import express from "express";
 import multer from "multer";
+import crypto from "crypto";
+import fs from "fs";
+import os from "os";
+import path from "path";
 import prisma from "../db/prisma.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { storageService } from "../services/storage.service.js";
@@ -10,19 +14,109 @@ import cache from "../utils/cache.js";
 const router = express.Router();
 const requireImageAdmin = [requireAuth, requireRole(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER"])];
 
-// Memory storage for multer - directly stream to Sharp buffer without disk leaks
+const IMAGE_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/avif",
+]);
+
+const VIDEO_MIME_MAP = {
+  "video/mp4": { ext: "mp4", contentType: "video/mp4" },
+  "video/webm": { ext: "webm", contentType: "video/webm" },
+  "video/ogg": { ext: "ogg", contentType: "video/ogg" },
+  "video/quicktime": { ext: "mov", contentType: "video/mp4" },
+  "video/x-m4v": { ext: "m4v", contentType: "video/mp4" },
+};
+
+const VIDEO_EXT_MAP = {
+  ".mp4": { ext: "mp4", contentType: "video/mp4" },
+  ".webm": { ext: "webm", contentType: "video/webm" },
+  ".ogg": { ext: "ogg", contentType: "video/ogg" },
+  ".mov": { ext: "mov", contentType: "video/mp4" },
+  ".m4v": { ext: "m4v", contentType: "video/mp4" },
+};
+
+const resolveBannerMediaSpec = (file) => {
+  const mime = String(file?.mimetype || "").toLowerCase();
+  const ext = path.extname(String(file?.originalname || "")).toLowerCase();
+
+  if (IMAGE_MIME_TYPES.has(mime)) {
+    return { kind: "image", contentType: mime };
+  }
+  if (VIDEO_MIME_MAP[mime]) {
+    return { kind: "video", ...VIDEO_MIME_MAP[mime] };
+  }
+  if ((mime === "application/octet-stream" || !mime) && VIDEO_EXT_MAP[ext]) {
+    return { kind: "video", ...VIDEO_EXT_MAP[ext] };
+  }
+  return null;
+};
+
+const validateVideoSignature = (headerBuf) => {
+  if (!headerBuf || headerBuf.length < 12) {
+    throw new Error("Corrupted or invalid video file received.");
+  }
+  // ISO Base Media (MP4 / MOV / M4V): ftyp / wide / free / mdat / moov at byte 4..8
+  const boxType = headerBuf.subarray(4, 8).toString("ascii");
+  const isMp4Family = ["ftyp", "wide", "free", "mdat", "moov"].includes(boxType);
+  // WebM / Matroska EBML header: 1A 45 DF A3
+  const isWebm =
+    headerBuf[0] === 0x1a &&
+    headerBuf[1] === 0x45 &&
+    headerBuf[2] === 0xdf &&
+    headerBuf[3] === 0xa3;
+  // Ogg header: OggS
+  const isOgg = headerBuf.subarray(0, 4).toString("ascii") === "OggS";
+
+  if (!isMp4Family && !isWebm && !isOgg) {
+    throw new Error(
+      "Corrupted or invalid video file header. Please upload a valid MP4, WebM, MOV, or OGG video."
+    );
+  }
+};
+
+// Memory storage for product multi-image Sharp batching (15MB per image)
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
-    fileSize: 15 * 1024 * 1024, // 15MB limit per file
-    files: 10, // Up to 10 files in a single batch
+    fileSize: 25 * 1024 * 1024,
+    files: 10,
   },
   fileFilter: (req, file, cb) => {
-    const allowed = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-    if (allowed.includes(file.mimetype)) {
+    if (IMAGE_MIME_TYPES.has(String(file.mimetype || "").toLowerCase())) {
       cb(null, true);
     } else {
       cb(new Error(`Invalid file type "${file.mimetype}". Allowed types: JPEG, PNG, WebP, AVIF.`));
+    }
+  },
+});
+
+// Disk temp storage for banner media (supports high-res 4K/1080p lossless videos up to 250MB + 25MB images)
+const bannerMediaUpload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => cb(null, os.tmpdir()),
+    filename: (req, file, cb) => {
+      const rand = crypto.randomBytes(8).toString("hex");
+      const safeExt = path.extname(file.originalname || "").replace(/[^a-zA-Z0-9.]/g, "").slice(0, 10);
+      cb(null, `kinglet-banner-${Date.now()}-${rand}${safeExt}`);
+    },
+  }),
+  limits: {
+    fileSize: 250 * 1024 * 1024, // 250MB limit for uncompressed/high-bitrate 4K hero videos
+    files: 1,
+  },
+  fileFilter: (req, file, cb) => {
+    const spec = resolveBannerMediaSpec(file);
+    if (spec) {
+      cb(null, true);
+    } else {
+      cb(
+        new Error(
+          `Invalid file type "${file.mimetype}". Allowed types: MP4, WebM, MOV, OGG video or JPG, PNG, WebP, AVIF image.`
+        )
+      );
     }
   },
 });
@@ -37,9 +131,10 @@ router.get("/storage-status", ...requireImageAdmin, (req, res) => {
 
 /**
  * POST /api/v1/admin/uploads and /api/v1/admin/uploads/banner
- * Handles single image uploads (JPG, PNG, WebP) for hero banners, sliders, and site assets
+ * Handles high-resolution image (up to 4K WebP) AND lossless high-res video (MP4/WebM/MOV/OGG up to 250MB) uploads
  */
 const handleGeneralUpload = async (req, res, next) => {
+  let tempFilePath = null;
   try {
     let file = req.file;
     if (!file && req.files) {
@@ -54,45 +149,105 @@ const handleGeneralUpload = async (req, res, next) => {
     }
 
     if (!file) {
-      return sendError(res, "Please select an image file (JPG, PNG, WebP) to upload.", 400);
+      return sendError(res, "Please select an image or video file to upload.", 400);
+    }
+
+    tempFilePath = file.path || null;
+    const spec = resolveBannerMediaSpec(file);
+    if (!spec) {
+      return sendError(
+        res,
+        "Unsupported media format. Please upload MP4/WebM/MOV/OGG video or JPG/PNG/WebP image.",
+        400
+      );
     }
 
     const rawFolder = req.body.folder || "banners";
     const folder = String(rawFolder).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || "banners";
-    const altText = req.body.altText || req.body.title || "Homepage Hero Banner";
 
+    // Read buffer from temp file (when using diskStorage) or memory
+    const fileBuffer = tempFilePath ? await fs.promises.readFile(tempFilePath) : file.buffer;
+
+    if (spec.kind === "video") {
+      validateVideoSignature(fileBuffer.subarray(0, 32));
+
+      const timestamp = Date.now();
+      const randomHex = crypto.randomBytes(6).toString("hex");
+      const baseName =
+        String(file.originalname || "hero-video")
+          .toLowerCase()
+          .replace(/\.[^/.]+$/, "")
+          .replace(/[^a-z0-9_-]+/g, "-")
+          .slice(0, 36) || "hero-video";
+
+      const storageKey = `${folder}/videos/${timestamp}-${randomHex}-${baseName}.${spec.ext}`;
+      // Store original video untouched with zero re-compression to preserve native 1080p/4K clarity
+      const videoUrl = await storageService.uploadObject(storageKey, fileBuffer, spec.contentType);
+
+      return sendSuccess(
+        res,
+        {
+          url: videoUrl,
+          originalUrl: videoUrl,
+          mediaType: "video",
+          mimeType: spec.contentType,
+          storageKey,
+          fileName: file.originalname,
+          fileSize: file.size,
+        },
+        "High-resolution video uploaded successfully with original clarity preserved!",
+        201
+      );
+    }
+
+    if (file.size > 25 * 1024 * 1024) {
+      return sendError(res, "Image file size cannot exceed 25MB.", 413);
+    }
+
+    const altText = req.body.altText || req.body.title || "Homepage Hero Banner";
     const processed = await imageProcessor.processAndUpload({
-      buffer: file.buffer,
+      buffer: fileBuffer,
       productId: folder,
       originalName: file.originalname,
       altText,
     });
 
+    const primaryBannerUrl =
+      folder.toLowerCase().includes("banner")
+        ? processed.originalUrl || processed.largeUrl || processed.url
+        : processed.largeUrl || processed.originalUrl || processed.url;
+
     return sendSuccess(
       res,
       {
-        url: processed.largeUrl || processed.originalUrl || processed.url,
+        url: primaryBannerUrl,
         originalUrl: processed.originalUrl,
         largeUrl: processed.largeUrl,
         mediumUrl: processed.mediumUrl,
         smallUrl: processed.smallUrl,
         thumbnailUrl: processed.thumbnailUrl,
+        mediaType: "image",
+        mimeType: "image/webp",
         storageKey: processed.storageKey,
         width: processed.width,
         height: processed.height,
         fileName: file.originalname,
         fileSize: file.size,
       },
-      "Image uploaded and optimized successfully!",
+      "High-resolution image uploaded and optimized successfully!",
       201
     );
   } catch (err) {
     next(err);
+  } finally {
+    if (tempFilePath) {
+      fs.promises.unlink(tempFilePath).catch(() => {});
+    }
   }
 };
 
-router.post("/banner", ...requireImageAdmin, upload.any(), handleGeneralUpload);
-router.post("/", ...requireImageAdmin, upload.any(), handleGeneralUpload);
+router.post("/banner", ...requireImageAdmin, bannerMediaUpload.any(), handleGeneralUpload);
+router.post("/", ...requireImageAdmin, bannerMediaUpload.any(), handleGeneralUpload);
 
 /**
  * POST /api/v1/admin/uploads/product-images

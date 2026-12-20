@@ -1,5 +1,16 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useSearchParams, useLocation, Link } from "react-router-dom";
+import {
+  Film,
+  Image as ImageIcon,
+  Pencil,
+  Trash2,
+  Plus,
+  X,
+  AlertTriangle,
+  CheckCircle2,
+  FolderOpen,
+} from "lucide-react";
 import { adminAuthService } from "../../utils/adminAuthService";
 import {
   GeneralSettingsTab,
@@ -51,6 +62,8 @@ const ADMIN_CONTENT_PATH_MAP = {
   backup: "backup",
 };
 
+const isVideoBannerUrl = (url = "") => /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(String(url));
+
 export default function AdminContentPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
@@ -92,10 +105,13 @@ export default function AdminContentPage() {
   const [isBannerModalOpen, setIsBannerModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState(null);
   const [bannerUploading, setBannerUploading] = useState(false);
+  const [bannerUploadProgress, setBannerUploadProgress] = useState(0);
+  const [bannerUploadMediaType, setBannerUploadMediaType] = useState(null);
   const [bannerUploadError, setBannerUploadError] = useState(null);
   const [bannerUploadSuccess, setBannerUploadSuccess] = useState(null);
   const [showManualUrlInput, setShowManualUrlInput] = useState(false);
   const bannerFileInputRef = useRef(null);
+  const bannerVideoInputRef = useRef(null);
 
   const [bannerForm, setBannerForm] = useState({
     title: "",
@@ -178,6 +194,8 @@ export default function AdminContentPage() {
     setEditingBanner(b);
     setBannerUploadError(null);
     setBannerUploadSuccess(null);
+    setBannerUploadProgress(0);
+    setBannerUploadMediaType(isVideoBannerUrl(b.imageUrl) ? "video" : "image");
     setShowManualUrlInput(false);
     setBannerForm({
       title: b.title || "",
@@ -195,6 +213,8 @@ export default function AdminContentPage() {
     setEditingBanner(null);
     setBannerUploadError(null);
     setBannerUploadSuccess(null);
+    setBannerUploadProgress(0);
+    setBannerUploadMediaType(null);
     setShowManualUrlInput(false);
     setBannerForm({
       title: "",
@@ -212,19 +232,34 @@ export default function AdminContentPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate client-side limits & formats
-    const allowed = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
-    if (!allowed.includes(file.type.toLowerCase())) {
-      setBannerUploadError("Please select a valid image file (JPG, JPEG, PNG, or WebP).");
+    const mime = String(file.type || "").toLowerCase();
+    const ext = file.name?.split(".").pop()?.toLowerCase() || "";
+    const imageMimes = ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/avif"];
+    const videoMimes = ["video/mp4", "video/webm", "video/ogg", "video/quicktime", "video/x-m4v"];
+    const videoExts = ["mp4", "webm", "ogg", "mov", "m4v"];
+
+    const isVideo = videoMimes.includes(mime) || videoExts.includes(ext);
+    const isImage = imageMimes.includes(mime);
+
+    if (!isVideo && !isImage) {
+      setBannerUploadError(
+        "Please select a valid high-resolution image (JPG, PNG, WebP, AVIF) or video (MP4, WebM, MOV, OGG)."
+      );
       return;
     }
 
-    if (file.size > 15 * 1024 * 1024) {
-      setBannerUploadError("File size exceeds 15MB limit.");
+    if (isImage && file.size > 25 * 1024 * 1024) {
+      setBannerUploadError("Image size exceeds 25MB limit.");
+      return;
+    }
+    if (isVideo && file.size > 250 * 1024 * 1024) {
+      setBannerUploadError("Video size exceeds 250MB limit.");
       return;
     }
 
     setBannerUploading(true);
+    setBannerUploadProgress(0);
+    setBannerUploadMediaType(isVideo ? "video" : "image");
     setBannerUploadError(null);
     setBannerUploadSuccess(null);
 
@@ -233,44 +268,66 @@ export default function AdminContentPage() {
     setBannerForm((prev) => ({ ...prev, imageUrl: localPreviewUrl }));
 
     const formData = new FormData();
-    formData.append("image", file);
+    formData.append(isVideo ? "video" : "image", file);
     formData.append("folder", "banners");
     formData.append("title", bannerForm.title || file.name);
 
     try {
       const token = adminAuthService.getToken();
-      const res = await fetch("/api/v1/admin/uploads/banner", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-        body: formData,
+      const json = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "/api/v1/admin/uploads/banner");
+        xhr.setRequestHeader("Authorization", `Bearer ${token}`);
+
+        xhr.upload.onprogress = (evt) => {
+          if (evt.lengthComputable) {
+            setBannerUploadProgress(Math.round((evt.loaded / evt.total) * 100));
+          }
+        };
+
+        xhr.onload = () => {
+          try {
+            const parsed = JSON.parse(xhr.responseText || "{}");
+            if (xhr.status >= 200 && xhr.status < 300 && parsed.success) {
+              resolve(parsed);
+            } else {
+              reject(new Error(parsed.message || "Failed to upload banner media."));
+            }
+          } catch {
+            reject(new Error("Invalid response from upload server."));
+          }
+        };
+
+        xhr.onerror = () => reject(new Error("Network error while uploading media."));
+        xhr.send(formData);
       });
 
-      const json = await res.json();
-      if (!res.ok || !json.success) {
-        throw new Error(json.message || "Failed to upload banner image.");
-      }
-
-      const uploadedUrl = json.data?.url || json.data?.largeUrl || json.data?.originalUrl;
+      const uploadedUrl = json.data?.originalUrl || json.data?.url || json.data?.largeUrl;
       setBannerForm((prev) => ({ ...prev, imageUrl: uploadedUrl }));
-      setBannerUploadSuccess("✅ JPG image uploaded and converted to high-res WebP!");
-      setTimeout(() => setBannerUploadSuccess(null), 4000);
+      setBannerUploadMediaType(json.data?.mediaType || (isVideo ? "video" : "image"));
+      setBannerUploadSuccess(
+        isVideo
+          ? "High-resolution video uploaded at 100% original clarity!"
+          : "High-resolution image uploaded (4K WebP ready)!"
+      );
+      setTimeout(() => setBannerUploadSuccess(null), 5000);
     } catch (err) {
-      setBannerUploadError(err.message || "Failed to upload image. Please try again.");
+      setBannerUploadError(err.message || "Failed to upload media. Please try again.");
     } finally {
       setBannerUploading(false);
+      setBannerUploadProgress(0);
+      if (e.target) e.target.value = "";
     }
   };
 
   const handleSaveBanner = async (e) => {
     e.preventDefault();
     if (bannerUploading) {
-      alert("Please wait for the image upload to complete.");
+      alert("Please wait for the media upload to finish.");
       return;
     }
-    if (!bannerForm.imageUrl) {
-      alert("Please upload a banner image (JPG or PNG) first.");
+    if (!bannerForm.imageUrl || bannerForm.imageUrl.startsWith("blob:")) {
+      alert("Please wait for upload completion or select a valid banner image/video.");
       return;
     }
 
@@ -290,6 +347,7 @@ export default function AdminContentPage() {
       }
       setIsBannerModalOpen(false);
       setEditingBanner(null);
+      setBannerUploadMediaType(null);
       setBannerForm({
         title: "",
         subtitle: "",
@@ -299,6 +357,7 @@ export default function AdminContentPage() {
         ctaText: "Explore Collection",
         displayOrder: banners.length + 1,
       });
+      localStorage.setItem("kinglet_banners_sync", String(Date.now()));
       window.dispatchEvent(new CustomEvent("kinglet_banners_updated"));
       fetchBannersAndSettings();
     } catch (err) {
@@ -312,7 +371,8 @@ export default function AdminContentPage() {
       await adminAuthService.fetch(`/api/v1/admin/banners/${id}`, {
         method: "DELETE",
       });
-      showFeedback("Banner removed.");
+      showFeedback("Banner removed from database and storefront.");
+      localStorage.setItem("kinglet_banners_sync", String(Date.now()));
       window.dispatchEvent(new CustomEvent("kinglet_banners_updated"));
       fetchBannersAndSettings();
     } catch (err) {
@@ -1517,48 +1577,82 @@ export default function AdminContentPage() {
             </button>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "16px" }}>
-            {banners.map((b) => (
-              <div key={b.id} style={{ display: "flex", gap: "14px", padding: "16px", background: "#f8fafc", borderRadius: "10px", border: "1px solid #e2e8f0", alignItems: "center" }}>
-                <img
-                  src={b.imageUrl}
-                  alt={b.title}
-                  width="120"
-                  height="80"
-                  loading="lazy"
-                  onError={(e) => {
-                    e.currentTarget.src = "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=400&q=80";
-                  }}
-                  style={{ width: "120px", height: "80px", objectFit: "cover", borderRadius: "6px" }}
-                />
-                <div style={{ flexGrow: 1 }}>
-                  <span style={{ fontSize: "10px", fontWeight: 800, padding: "2px 6px", borderRadius: "4px", background: "#ef4444", color: "#fff" }}>
-                    {b.badge || "FEATURED"}
-                  </span>
-                  <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a", margin: "4px 0 2px" }}>
-                    {b.title}
-                  </h3>
-                  <p style={{ fontSize: "12px", color: "#64748b", margin: "0 0 8px" }}>
-                    {b.subtitle}
-                  </p>
-                  <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-                    <button
-                      onClick={() => handleOpenEditBanner(b)}
-                      style={{ padding: "4px 10px", background: "#0f172a", border: "none", borderRadius: "4px", color: "#ffffff", fontSize: "11px", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "4px" }}
-                    >
-                      ✏️ Edit
-                    </button>
-                    <button
-                      onClick={() => handleDeleteBanner(b.id)}
-                      style={{ padding: "4px 8px", background: "none", border: "1px solid #fecaca", borderRadius: "4px", color: "#dc2626", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </div>
+          {banners.length === 0 ? (
+            <div style={{ padding: "36px 20px", textAlign: "center", background: "#f8fafc", borderRadius: "10px", border: "1px dashed #cbd5e1", color: "#475569" }}>
+              <Film size={28} style={{ color: "#64748b", marginBottom: "8px" }} />
+              <div style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a", marginBottom: "4px" }}>
+                No Active Hero Banners Published
               </div>
-            ))}
-          </div>
+              <p style={{ fontSize: "12.5px", color: "#64748b", margin: "0 auto", maxWidth: "460px" }}>
+                All hero banners have been removed from the storefront. Click <strong>+ Add Hero Banner</strong> to upload a high-resolution image or 4K/1080p video.
+              </p>
+            </div>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "16px" }}>
+              {banners.map((b) => {
+                const isVideo = isVideoBannerUrl(b.imageUrl);
+                return (
+                  <div key={b.id} style={{ display: "flex", gap: "14px", padding: "16px", background: "#f8fafc", borderRadius: "10px", border: "1px solid #e2e8f0", alignItems: "center" }}>
+                    <div style={{ position: "relative", width: "120px", height: "80px", flexShrink: 0, borderRadius: "6px", overflow: "hidden", background: "#0f172a" }}>
+                      {isVideo ? (
+                        <video
+                          src={b.imageUrl}
+                          muted
+                          loop
+                          autoPlay
+                          playsInline
+                          preload="metadata"
+                          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                        />
+                      ) : (
+                        <img
+                          src={b.imageUrl}
+                          alt={b.title}
+                          width="120"
+                          height="80"
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.src = "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=400&q=80";
+                          }}
+                          style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                        />
+                      )}
+                      {isVideo && (
+                        <span style={{ position: "absolute", top: "4px", left: "4px", background: "rgba(15,23,42,0.85)", color: "#fff", fontSize: "9px", fontWeight: 800, padding: "2px 5px", borderRadius: "4px", display: "inline-flex", alignItems: "center", gap: "3px" }}>
+                          <Film size={9} /> VIDEO
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ flexGrow: 1 }}>
+                      <span style={{ fontSize: "10px", fontWeight: 800, padding: "2px 6px", borderRadius: "4px", background: "#ef4444", color: "#fff" }}>
+                        {b.badge || "FEATURED"}
+                      </span>
+                      <h3 style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a", margin: "4px 0 2px" }}>
+                        {b.title}
+                      </h3>
+                      <p style={{ fontSize: "12px", color: "#64748b", margin: "0 0 8px" }}>
+                        {b.subtitle}
+                      </p>
+                      <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                        <button
+                          onClick={() => handleOpenEditBanner(b)}
+                          style={{ padding: "4px 10px", background: "#0f172a", border: "none", borderRadius: "4px", color: "#ffffff", fontSize: "11px", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "4px" }}
+                        >
+                          <Pencil size={11} /> Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeleteBanner(b.id)}
+                          style={{ padding: "4px 8px", background: "none", border: "1px solid #fecaca", borderRadius: "4px", color: "#dc2626", fontSize: "11px", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "4px" }}
+                        >
+                          <Trash2 size={11} /> Delete
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
@@ -2099,15 +2193,17 @@ export default function AdminContentPage() {
         <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, background: "rgba(15,23,42,0.6)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "16px" }}>
           <div style={{ background: "#fff", padding: "24px", borderRadius: "14px", width: "100%", maxWidth: "520px", maxHeight: "90vh", overflowY: "auto", boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-              <h3 style={{ fontSize: "17px", fontWeight: 800, margin: 0, color: "#0f172a" }}>
-                {editingBanner ? "✏️ Edit Homepage Hero Banner" : "➕ Add Homepage Hero Banner"}
+              <h3 style={{ fontSize: "17px", fontWeight: 800, margin: 0, color: "#0f172a", display: "inline-flex", alignItems: "center", gap: "8px" }}>
+                {editingBanner ? <Pencil size={17} /> : <Plus size={18} />}
+                {editingBanner ? "Edit Homepage Hero Banner" : "Add Homepage Hero Banner"}
               </h3>
               <button
                 type="button"
                 onClick={() => { setIsBannerModalOpen(false); setEditingBanner(null); }}
-                style={{ background: "none", border: "none", fontSize: "18px", color: "#64748b", cursor: "pointer" }}
+                aria-label="Close modal"
+                style={{ background: "none", border: "none", color: "#64748b", cursor: "pointer", display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "4px" }}
               >
-                ✕
+                <X size={18} />
               </button>
             </div>
             <form onSubmit={handleSaveBanner} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
@@ -2133,84 +2229,144 @@ export default function AdminContentPage() {
                 />
               </div>
 
-              {/* DIRECT JPG IMAGE UPLOAD SECTION */}
+              {/* HIGH-RES IMAGE OR VIDEO UPLOAD SECTION */}
               <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px", flexWrap: "wrap", gap: "4px" }}>
                   <label style={{ fontSize: "12px", fontWeight: 700, color: "#1e293b" }}>
-                    Banner Image (Upload JPG / PNG) *
+                    Banner Media (High-Res Image or 4K/1080p Video) *
                   </label>
-                  <span style={{ fontSize: "11px", color: "#64748b" }}>Max 15MB • Auto-WebP</span>
+                  <span style={{ fontSize: "11px", color: "#64748b" }}>Image 25MB (4K WebP) • Video 250MB (Lossless)</span>
                 </div>
 
                 <input
                   ref={bannerFileInputRef}
                   type="file"
-                  accept="image/jpeg,image/jpg,image/png,image/webp"
+                  accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,video/mp4,video/webm,video/ogg,video/quicktime,.mp4,.webm,.mov,.m4v"
+                  style={{ display: "none" }}
+                  onChange={handleBannerFileSelect}
+                />
+                <input
+                  ref={bannerVideoInputRef}
+                  type="file"
+                  accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-m4v,.mp4,.webm,.ogg,.mov,.m4v"
                   style={{ display: "none" }}
                   onChange={handleBannerFileSelect}
                 />
 
                 {bannerForm.imageUrl ? (
-                  <div style={{ border: "1.5px solid #e2e8f0", borderRadius: "10px", overflow: "hidden", background: "#f8fafc" }}>
-                    <div style={{ position: "relative", width: "100%", height: "160px", background: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
-                      <img
-                        src={bannerForm.imageUrl}
-                        alt="Banner Preview"
-                        style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                        onError={(e) => { e.currentTarget.style.display = "none"; }}
-                      />
-                      {bannerUploading && (
-                        <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.75)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#ffffff", gap: "8px" }}>
-                          <div style={{ width: "24px", height: "24px", border: "3px solid #ffffff", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-                          <span style={{ fontSize: "12px", fontWeight: 600 }}>Optimizing & uploading JPG...</span>
+                  (() => {
+                    const previewIsVideo =
+                      bannerUploadMediaType === "video" || isVideoBannerUrl(bannerForm.imageUrl);
+                    return (
+                      <div style={{ border: "1.5px solid #e2e8f0", borderRadius: "10px", overflow: "hidden", background: "#f8fafc" }}>
+                        <div style={{ position: "relative", width: "100%", height: "185px", background: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+                          {previewIsVideo ? (
+                            <video
+                              src={bannerForm.imageUrl}
+                              controls
+                              muted
+                              loop
+                              autoPlay
+                              playsInline
+                              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                            />
+                          ) : (
+                            <img
+                              src={bannerForm.imageUrl}
+                              alt="Banner Preview"
+                              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                              onError={(e) => { e.currentTarget.style.display = "none"; }}
+                            />
+                          )}
+                          {bannerUploading && (
+                            <div style={{ position: "absolute", inset: 0, background: "rgba(15,23,42,0.8)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#ffffff", gap: "8px", padding: "0 24px" }}>
+                              <div style={{ width: "24px", height: "24px", border: "3px solid #ffffff", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
+                              <span style={{ fontSize: "12px", fontWeight: 700, textAlign: "center" }}>
+                                {bannerUploadMediaType === "video"
+                                  ? `Uploading original high-resolution video... ${bannerUploadProgress}%`
+                                  : `Uploading high-resolution image... ${bannerUploadProgress}%`}
+                              </span>
+                              <div style={{ width: "100%", maxWidth: "240px", height: "6px", borderRadius: "99px", background: "rgba(255,255,255,0.22)", overflow: "hidden" }}>
+                                <div style={{ width: `${bannerUploadProgress}%`, height: "100%", background: "#ef4444", transition: "width 0.15s ease" }} />
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                    <div style={{ padding: "10px 12px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", background: "#ffffff", borderTop: "1px solid #f1f5f9" }}>
-                      <span style={{ fontSize: "11.5px", color: "#64748b", fontFamily: "monospace", maxWidth: "230px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                        {bannerForm.imageUrl.startsWith("blob:") ? "Local JPG Preview (Uploading...)" : bannerForm.imageUrl.split("/").pop()}
-                      </span>
-                      <div style={{ display: "flex", gap: "6px" }}>
-                        <button
-                          type="button"
-                          onClick={() => bannerFileInputRef.current?.click()}
-                          disabled={bannerUploading}
-                          style={{
-                            padding: "6px 12px",
-                            background: "#0f172a",
-                            color: "#ffffff",
-                            border: "none",
-                            borderRadius: "6px",
-                            fontSize: "11.5px",
-                            fontWeight: 700,
-                            cursor: "pointer",
-                            display: "inline-flex",
-                            alignItems: "center",
-                            gap: "4px",
-                          }}
-                        >
-                          <span>📁</span> Replace JPG
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setBannerForm((prev) => ({ ...prev, imageUrl: "" }))}
-                          disabled={bannerUploading}
-                          style={{
-                            padding: "6px 10px",
-                            background: "#fee2e2",
-                            color: "#b91c1c",
-                            border: "1px solid #fecaca",
-                            borderRadius: "6px",
-                            fontSize: "11.5px",
-                            fontWeight: 700,
-                            cursor: "pointer",
-                          }}
-                        >
-                          ✕ Remove
-                        </button>
+                        <div style={{ padding: "10px 12px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", background: "#ffffff", borderTop: "1px solid #f1f5f9" }}>
+                          <span style={{ fontSize: "11.5px", color: "#64748b", fontFamily: "monospace", maxWidth: "200px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                            {bannerForm.imageUrl.startsWith("blob:")
+                              ? `Local ${previewIsVideo ? "Video" : "Image"} Preview (Uploading...)`
+                              : bannerForm.imageUrl.split("/").pop()}
+                          </span>
+                          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                            <button
+                              type="button"
+                              onClick={() => bannerFileInputRef.current?.click()}
+                              disabled={bannerUploading}
+                              style={{
+                                padding: "6px 10px",
+                                background: "#0f172a",
+                                color: "#ffffff",
+                                border: "none",
+                                borderRadius: "6px",
+                                fontSize: "11.5px",
+                                fontWeight: 700,
+                                cursor: "pointer",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "4px",
+                              }}
+                            >
+                              <FolderOpen size={13} /> Replace Image
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => bannerVideoInputRef.current?.click()}
+                              disabled={bannerUploading}
+                              style={{
+                                padding: "6px 10px",
+                                background: "#2563eb",
+                                color: "#ffffff",
+                                border: "none",
+                                borderRadius: "6px",
+                                fontSize: "11.5px",
+                                fontWeight: 700,
+                                cursor: "pointer",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "4px",
+                              }}
+                            >
+                              <Film size={13} /> Upload HD Video
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setBannerForm((prev) => ({ ...prev, imageUrl: "" }));
+                                setBannerUploadMediaType(null);
+                              }}
+                              disabled={bannerUploading}
+                              style={{
+                                padding: "6px 10px",
+                                background: "#fee2e2",
+                                color: "#b91c1c",
+                                border: "1px solid #fecaca",
+                                borderRadius: "6px",
+                                fontSize: "11.5px",
+                                fontWeight: 700,
+                                cursor: "pointer",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "4px",
+                              }}
+                            >
+                              <X size={13} /> Remove
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  </div>
+                    );
+                  })()
                 ) : (
                   <div
                     onClick={() => bannerFileInputRef.current?.click()}
@@ -2225,31 +2381,56 @@ export default function AdminContentPage() {
                     style={{
                       border: "2px dashed #cbd5e1",
                       borderRadius: "10px",
-                      padding: "26px 16px",
+                      padding: "22px 16px",
                       textAlign: "center",
                       cursor: "pointer",
                       background: "#f8fafc",
                       transition: "all 0.2s ease",
                     }}
                   >
-                    <div style={{ fontSize: "32px", marginBottom: "8px" }}>🖼️</div>
-                    <div style={{ fontSize: "13.5px", fontWeight: 750, color: "#0f172a", marginBottom: "4px" }}>
-                      Click to Browse or Drag & Drop JPG Image
+                    <div style={{ display: "flex", justifyContent: "center", gap: "10px", marginBottom: "10px", color: "#334155" }}>
+                      <ImageIcon size={28} />
+                      <Film size={28} style={{ color: "#2563eb" }} />
                     </div>
-                    <div style={{ fontSize: "12px", color: "#64748b" }}>
-                      Upload directly from your computer (JPG, JPEG, PNG, WebP)
+                    <div style={{ fontSize: "13.5px", fontWeight: 750, color: "#0f172a", marginBottom: "4px" }}>
+                      Drag & Drop Image or High-Resolution Video
+                    </div>
+                    <div style={{ fontSize: "11.5px", color: "#64748b", marginBottom: "12px" }}>
+                      Images (JPG, PNG, WebP) up to 25MB • Original HD/4K Video (MP4, WebM, MOV) up to 250MB
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "center", gap: "8px", flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          bannerFileInputRef.current?.click();
+                        }}
+                        style={{ padding: "7px 12px", background: "#0f172a", color: "#fff", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "5px" }}
+                      >
+                        <ImageIcon size={13} /> Browse Image
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          bannerVideoInputRef.current?.click();
+                        }}
+                        style={{ padding: "7px 12px", background: "#2563eb", color: "#fff", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "5px" }}
+                      >
+                        <Film size={13} /> Add High-Res Video
+                      </button>
                     </div>
                   </div>
                 )}
 
                 {bannerUploadError && (
-                  <div style={{ marginTop: "6px", fontSize: "12px", color: "#dc2626", fontWeight: 600 }}>
-                    ⚠️ {bannerUploadError}
+                  <div style={{ marginTop: "6px", fontSize: "12px", color: "#dc2626", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                    <AlertTriangle size={14} /> {bannerUploadError}
                   </div>
                 )}
                 {bannerUploadSuccess && (
-                  <div style={{ marginTop: "6px", fontSize: "12px", color: "#16a34a", fontWeight: 600 }}>
-                    {bannerUploadSuccess}
+                  <div style={{ marginTop: "6px", fontSize: "12px", color: "#16a34a", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                    <CheckCircle2 size={14} /> {bannerUploadSuccess}
                   </div>
                 )}
 
@@ -2267,7 +2448,7 @@ export default function AdminContentPage() {
                       cursor: "pointer",
                     }}
                   >
-                    {showManualUrlInput ? "Hide manual URL input" : "Or enter image link manually"}
+                    {showManualUrlInput ? "Hide manual media URL input" : "Or enter image / video link manually"}
                   </button>
                   {showManualUrlInput && (
                     <div style={{ marginTop: "6px" }}>
@@ -2275,7 +2456,7 @@ export default function AdminContentPage() {
                         type="text"
                         value={bannerForm.imageUrl}
                         onChange={(e) => setBannerForm({ ...bannerForm, imageUrl: e.target.value })}
-                        placeholder="https://... or /storage/objects/banners/..."
+                        placeholder="https://... or /storage/objects/banners/videos/..."
                         style={{ width: "100%", padding: "7px 10px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "12px", boxSizing: "border-box" }}
                       />
                     </div>

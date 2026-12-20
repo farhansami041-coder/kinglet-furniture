@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { X, Calculator, ShieldCheck, CheckCircle2, Table } from "lucide-react";
+import { X, Calculator, ShieldCheck, CheckCircle2, Table, Check, ClipboardList } from "lucide-react";
 import { EMI_PLANS, BD_BANKS, calculateEmi } from "../../utils/emiCalculator";
 
 export default function KingletEmiModal({ product = null, onClose }) {
@@ -157,7 +157,10 @@ export default function KingletEmiModal({ product = null, onClose }) {
                 <div style={{ fontSize: "17px", fontWeight: "900", color: "#ec2226" }}>
                   ৳{Number(product.priceBDT || product.price || 0).toLocaleString()}
                 </div>
-                <div style={{ fontSize: "11px", color: "#16a34a", fontWeight: "700" }}>✓ Bank EMI Eligible</div>
+                <div style={{ fontSize: "11px", color: "#16a34a", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                  <Check size={12} />
+                  <span>Bank EMI Eligible</span>
+                </div>
               </div>
             </div>
           )}
@@ -341,8 +344,9 @@ export default function KingletEmiModal({ product = null, onClose }) {
                 overflowX: "auto",
               }}
             >
-              <div style={{ fontSize: "12px", fontWeight: "800", color: "#0f172a", marginBottom: "8px" }}>
-                📋 Official Bank EMI Schedule for ৳{Number(amount).toLocaleString()}
+              <div style={{ fontSize: "12px", fontWeight: "800", color: "#0f172a", marginBottom: "8px", display: "flex", alignItems: "center", gap: "6px" }}>
+                <ClipboardList size={14} color="#ec2226" />
+                <span>Official Bank EMI Schedule for ৳{Number(amount).toLocaleString()}</span>
               </div>
               <table style={{ width: "100%", fontSize: "12px", borderCollapse: "collapse" }}>
                 <thead>
@@ -370,7 +374,9 @@ export default function KingletEmiModal({ product = null, onClose }) {
                         }}
                       >
                         <td style={{ padding: "8px 10px", color: isRowSelected ? "#ec2226" : "#0f172a" }}>
-                          {plan.label} {isRowSelected && "✓"}
+                          <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                            {plan.label} {isRowSelected && <Check size={12} />}
+                          </span>
                         </td>
                         <td style={{ padding: "8px 10px", color: "#ec2226", fontWeight: "700" }}>{plan.rate}%</td>
                         <td style={{ padding: "8px 10px", color: "#64748b" }}>৳{res.bankCharge.toLocaleString()}</td>

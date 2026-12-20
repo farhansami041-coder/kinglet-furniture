@@ -15,9 +15,19 @@ export function errorHandler(err, req, res, _next) {
   // Handle Multer upload errors & file filter errors
   if (err instanceof multer.MulterError) {
     const code = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
-    return sendError(res, err.message || "File upload error.", code);
+    const msg =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Uploaded file exceeds the allowed size limit (250MB for hero videos, 25MB for images)."
+        : err.message || "File upload error.";
+    return sendError(res, msg, code);
   }
-  if (typeof err.message === "string" && (err.message.startsWith("Invalid file type") || err.message.startsWith("Unsupported image format") || err.message.startsWith("Image resolution") || err.message.startsWith("Corrupted or invalid image"))) {
+  if (
+    typeof err.message === "string" &&
+    (err.message.startsWith("Invalid file type") ||
+      err.message.startsWith("Unsupported image format") ||
+      err.message.startsWith("Image resolution") ||
+      err.message.startsWith("Corrupted or invalid"))
+  ) {
     return sendError(res, err.message, 400);
   }
 
