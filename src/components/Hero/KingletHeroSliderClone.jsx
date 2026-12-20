@@ -70,25 +70,33 @@ export default function KingletHeroSliderClone() {
       style={{
         position: "relative",
         width: "100%",
-        height: "86vh",
-        minHeight: "540px",
-        maxHeight: "820px",
+        height: "100dvh",
+        minHeight: "100vh",
         overflow: "hidden",
         background: "#0a0a0c",
       }}
     >
       <style>{`
+        .kinglet-hero-slider-wrap {
+          height: 100vh !important;
+          height: 100dvh !important;
+          min-height: 100svh !important;
+          max-height: none !important;
+        }
         @media (max-width: 900px) {
           .kinglet-hero-slider-wrap {
-            height: 60vw !important;
-            min-height: 280px !important;
-            max-height: 480px !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            min-height: 100svh !important;
+            max-height: none !important;
           }
         }
         @media (max-width: 540px) {
           .kinglet-hero-slider-wrap {
-            height: 62vw !important;
-            min-height: 220px !important;
+            height: 100vh !important;
+            height: 100dvh !important;
+            min-height: 100svh !important;
+            max-height: none !important;
           }
         }
       `}</style>
@@ -132,7 +140,6 @@ export default function KingletHeroSliderClone() {
                 style={{
                   width: "100%",
                   height: "100%",
-                  aspectRatio: "1920 / 780",
                   objectFit: "cover",
                   objectPosition: "center",
                   display: "block",

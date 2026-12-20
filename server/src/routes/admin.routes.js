@@ -441,7 +441,7 @@ router.get("/products", async (req, res, next) => {
     };
   });
 
-    return sendPaginated(res, formatted, total, page, limit);
+    return sendPaginated(res, formatted, total, pageNum, limitNum);
   } catch (err) {
     next(err);
   }

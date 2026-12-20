@@ -8,6 +8,7 @@ export default function ProductImageManager({
   images = [],
   onChange,
   disabled = false,
+  deferredDelete = false,
 }) {
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -195,8 +196,8 @@ export default function ProductImageManager({
 
     if (!window.confirm("Remove this image from product gallery?")) return;
 
-    // If persisted in DB, call delete API to purge DB record & storage objects
-    if (productId && productId !== "draft" && target.id && !target.id.startsWith("legacy") && !target.id.startsWith("ext")) {
+    // If persisted in DB and immediate delete enabled, call delete API right away
+    if (!deferredDelete && productId && productId !== "draft" && target.id && !target.id.startsWith("legacy") && !target.id.startsWith("ext")) {
       try {
         await adminAuthService.fetch(`/api/v1/admin/products/${productId}/images/${target.id}`, {
           method: "DELETE",

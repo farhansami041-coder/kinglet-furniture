@@ -87,7 +87,7 @@ export default function AdminContentPage() {
   const [banners, setBanners] = useState([]);
   const [settings, setSettings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [, setSavingSettings] = useState(false);
+  const [savingSettings, setSavingSettings] = useState(false);
 
   const [isBannerModalOpen, setIsBannerModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState(null);

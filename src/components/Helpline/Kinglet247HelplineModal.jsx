@@ -107,7 +107,7 @@ export default function Kinglet247HelplineModal({ isOpen, onClose, initialTab = 
       }
 
       const persistedTicket = {
-        id: json.data?.id || ticketId,
+        id: json.data?.id || json.data?.ticketNumber || `KL-TICK-${Date.now().toString().slice(-6)}`,
         ...reportForm,
         createdAt: json.data?.createdAt || new Date().toISOString(),
       };

@@ -27,6 +27,7 @@ import {
 import {
   getCurrentUser,
   saveUser,
+  logoutUser,
   getOrderByTrackingCode,
   apiRegisterCustomer,
   apiLoginCustomer,
