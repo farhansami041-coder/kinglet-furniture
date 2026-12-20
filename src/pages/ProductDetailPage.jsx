@@ -3,7 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { 
   Star, ShoppingBag, Heart, MessageCircle, Truck, 
   ShieldCheck, Check, ChevronRight, ChevronDown, CreditCard, Phone, Send,
-  Ruler, Layers, Zap, ArrowLeftRight, Loader2
+  Ruler, Layers, ArrowRight, Ticket, AlertTriangle, ArrowLeftRight, Loader2
 } from "lucide-react";
 import { PRODUCTS, BRAND_INFO, CUSTOMER_REVIEWS } from "../data/kingletData";
 import { productService } from "../utils/productService";
@@ -629,9 +629,13 @@ export default function ProductDetailPage({
                     gap: "6px",
                   }}
                 >
-                  <span>✓ All Taxes & VAT Included • Cash on Delivery inside Dhaka</span>
-                  <span style={{ color: "#059669", fontWeight: "700" }}>
-                    🛡️ 10-Year Timber Warranty
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                    <Check size={13} strokeWidth={2.5} style={{ color: "#059669" }} />
+                    All Taxes & VAT Included • Cash on Delivery inside Dhaka
+                  </span>
+                  <span style={{ color: "#059669", fontWeight: "700", display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                    <ShieldCheck size={14} strokeWidth={2.2} />
+                    10-Year Timber Warranty
                   </span>
                 </div>
               </div>
@@ -653,7 +657,7 @@ export default function ProductDetailPage({
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span style={{ fontSize: "18px" }}>🎟️</span>
+                    <Ticket size={18} style={{ color: "#b45309", flexShrink: 0 }} />
                     <div>
                       <div style={{ fontSize: "12px", fontWeight: 800, color: "#92400e" }}>
                         Special Coupon Offer Available!
@@ -681,7 +685,13 @@ export default function ProductDetailPage({
                       transition: "background 0.2s",
                     }}
                   >
-                    {copiedCoupon ? "✓ Copied!" : "Copy Code"}
+                    {copiedCoupon ? (
+                      <>
+                        <Check size={12} strokeWidth={2.5} /> Copied!
+                      </>
+                    ) : (
+                      "Copy Code"
+                    )}
                   </button>
                 </div>
               )}
@@ -963,7 +973,9 @@ export default function ProductDetailPage({
                           </div>
 
                           <div style={{ fontSize: "11px", color: "#059669", fontWeight: "600", marginTop: "8px", paddingTop: "8px", borderTop: "1px dashed #fecaca", display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
-                            <span>✓ 0% Downpayment required</span>
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+                              <Check size={12} strokeWidth={2.5} /> 0% Downpayment required
+                            </span>
                             <span>•</span>
                             <span>Instant processing with 18+ Bank Credit Cards</span>
                           </div>
@@ -1371,32 +1383,36 @@ export default function ProductDetailPage({
                       className="btn-luxe-hover pdp-buy-now-btn"
                       style={{
                         height: "52px",
-                        padding: "0 18px",
-                        background: "linear-gradient(135deg, #1e293b 0%, #0f172a 60%, #020617 100%)",
-                        color: "#ffffff",
-                        border: "1px solid rgba(255, 255, 255, 0.15)",
+                        padding: "0 20px",
+                        background: "#ffffff",
+                        color: "#0f172a",
+                        border: "1.5px solid #0f172a",
                         borderRadius: "12px",
                         cursor: "pointer",
-                        display: "flex",
+                        display: "inline-flex",
                         alignItems: "center",
                         justifyContent: "center",
                         gap: "8px",
-                        boxShadow: "0 6px 20px rgba(15, 23, 42, 0.25)",
+                        boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
                         boxSizing: "border-box",
+                        transition: "all 0.2s ease",
                       }}
                       onMouseEnter={(e) => {
-                        e.currentTarget.style.borderColor = "#fbbf24";
-                        e.currentTarget.style.boxShadow = "0 10px 25px rgba(251, 191, 36, 0.25)";
+                        e.currentTarget.style.background = "#0f172a";
+                        e.currentTarget.style.color = "#ffffff";
+                        e.currentTarget.style.boxShadow = "0 10px 22px rgba(15, 23, 42, 0.22)";
                       }}
                       onMouseLeave={(e) => {
-                        e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.15)";
-                        e.currentTarget.style.boxShadow = "0 6px 20px rgba(15, 23, 42, 0.25)";
+                        e.currentTarget.style.background = "#ffffff";
+                        e.currentTarget.style.color = "#0f172a";
+                        e.currentTarget.style.boxShadow = "0 4px 12px rgba(15, 23, 42, 0.08)";
                       }}
                     >
-                      <Zap size={16} fill="#fbbf24" color="#fbbf24" />
+                      <CreditCard size={16} strokeWidth={2.1} />
                       <span style={{ fontSize: "13.5px", fontWeight: 800, letterSpacing: "0.2px", whiteSpace: "nowrap" }}>
                         Buy Now
                       </span>
+                      <ArrowRight size={15} strokeWidth={2.2} />
                     </button>
 
                     {/* Dynamic Wishlist Button */}
@@ -1408,11 +1424,11 @@ export default function ProductDetailPage({
                       <span className="pdp-tooltip-pill">
                         {wishlistBurst
                           ? isWishlisted
-                            ? "Added to Wishlist ♥"
+                            ? "Added to Wishlist"
                             : "Removed from Wishlist"
                           : isWishlisted
                             ? "In Wishlist • Click to remove"
-                            : "Save to Wishlist ♥"}
+                            : "Save to Wishlist"}
                       </span>
 
                       {wishlistBurst && (
@@ -1956,8 +1972,9 @@ export default function ProductDetailPage({
                           ) : (
                             <form onSubmit={handleReviewSubmit}>
                               {reviewError && (
-                                <div style={{ padding: "9px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "6px", color: "#991b1b", fontSize: "12px", fontWeight: "600", marginBottom: "12px" }}>
-                                  ⚠️ {reviewError}
+                                <div style={{ padding: "9px 12px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "6px", color: "#991b1b", fontSize: "12px", fontWeight: "600", marginBottom: "12px", display: "flex", alignItems: "center", gap: "6px" }}>
+                                  <AlertTriangle size={14} style={{ flexShrink: 0 }} />
+                                  <span>{reviewError}</span>
                                 </div>
                               )}
                               <div className="pdp-review-form-row">

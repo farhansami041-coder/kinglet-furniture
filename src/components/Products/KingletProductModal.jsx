@@ -10,7 +10,9 @@ import {
   CreditCard,
   Sparkles,
   Flame,
-  Zap,
+  ArrowRight,
+  Ticket,
+  Check,
   PhoneCall,
   Video,
   ArrowLeftRight,
@@ -565,7 +567,7 @@ export default function KingletProductModal({
                   }}
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-                    <span>🎟️</span>
+                    <Ticket size={14} style={{ color: "#b45309", flexShrink: 0 }} />
                     <span style={{ fontSize: "11.5px", color: "#92400e" }}>
                       Coupon Offer: Use code <strong style={{ background: "#fde68a", padding: "1px 4px", borderRadius: "3px" }}>{product.couponCode}</strong>
                     </span>
@@ -582,10 +584,19 @@ export default function KingletProductModal({
                       fontSize: "10.5px",
                       fontWeight: 800,
                       cursor: "pointer",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
                       transition: "background 0.2s",
                     }}
                   >
-                    {copiedCoupon ? "✓ Copied!" : "Copy Code"}
+                    {copiedCoupon ? (
+                      <>
+                        <Check size={12} strokeWidth={2.5} /> Copied!
+                      </>
+                    ) : (
+                      "Copy Code"
+                    )}
                   </button>
                 </div>
               )}
@@ -803,28 +814,33 @@ export default function KingletProductModal({
                   className="btn-modal-luxe"
                   style={{
                     height: "46px",
-                    padding: "0 14px",
-                    background: "linear-gradient(135deg, #1e293b 0%, #0f172a 60%, #020617 100%)",
-                    color: "#ffffff",
-                    border: "1px solid rgba(255, 255, 255, 0.15)",
+                    padding: "0 16px",
+                    background: "#ffffff",
+                    color: "#0f172a",
+                    border: "1.5px solid #0f172a",
                     borderRadius: "10px",
                     cursor: "pointer",
-                    display: "flex",
+                    display: "inline-flex",
                     alignItems: "center",
-                    gap: "6px",
-                    boxShadow: "0 4px 14px rgba(15, 23, 42, 0.25)",
+                    justifyContent: "center",
+                    gap: "7px",
+                    boxShadow: "0 3px 10px rgba(15, 23, 42, 0.08)",
+                    transition: "all 0.2s ease",
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.borderColor = "#fbbf24";
-                    e.currentTarget.style.boxShadow = "0 8px 20px rgba(251, 191, 36, 0.25)";
+                    e.currentTarget.style.background = "#0f172a";
+                    e.currentTarget.style.color = "#ffffff";
+                    e.currentTarget.style.boxShadow = "0 8px 18px rgba(15, 23, 42, 0.22)";
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.15)";
-                    e.currentTarget.style.boxShadow = "0 4px 14px rgba(15, 23, 42, 0.25)";
+                    e.currentTarget.style.background = "#ffffff";
+                    e.currentTarget.style.color = "#0f172a";
+                    e.currentTarget.style.boxShadow = "0 3px 10px rgba(15, 23, 42, 0.08)";
                   }}
                 >
-                  <Zap size={15} fill="#fbbf24" color="#fbbf24" />
-                  <span style={{ fontSize: "12.5px", fontWeight: 800 }}>Buy Now</span>
+                  <CreditCard size={15} strokeWidth={2.1} />
+                  <span style={{ fontSize: "12.5px", fontWeight: 800, letterSpacing: "0.2px" }}>Buy Now</span>
+                  <ArrowRight size={14} strokeWidth={2.2} />
                 </button>
 
                 {/* Wishlist */}
