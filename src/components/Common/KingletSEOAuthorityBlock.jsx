@@ -1,17 +1,91 @@
-import React, { useState } from "react";
-import { ChevronDown, ShieldCheck, Award, Truck, Sparkles } from "lucide-react";
+import React, { useState, useEffect, useMemo } from "react";
+import { ChevronDown, ShieldCheck, Award, Truck, Sparkles, TrendingUp } from "lucide-react";
+import { PRODUCTS } from "../../data/kingletData";
+import { productService } from "../../utils/productService";
+
+const INDEX_BUCKETS = [
+  {
+    category: "Solid Mahogany & Oak Bedroom Sets",
+    match: (p) => /bed/i.test(`${p.category || ""} ${p.subcategory || ""} ${p.name || ""}`),
+    fallbackMin: 42000,
+    fallbackMax: 145000,
+    popularity: "High (Top Seller)",
+  },
+  {
+    category: "Luxury L-Shaped & Sectional Sofas",
+    match: (p) => /sofa|divan|living/i.test(`${p.category || ""} ${p.subcategory || ""} ${p.name || ""}`),
+    fallbackMin: 38000,
+    fallbackMax: 98000,
+    popularity: "Trending",
+  },
+  {
+    category: "Solid Mahogany & Black Plum Dining Sets (6 & 8 Seater)",
+    match: (p) => /dining/i.test(`${p.category || ""} ${p.subcategory || ""} ${p.name || ""}`),
+    fallbackMin: 45000,
+    fallbackMax: 125000,
+    popularity: "High",
+  },
+  {
+    category: "Master Almirahs & Wardrobes (2 Part, 3 Part, 4 Part)",
+    match: (p) => /almirah|wardrobe|almari/i.test(`${p.category || ""} ${p.subcategory || ""} ${p.name || ""}`),
+    fallbackMin: 55000,
+    fallbackMax: 110000,
+    popularity: "Very High",
+  },
+  {
+    category: "Executive Office Desks & Ergonomic Chairs",
+    match: (p) => /office|desk|chair/i.test(`${p.category || ""} ${p.subcategory || ""} ${p.name || ""}`),
+    fallbackMin: 18500,
+    fallbackMax: 65000,
+    popularity: "Corporate Choice",
+  },
+  {
+    category: "Carved Solid Wood & Veneer Entrance Doors",
+    match: (p) => /door/i.test(`${p.category || ""} ${p.subcategory || ""} ${p.name || ""}`),
+    fallbackMin: 22000,
+    fallbackMax: 58000,
+    popularity: "Standard",
+  },
+];
 
 export default function KingletSEOAuthorityBlock() {
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
+  const [catalogProducts, setCatalogProducts] = useState(PRODUCTS);
 
-  const priceGuides = [
-    { category: "Solid Mahogany & Oak Bedroom Sets", priceRange: "৳ 42,000 – ৳ 145,000", popularity: "High (Top Seller)" },
-    { category: "Luxury L-Shaped & Sectional Sofas", priceRange: "৳ 38,000 – ৳ 98,000", popularity: "Trending" },
-    { category: "Solid Mahogany & Black Plum Dining Sets (6 & 8 Seater)", priceRange: "৳ 45,000 – ৳ 125,000", popularity: "High" },
-    { category: "Master Almirahs & Wardrobes (2 Part, 3 Part, 4 Part)", priceRange: "৳ 55,000 – ৳ 110,000", popularity: "Very High" },
-    { category: "Executive Office Desks & Ergonomic Chairs", priceRange: "৳ 18,500 – ৳ 65,000", popularity: "Corporate Choice" },
-    { category: "Carved Solid Wood & Veneer Entrance Doors", priceRange: "৳ 22,000 – ৳ 58,000", popularity: "Standard" },
-  ];
+  useEffect(() => {
+    let isMounted = true;
+    productService
+      .getProducts({ limit: 250 })
+      .then((res) => {
+        if (isMounted && Array.isArray(res?.products) && res.products.length > 0) {
+          setCatalogProducts(res.products);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const priceGuides = useMemo(() => {
+    return INDEX_BUCKETS.map((bucket) => {
+      const prices = catalogProducts
+        .filter((p) => bucket.match(p))
+        .map((p) => Number(p.priceBDT ?? p.basePrice ?? 0))
+        .filter((n) => Number.isFinite(n) && n > 0);
+
+      const minPrice = prices.length > 1 ? Math.min(...prices) : bucket.fallbackMin;
+      const maxPrice = prices.length > 1 ? Math.max(...prices) : bucket.fallbackMax;
+      const low = minPrice < maxPrice ? minPrice : bucket.fallbackMin;
+      const high = minPrice < maxPrice ? maxPrice : bucket.fallbackMax;
+
+      return {
+        category: bucket.category,
+        priceRange: `~ ৳ ${low.toLocaleString()} – ৳ ${high.toLocaleString()}*`,
+        popularity: bucket.popularity,
+      };
+    });
+  }, [catalogProducts]);
 
   const seoFaqs = [
     {
@@ -97,18 +171,38 @@ export default function KingletSEOAuthorityBlock() {
           </div>
         </div>
 
-        {/* 2026 Price Index Table */}
+        {/* Live Market-Linked Price Index Table */}
         <div style={{ marginBottom: "36px" }}>
-          <h3 style={{ fontSize: "16px", fontWeight: "800", color: "#0f172a", marginBottom: "12px" }}>
-            Kinglet Furniture Price Index in Bangladesh (Updated 2026)
-          </h3>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px", marginBottom: "12px" }}>
+            <h3 style={{ fontSize: "16px", fontWeight: "800", color: "#0f172a", margin: 0 }}>
+              Kinglet Furniture Indicative Price Index in Bangladesh (Market-Linked)
+            </h3>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                background: "#fffbeb",
+                color: "#b45309",
+                border: "1px solid #fde68a",
+                padding: "4px 10px",
+                borderRadius: "9999px",
+                fontSize: "11px",
+                fontWeight: "700",
+              }}
+            >
+              <TrendingUp size={13} />
+              <span>Prices Fluctuate with Timber &amp; Raw Material Market Rates</span>
+            </span>
+          </div>
           <div style={{ overflowX: "auto", border: "1px solid #e2e8f0", borderRadius: "10px" }}>
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12.5px", background: "#ffffff", textAlign: "left" }}>
               <thead>
                 <tr style={{ background: "#f1f5f9", color: "#0f172a", textTransform: "uppercase", fontSize: "11px", letterSpacing: "0.5px" }}>
                   <th style={{ padding: "12px 16px" }}>Furniture Category</th>
-                  <th style={{ padding: "12px 16px" }}>Price Range (BDT)</th>
-                  <th style={{ padding: "12px 16px" }}>Material & Grade</th>
+                  <th style={{ padding: "12px 16px" }}>Estimated Range (BDT)*</th>
+                  <th style={{ padding: "12px 16px" }}>Material &amp; Grade</th>
+                  <th style={{ padding: "12px 16px" }}>Pricing Basis</th>
                   <th style={{ padding: "12px 16px" }}>Popularity</th>
                 </tr>
               </thead>
@@ -118,12 +212,19 @@ export default function KingletSEOAuthorityBlock() {
                     <td style={{ padding: "12px 16px", fontWeight: "700", color: "#0f172a" }}>{guide.category}</td>
                     <td style={{ padding: "12px 16px", color: "#ec2226", fontWeight: "800" }}>{guide.priceRange}</td>
                     <td style={{ padding: "12px 16px", color: "#64748b" }}>Seasoned Mahogany / Black Plum Wood / Oak Veneer</td>
+                    <td style={{ padding: "12px 16px", color: "#b45309", fontWeight: "700", fontSize: "11.5px" }}>
+                      Variable (Market-Dependent)
+                    </td>
                     <td style={{ padding: "12px 16px", color: "#166534", fontWeight: "700" }}>{guide.popularity}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p style={{ fontSize: "11.5px", color: "#64748b", margin: "10px 0 0", lineHeight: "1.6" }}>
+            <strong style={{ color: "#334155" }}>* Note:</strong> These ranges are dynamically synced estimates and{" "}
+            <strong style={{ color: "#334155" }}>are not fixed</strong>. Final pricing rises or adjusts downward depending on daily wholesale timber prices, veneer grade, European fittings, custom dimensions, and finishing complexity.
+          </p>
         </div>
 
         {/* Frequently Asked Questions (FAQPage Rich Results) */}
