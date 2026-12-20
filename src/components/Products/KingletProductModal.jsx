@@ -684,6 +684,40 @@ export default function KingletProductModal({
                   animation: modalShimmer 3.5s infinite ease-in-out;
                   pointer-events: none;
                 }
+                @keyframes modalArrowNudge {
+                  0%, 100% { transform: translateX(0); }
+                  50% { transform: translateX(3px); }
+                }
+                .modal-buy-now-dynamic {
+                  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #090d16 100%);
+                  color: #ffffff;
+                  border: 1px solid rgba(255, 255, 255, 0.18);
+                  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+                  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+                }
+                .modal-buy-now-dynamic:hover {
+                  background: linear-gradient(135deg, #111827 0%, #7f1d1d 55%, #0f172a 100%);
+                  border-color: rgba(236, 34, 38, 0.7);
+                  box-shadow: 0 10px 24px -4px rgba(236, 34, 38, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+                }
+                .modal-buy-now-dynamic .buy-badge {
+                  background: rgba(255, 255, 255, 0.12);
+                  border: 1px solid rgba(255, 255, 255, 0.2);
+                  transition: all 0.28s ease;
+                }
+                .modal-buy-now-dynamic:hover .buy-badge {
+                  background: #ec2226;
+                  border-color: rgba(255, 255, 255, 0.45);
+                  transform: scale(1.08) rotate(-5deg);
+                }
+                .modal-buy-now-dynamic .buy-arrow {
+                  animation: modalArrowNudge 1.8s infinite ease-in-out;
+                  transition: transform 0.25s ease;
+                }
+                .modal-buy-now-dynamic:hover .buy-arrow {
+                  animation: none;
+                  transform: translateX(4px);
+                }
               `}</style>
 
               {/* ROW 1: Quantity Stepper, Add to Cart (Hero Button), Buy Now, Wishlist */}
@@ -803,7 +837,7 @@ export default function KingletProductModal({
                   </div>
                 </button>
 
-                {/* Buy Now (Express) */}
+                {/* Buy Now (Dynamic Express) */}
                 <button
                   type="button"
                   onClick={() => {
@@ -811,36 +845,37 @@ export default function KingletProductModal({
                     onClose();
                     navigate("/checkout");
                   }}
-                  className="btn-modal-luxe"
+                  className="btn-modal-luxe modal-buy-now-dynamic"
                   style={{
                     height: "46px",
-                    padding: "0 16px",
-                    background: "#ffffff",
-                    color: "#0f172a",
-                    border: "1.5px solid #0f172a",
+                    padding: "0 14px",
                     borderRadius: "10px",
                     cursor: "pointer",
                     display: "inline-flex",
                     alignItems: "center",
                     justifyContent: "center",
                     gap: "7px",
-                    boxShadow: "0 3px 10px rgba(15, 23, 42, 0.08)",
-                    transition: "all 0.2s ease",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = "#0f172a";
-                    e.currentTarget.style.color = "#ffffff";
-                    e.currentTarget.style.boxShadow = "0 8px 18px rgba(15, 23, 42, 0.22)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = "#ffffff";
-                    e.currentTarget.style.color = "#0f172a";
-                    e.currentTarget.style.boxShadow = "0 3px 10px rgba(15, 23, 42, 0.08)";
                   }}
                 >
-                  <CreditCard size={15} strokeWidth={2.1} />
-                  <span style={{ fontSize: "12.5px", fontWeight: 800, letterSpacing: "0.2px" }}>Buy Now</span>
-                  <ArrowRight size={14} strokeWidth={2.2} />
+                  <div className="modal-shimmer-sheen" />
+                  <span
+                    className="buy-badge"
+                    style={{
+                      width: "24px",
+                      height: "24px",
+                      borderRadius: "6px",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <CreditCard size={13} strokeWidth={2.2} />
+                  </span>
+                  <span style={{ fontSize: "12.5px", fontWeight: 800, letterSpacing: "0.2px", whiteSpace: "nowrap" }}>
+                    Buy Now
+                  </span>
+                  <ArrowRight size={14} strokeWidth={2.3} className="buy-arrow" />
                 </button>
 
                 {/* Wishlist */}
