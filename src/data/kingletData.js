@@ -21,8 +21,11 @@ export const BRAND_INFO = {
   logoDark: "https://www.kingletbd.com/assets/logo.png",
   cardsImg: "https://www.kingletbd.com/assets/cards.jpg",
   banners: {
-    hero1: "https://www.kingletbd.com/storage/images/OM_17609533777XZzHYYq.png",
-    hero2: "https://www.kingletbd.com/storage/images/OM_1760953366DyoM2GSn.png",
+    hero1: "/images/banners/hero-dining.webp",
+    hero2: "/images/banners/hero-interior.webp",
+    hero3: "/images/banners/hero-office.webp",
+    hero4: "/images/banners/hero-living-room.webp",
+    hero5: "/images/banners/hero-bedroom.webp",
     midBanner: "https://www.kingletbd.com/storage/images/jvlJAnyToolz_compressed_banners1-01.png",
     announcementModal: "/images/kinglet-winter-banner-4k.webp",
   },

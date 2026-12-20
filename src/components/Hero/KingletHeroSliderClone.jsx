@@ -4,24 +4,29 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const HERO_SLIDES = [
   {
-    image: "https://www.kingletbd.com/storage/images/OM_17609533777XZzHYYq.png",
-    link: "/category/living-room",
-    title: "Mastercrafted Luxury Living & Turnkey Interior Suites",
-  },
-  {
-    image: "https://www.kingletbd.com/storage/images/OM_1760953366DyoM2GSn.png",
-    link: "/category/bed-room",
-    title: "Royal Teak & Mahogany Bedroom Collections",
-  },
-  {
-    image: "https://www.kingletbd.com/storage/images/jvlJAnyToolz_compressed_banners1-01.png",
+    image: "/images/banners/hero-dining.webp",
     link: "/category/dining",
-    title: "Solid Timber Dining Suites & Artisanal Carved Doors",
+    title: "Elegant Dining Furniture Collection",
   },
   {
-    image: "/images/kinglet-winter-banner-4k.webp",
-    link: "/flash-sale",
-    title: "Winter Clearance & Custom Bridal Furniture Packages",
+    image: "/images/banners/hero-interior.webp",
+    link: "/interior",
+    title: "Professional Interior Design Service",
+  },
+  {
+    image: "/images/banners/hero-office.webp",
+    link: "/category/office",
+    title: "Modern Office Furniture Solution",
+  },
+  {
+    image: "/images/banners/hero-living-room.webp",
+    link: "/category/living-room",
+    title: "Premium Sofa & Living Furniture Collection",
+  },
+  {
+    image: "/images/banners/hero-bedroom.webp",
+    link: "/category/bed-room",
+    title: "Premium Bedroom Furniture Collection",
   },
 ];
 
