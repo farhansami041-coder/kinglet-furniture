@@ -130,6 +130,27 @@ function escapeXml(unsafe) {
     .replace(/'/g, "&apos;");
 }
 
+function escapeHtmlAttr(val) {
+  return escapeXml(val);
+}
+
+export function toAbsoluteUrl(rawUrl, fallbackPath = "/images/kinglet-winter-banner-4k.jpg") {
+  const cleanBase = String(BASE_URL || "https://www.kingletbd.com").replace(/\/+$/, "");
+  if (!rawUrl || !String(rawUrl).trim()) {
+    return `${cleanBase}${fallbackPath.startsWith("/") ? fallbackPath : `/${fallbackPath}`}`;
+  }
+  const s = String(rawUrl).trim();
+  if (/^https?:\/\//i.test(s)) return s;
+  return `${cleanBase}${s.startsWith("/") ? s : `/${s}`}`;
+}
+
+function replaceOrInsertHeadTag(html, regex, newTag) {
+  if (regex.test(html)) {
+    return html.replace(regex, newTag);
+  }
+  return html.replace("</head>", `  ${newTag}\n  </head>`);
+}
+
 export class SeoService {
   /**
    * 1. Get SEO Metadata for a page route, product ID, or category ID
@@ -149,21 +170,25 @@ export class SeoService {
     }
 
     if (metadata) {
-      return metadata;
+      return {
+        ...metadata,
+        ogImage: metadata.ogImage ? toAbsoluteUrl(metadata.ogImage) : null,
+        canonicalUrl: metadata.canonicalUrl ? toAbsoluteUrl(metadata.canonicalUrl) : null,
+      };
     }
 
     // Default Fallbacks from Entity Data
     if (productId) {
       const product = await prisma.product.findUnique({
         where: { id: productId },
-        include: { images: { take: 1 } },
+        include: { images: { orderBy: [{ isHero: "desc" }, { displayOrder: "asc" }], take: 1 } },
       });
       if (product) {
         return {
           title: `${product.name} Price in Bangladesh | Kinglet Furniture`,
           metaDescription: `Buy authentic ${product.name} handcrafted from seasoned ${product.primaryMaterial} with Italian PU finish. Price: ৳${product.basePrice.toLocaleString()}. 10-Year Timber Warranty.`,
           canonicalUrl: `${BASE_URL}/product/${product.slug}`,
-          ogImage: product.images[0]?.url || `${BASE_URL}/images/furniture-placeholder.svg`,
+          ogImage: toAbsoluteUrl(product.images[0]?.url, "/images/furniture-placeholder.svg"),
           isNoIndex: !product.isActive,
         };
       }
@@ -176,7 +201,7 @@ export class SeoService {
           title: cat.metaTitle || `${cat.name} Collection in Bangladesh | Kinglet Furniture`,
           metaDescription: cat.metaDesc || `Explore handcrafted solid wood ${cat.name} made with seasoned Mahogany & Oak Veneer by Kinglet Bangladesh Ltd. Free home assembly in Dhaka.`,
           canonicalUrl: `${BASE_URL}/category/${cat.slug}`,
-          ogImage: cat.imageUrl || `${BASE_URL}/images/furniture-placeholder.svg`,
+          ogImage: toAbsoluteUrl(cat.imageUrl, "/images/furniture-placeholder.svg"),
           isNoIndex: !cat.isActive,
         };
       }
@@ -188,9 +213,9 @@ export class SeoService {
 
     return {
       title: staticMatch?.title || "Kinglet Furniture & Interior | Luxury Handcrafted Wooden Furniture Bangladesh",
-      metaDescription: "Handcrafted seasoned solid Mahogany, Black Plum Wood & Oak Veneer luxury furniture in Bangladesh. 10-Year Anti-Borer Guarantee & Free White-Glove Installation.",
+      metaDescription: staticMatch?.metaDescription || "Handcrafted seasoned solid Mahogany, Black Plum Wood & Oak Veneer luxury furniture in Bangladesh. 10-Year Anti-Borer Guarantee & Free White-Glove Installation.",
       canonicalUrl: cleanRoutePath ? `${BASE_URL}/${cleanRoutePath}` : `${BASE_URL}/`,
-      ogImage: `${BASE_URL}/images/OM_1753368121t7dN8oFl.jpg`,
+      ogImage: `${BASE_URL}/images/kinglet-winter-banner-4k.jpg`,
       isNoIndex: PRIVATE_DISALLOWED_PATHS.some((p) => route?.startsWith(p)),
     };
   }
@@ -345,7 +370,7 @@ export class SeoService {
 
       if (heroImage) {
         xml += `    <image:image>\n`;
-        xml += `      <image:loc>${escapeXml(heroImage)}</image:loc>\n`;
+        xml += `      <image:loc>${escapeXml(toAbsoluteUrl(heroImage))}</image:loc>\n`;
         xml += `      <image:title>${escapeXml(prod.name)}</image:title>\n`;
         xml += `      <image:caption>${escapeXml(
           `${prod.name} - Handcrafted from ${prod.primaryMaterial}. ৳${prod.basePrice.toLocaleString()} BDT. 10-Year Timber Warranty.`
@@ -392,7 +417,7 @@ export class SeoService {
 
     for (const prod of products) {
       const prodUrl = `${BASE_URL}/product/${prod.slug}`;
-      const imageUrl = prod.images[0]?.url || `${BASE_URL}/images/furniture-placeholder.svg`;
+      const imageUrl = toAbsoluteUrl(prod.images[0]?.url, "/images/furniture-placeholder.svg");
       const isAvailable = (prod.inventory?.quantityAvailable ?? 0) > 0;
       const availabilityStr = isAvailable ? "in_stock" : "out_of_stock";
 
@@ -551,7 +576,7 @@ export class SeoService {
       keywords: p.seoMetadata?.keywords || null,
       ogTitle: p.seoMetadata?.ogTitle || null,
       ogDescription: p.seoMetadata?.ogDescription || null,
-      ogImage: p.seoMetadata?.ogImage || p.images[0]?.url || null,
+      ogImage: toAbsoluteUrl(p.seoMetadata?.ogImage || p.images[0]?.url, "/images/furniture-placeholder.svg"),
       isNoIndex: p.seoMetadata?.isNoIndex ?? false,
       isNoFollow: p.seoMetadata?.isNoFollow ?? false,
       canonicalUrl: p.seoMetadata?.canonicalUrl || `${BASE_URL}/product/${p.slug}`,
@@ -572,7 +597,7 @@ export class SeoService {
       keywords: c.seoMetadata?.keywords || null,
       ogTitle: c.seoMetadata?.ogTitle || null,
       ogDescription: c.seoMetadata?.ogDescription || null,
-      ogImage: c.seoMetadata?.ogImage || c.imageUrl || null,
+      ogImage: c.seoMetadata?.ogImage || c.imageUrl ? toAbsoluteUrl(c.seoMetadata?.ogImage || c.imageUrl) : null,
       isNoIndex: c.seoMetadata?.isNoIndex ?? false,
       isNoFollow: c.seoMetadata?.isNoFollow ?? false,
       canonicalUrl: c.seoMetadata?.canonicalUrl || `${BASE_URL}/category/${c.slug}`,
@@ -595,6 +620,214 @@ export class SeoService {
       products: productsWithMeta,
       categories: categoriesWithMeta,
     };
+  }
+
+  /**
+   * 10. Resolve Server-Side SEO Payload & Render Crawler-Ready HTML for Any Route
+   * Ensures search engines & social scrapers (WhatsApp, Facebook, X, Telegram) receive full
+   * product/category title, description, canonical, absolute OG image & JSON-LD without executing JS.
+   */
+  async resolveRouteSeo(rawPath = "/") {
+    const cleanPath = String(rawPath || "/").split("?")[0].replace(/\/+$/, "") || "/";
+    const isPrivate = PRIVATE_DISALLOWED_PATHS.some((p) => cleanPath === p || cleanPath.startsWith(`${p}/`));
+
+    let title = "Kinglet Furniture & Interior | Luxury Handcrafted Wooden Furniture Bangladesh";
+    let description =
+      "Kinglet Bangladesh Ltd crafts luxury beds, sofas, dining tables & turnkey interiors from seasoned Mahogany, Black Plum Wood & Oak Veneer with a 10-year timber warranty.";
+    let canonical = cleanPath === "/" ? `${BASE_URL}/` : `${BASE_URL}${cleanPath}`;
+    let ogImage = toAbsoluteUrl("/images/kinglet-winter-banner-4k.jpg");
+    let ogType = "website";
+    let robots = isPrivate
+      ? "noindex, nofollow"
+      : "index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1";
+    let schemaObj = null;
+    let found = true;
+
+    if (cleanPath.startsWith("/product/")) {
+      const rawSlug = cleanPath.slice("/product/".length).replace(/\/+$/, "");
+      let slug = rawSlug;
+      try {
+        slug = decodeURIComponent(rawSlug);
+      } catch {}
+      const product = await prisma.product.findFirst({
+        where: { OR: [{ slug }, { id: slug }] },
+        include: {
+          category: true,
+          images: { orderBy: [{ isHero: "desc" }, { displayOrder: "asc" }], take: 4 },
+          seoMetadata: true,
+          reviews: { where: { isApproved: true }, take: 5, orderBy: { createdAt: "desc" } },
+        },
+      });
+      if (product) {
+        const meta = product.seoMetadata;
+        title = meta?.title || `${product.name} Price in Bangladesh | Kinglet Furniture`;
+        description =
+          meta?.metaDescription ||
+          `Buy ${product.name} handcrafted from seasoned ${product.primaryMaterial}. Price: ৳${product.basePrice.toLocaleString()} BDT with 10-Year Timber Warranty.`;
+        canonical = toAbsoluteUrl(meta?.canonicalUrl || `/product/${product.slug}`);
+        ogImage = toAbsoluteUrl(meta?.ogImage || product.images[0]?.url, "/images/furniture-placeholder.svg");
+        ogType = "product";
+        if (meta?.isNoIndex || !product.isActive) {
+          robots = meta?.isNoFollow ? "noindex, nofollow" : "noindex, follow";
+        }
+        schemaObj = {
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.name,
+          image: product.images.map((img) => toAbsoluteUrl(img.url)),
+          description,
+          sku: product.sku,
+          brand: { "@type": "Brand", name: "Kinglet Bangladesh Ltd" },
+          material: product.primaryMaterial,
+          offers: {
+            "@type": "Offer",
+            url: canonical,
+            priceCurrency: "BDT",
+            price: product.basePrice,
+            availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+            itemCondition: "https://schema.org/NewCondition",
+          },
+        };
+      } else {
+        found = false;
+        robots = "noindex, nofollow";
+      }
+    } else if (cleanPath.startsWith("/category/")) {
+      const rawSlug = cleanPath.slice("/category/".length).replace(/\/+$/, "");
+      let slug = rawSlug;
+      try {
+        slug = decodeURIComponent(rawSlug);
+      } catch {}
+      const category = slug === "all" ? null : await prisma.category.findFirst({
+        where: { OR: [{ slug }, { id: slug }] },
+        include: { seoMetadata: true },
+      });
+      if (category) {
+        const meta = category.seoMetadata;
+        title = meta?.title || category.metaTitle || `${category.name} Collection in Bangladesh | Kinglet Furniture`;
+        description =
+          meta?.metaDescription ||
+          category.metaDesc ||
+          `Explore handcrafted ${category.name} furniture made from seasoned Mahogany & Oak Veneer at Kinglet Bangladesh Ltd.`;
+        canonical = toAbsoluteUrl(meta?.canonicalUrl || `/category/${category.slug}`);
+        ogImage = toAbsoluteUrl(meta?.ogImage || category.imageUrl, "/images/kinglet-winter-banner-4k.jpg");
+        if (meta?.isNoIndex || !category.isActive) {
+          robots = meta?.isNoFollow ? "noindex, nofollow" : "noindex, follow";
+        }
+        schemaObj = {
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: category.name,
+          url: canonical,
+          description,
+        };
+      } else if (slug === "all") {
+        title = "All Luxury Wood Furniture Collections | Kinglet Bangladesh Ltd";
+        canonical = `${BASE_URL}/category/all`;
+      } else {
+        found = false;
+        robots = "noindex, nofollow";
+      }
+    } else {
+      const routeMeta = await prisma.seoMetadata.findUnique({ where: { pageRoute: cleanPath } });
+      const staticMatch = STATIC_INDEXABLE_PAGES.find((p) => (p.path ? `/${p.path}` : "/") === cleanPath);
+      if (routeMeta) {
+        title = routeMeta.title || title;
+        description = routeMeta.metaDescription || description;
+        canonical = toAbsoluteUrl(routeMeta.canonicalUrl || cleanPath);
+        if (routeMeta.ogImage) ogImage = toAbsoluteUrl(routeMeta.ogImage);
+        if (routeMeta.isNoIndex) robots = routeMeta.isNoFollow ? "noindex, nofollow" : "noindex, follow";
+      } else if (staticMatch) {
+        title = staticMatch.title;
+        description = staticMatch.metaDescription;
+      }
+    }
+
+    return { found, cleanPath, title, description, canonical, ogImage, ogType, robots, schemaObj };
+  }
+
+  async renderRouteMetaHtml(rawPath = "/") {
+    const seo = await this.resolveRouteSeo(rawPath);
+
+    let html = "";
+    const candidates = [
+      path.resolve(__dirname, "../../../dist/index.html"),
+      path.resolve(__dirname, "../../../index.html"),
+    ];
+    for (const candidate of candidates) {
+      if (fs.existsSync(candidate)) {
+        html = fs.readFileSync(candidate, "utf8");
+        break;
+      }
+    }
+    if (!html) {
+      html = `<!doctype html><html lang="en"><head><meta charset="UTF-8" /><title></title></head><body><div id="root"></div></body></html>`;
+    }
+
+    html = replaceOrInsertHeadTag(html, /<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlAttr(seo.title)}</title>`);
+    html = replaceOrInsertHeadTag(
+      html,
+      /<meta\s+name=["']description["'][^>]*>/i,
+      `<meta name="description" content="${escapeHtmlAttr(seo.description)}" />`
+    );
+    html = replaceOrInsertHeadTag(
+      html,
+      /<meta\s+name=["']robots["'][^>]*>/i,
+      `<meta name="robots" content="${escapeHtmlAttr(seo.robots)}" />`
+    );
+    html = replaceOrInsertHeadTag(
+      html,
+      /<link\s+rel=["']canonical["'][^>]*>/i,
+      `<link rel="canonical" href="${escapeHtmlAttr(seo.canonical)}" />`
+    );
+    html = replaceOrInsertHeadTag(
+      html,
+      /<meta\s+property=["']og:type["'][^>]*>/i,
+      `<meta property="og:type" content="${escapeHtmlAttr(seo.ogType)}" />`
+    );
+    html = replaceOrInsertHeadTag(
+      html,
+      /<meta\s+property=["']og:title["'][^>]*>/i,
+      `<meta property="og:title" content="${escapeHtmlAttr(seo.title)}" />`
+    );
+    html = replaceOrInsertHeadTag(
+      html,
+      /<meta\s+property=["']og:description["'][^>]*>/i,
+      `<meta property="og:description" content="${escapeHtmlAttr(seo.description)}" />`
+    );
+    html = replaceOrInsertHeadTag(
+      html,
+      /<meta\s+property=["']og:image["'][^>]*>/i,
+      `<meta property="og:image" content="${escapeHtmlAttr(seo.ogImage)}" />`
+    );
+    html = replaceOrInsertHeadTag(
+      html,
+      /<meta\s+property=["']og:url["'][^>]*>/i,
+      `<meta property="og:url" content="${escapeHtmlAttr(seo.canonical)}" />`
+    );
+    html = replaceOrInsertHeadTag(
+      html,
+      /<meta\s+name=["']twitter:title["'][^>]*>/i,
+      `<meta name="twitter:title" content="${escapeHtmlAttr(seo.title)}" />`
+    );
+    html = replaceOrInsertHeadTag(
+      html,
+      /<meta\s+name=["']twitter:description["'][^>]*>/i,
+      `<meta name="twitter:description" content="${escapeHtmlAttr(seo.description)}" />`
+    );
+    html = replaceOrInsertHeadTag(
+      html,
+      /<meta\s+name=["']twitter:image["'][^>]*>/i,
+      `<meta name="twitter:image" content="${escapeHtmlAttr(seo.ogImage)}" />`
+    );
+
+    if (seo.schemaObj) {
+      const safeJson = JSON.stringify(seo.schemaObj).replace(/</g, "\\u003c");
+      const ssrScript = `<script id="kinglet-ssr-schema" type="application/ld+json">${safeJson}</script>`;
+      html = html.replace("</head>", `  ${ssrScript}\n  </head>`);
+    }
+
+    return { html, seo };
   }
 }
 

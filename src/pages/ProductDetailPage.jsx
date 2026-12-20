@@ -256,11 +256,16 @@ export default function ProductDetailPage({
     ? Number(([...dbReviews, ...localReviews].reduce((s, r) => s + Number(r.rating || 5), 0) / submittedReviewCount).toFixed(1))
     : Number(product.rating || 4.9);
 
+  const siteOrigin = (import.meta.env.VITE_SITE_URL || "https://www.kingletbd.com").replace(/\/+$/, "");
+  const schemaImages = images.map((img) =>
+    /^https?:\/\//i.test(String(img || "")) ? img : `${siteOrigin}${String(img || "").startsWith("/") ? img : `/${img}`}`
+  );
+
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
-    image: images,
+    image: schemaImages,
     description: `${product.name} crafted from 100% kiln-seasoned ${product.woodType || "Seasoned Mahogany & German Oak Veneer"}. Dimensions: ${product.dimensions || "Standard"}. High-grade Italian PU lacquer finishing.`,
     sku: product.sku || `KL-${product.id}`,
     mpn: `KL-MPN-${product.id}`,
@@ -271,7 +276,7 @@ export default function ProductDetailPage({
     material: product.woodType || "Seasoned Mahogany",
     offers: {
       "@type": "Offer",
-      url: `https://www.kingletbd.com/product/${product.slug || product.id}`,
+      url: `${siteOrigin}/product/${product.slug || product.id}`,
       priceCurrency: "BDT",
       price: product.priceBDT,
       availability: product.inStock === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",

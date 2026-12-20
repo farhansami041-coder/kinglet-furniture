@@ -148,7 +148,45 @@ async function runSeoTests() {
   assert(matrixJson.data.categories.length > 0, "Categories matrix must contain items");
   console.log(`✅ 6. Admin SEO Matrix verified (${matrixJson.data.summary.totalIndexableUrls} indexable URLs across platform)`);
 
-  console.log("\n🎉 ALL 6 SEO & TECHNICAL SEARCH ENGINE TESTS PASSED WITH 100% SUCCESS!\n");
+  // -------------------------------------------------------------
+  // 7. Absolute Image URL Hygiene Across Sitemap & Merchant Feed
+  // -------------------------------------------------------------
+  const imageLocMatches = [...sitemapXml.matchAll(/<image:loc>(.*?)<\/image:loc>/g)].map((m) => m[1]);
+  assert(imageLocMatches.length > 0, "Sitemap must have <image:loc> tags");
+  assert(
+    imageLocMatches.every((url) => /^https?:\/\//i.test(url)),
+    "All <image:loc> URLs in sitemap must be absolute HTTP(S) URLs"
+  );
+  const feedImgMatches = [...feedXml.matchAll(/<g:image_link>(.*?)<\/g:image_link>/g)].map((m) => m[1]);
+  assert(feedImgMatches.length > 0, "Merchant feed must have <g:image_link> tags");
+  assert(
+    feedImgMatches.every((url) => /^https?:\/\//i.test(url)),
+    "All <g:image_link> URLs in Merchant feed must be absolute HTTP(S) URLs"
+  );
+  console.log(`✅ 7. Verified ${imageLocMatches.length} sitemap & ${feedImgMatches.length} Merchant feed image URLs are absolute HTTP(S)`);
+
+  // -------------------------------------------------------------
+  // 8. Bot-Aware SSR Meta & Schema HTML Pre-Rendering
+  // -------------------------------------------------------------
+  const renderProdRes = await fetch(`${API_BASE}/api/v1/seo/render?path=${encodeURIComponent(`/product/${testProduct.slug}`)}`);
+  assert.strictEqual(renderProdRes.status, 200, "SSR SEO product route must return 200 OK");
+  const renderProdHtml = await renderProdRes.text();
+  assert(renderProdHtml.includes(customTitle), "SSR HTML must inject product title");
+  assert(renderProdHtml.includes(`<link rel="canonical" href="${customCanonical}"`), "SSR HTML must inject canonical link");
+  assert(renderProdHtml.includes('id="kinglet-ssr-schema"') && renderProdHtml.includes('"@type":"Product"'), "SSR HTML must include Product JSON-LD");
+  assert(/property="og:image" content="https?:\/\//i.test(renderProdHtml), "SSR HTML og:image must be absolute");
+
+  const renderCartRes = await fetch(`${API_BASE}/api/v1/seo/render?path=/cart`);
+  const renderCartHtml = await renderCartRes.text();
+  assert(renderCartHtml.includes('content="noindex, nofollow"'), "Private /cart SSR HTML must emit noindex, nofollow");
+
+  const render404Res = await fetch(`${API_BASE}/api/v1/seo/render?path=/product/non-existent-slug-999999`);
+  assert.strictEqual(render404Res.status, 404, "Unknown product SSR SEO route must return HTTP 404");
+  const render404Html = await render404Res.text();
+  assert(render404Html.includes('content="noindex, nofollow"'), "Missing product route must emit noindex, nofollow");
+  console.log("✅ 8. Bot-aware SSR meta, canonical, absolute OG image & JSON-LD injection verified");
+
+  console.log("\n🎉 ALL 8 SEO & TECHNICAL SEARCH ENGINE TESTS PASSED WITH 100% SUCCESS!\n");
 }
 
 runSeoTests().catch((err) => {

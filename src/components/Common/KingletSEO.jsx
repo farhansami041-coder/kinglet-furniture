@@ -6,6 +6,15 @@ import { useLocation } from "react-router-dom";
  * Dynamically synchronizes document title, canonical link, OpenGraph, Twitter Cards,
  * Robots directives, and rich structured data (JSON-LD) with visible page state.
  */
+const DEFAULT_SITE_URL = (import.meta.env.VITE_SITE_URL || "https://www.kingletbd.com").replace(/\/+$/, "");
+
+const toAbsoluteSeoUrl = (rawUrl) => {
+  if (!rawUrl) return `${DEFAULT_SITE_URL}/images/kinglet-winter-banner-4k.jpg`;
+  const val = String(rawUrl).trim();
+  if (/^https?:\/\//i.test(val)) return val;
+  return `${DEFAULT_SITE_URL}${val.startsWith("/") ? val : `/${val}`}`;
+};
+
 export default function KingletSEO({
   title = "Leading Furniture Brand in Bangladesh | Kinglet Bangladesh Ltd",
   description = "Kinglet Bangladesh Ltd is the premier luxury furniture manufacturer in Bangladesh. Handcrafted beds, sofas, dining tables, almirahs & 3D turnkey interiors made from seasoned Mahogany, Black Plum Wood, Engineering Processed Wood, Canadian Oak Veneer, and German Oak Veneer with 10-year timber warranty.",
@@ -23,8 +32,9 @@ export default function KingletSEO({
 
   // Normalize canonical URL: strip any trailing hash or query string params for canonical indexing
   const currentPath = location.pathname.startsWith("/") ? location.pathname : `/${location.pathname}`;
-  const cleanPath = currentPath === "/" ? "" : currentPath.replace(/\/+$/, "");
-  const currentCanonical = canonicalUrl || `https://www.kingletbd.com${cleanPath}`;
+  const cleanPath = currentPath === "/" ? "/" : currentPath.replace(/\/+$/, "");
+  const currentCanonical = canonicalUrl ? toAbsoluteSeoUrl(canonicalUrl) : `${DEFAULT_SITE_URL}${cleanPath}`;
+  const resolvedOgImage = toAbsoluteSeoUrl(ogImage);
 
   useEffect(() => {
     // 1. Dynamic Page Title
@@ -67,7 +77,8 @@ export default function KingletSEO({
     const activeOgDesc = ogDescription || description;
     setMetaTag('meta[property="og:title"]', "content", activeOgTitle);
     setMetaTag('meta[property="og:description"]', "content", activeOgDesc);
-    setMetaTag('meta[property="og:image"]', "content", ogImage);
+    setMetaTag('meta[property="og:image"]', "content", resolvedOgImage);
+    setMetaTag('meta[property="og:image:alt"]', "content", activeOgTitle);
     setMetaTag('meta[property="og:url"]', "content", currentCanonical);
     setMetaTag('meta[property="og:type"]', "content", ogType);
     setMetaTag('meta[property="og:site_name"]', "content", "Kinglet Bangladesh Ltd");
@@ -77,7 +88,7 @@ export default function KingletSEO({
     setMetaTag('meta[name="twitter:card"]', "content", "summary_large_image");
     setMetaTag('meta[name="twitter:title"]', "content", activeOgTitle);
     setMetaTag('meta[name="twitter:description"]', "content", activeOgDesc);
-    setMetaTag('meta[name="twitter:image"]', "content", ogImage);
+    setMetaTag('meta[name="twitter:image"]', "content", resolvedOgImage);
 
     // 6. Canonical Link Tag
     let canonicalTag = document.querySelector('link[rel="canonical"]');
@@ -101,7 +112,7 @@ export default function KingletSEO({
     } else if (scriptTag) {
       scriptTag.remove();
     }
-  }, [title, description, keywords, currentCanonical, ogImage, ogTitle, ogDescription, ogType, schemaJson, noindex, nofollow]);
+  }, [title, description, keywords, currentCanonical, resolvedOgImage, ogTitle, ogDescription, ogType, schemaJson, noindex, nofollow]);
 
   return null;
 }

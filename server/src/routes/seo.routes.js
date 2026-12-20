@@ -118,6 +118,22 @@ router.get("/metadata", async (req, res, next) => {
 });
 
 /**
+ * GET /api/v1/seo/render
+ * Bot-aware SSR meta & schema injection endpoint (renders dynamic product/category tags in raw HTML)
+ */
+router.get("/render", async (req, res, next) => {
+  try {
+    const reqPath = String(req.query.path || "/");
+    const { html, seo } = await seoService.renderRouteMetaHtml(reqPath);
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=300, s-maxage=600");
+    return res.status(seo.found ? 200 : 404).send(html);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
  * GET /api/v1/seo/redirects/resolve
  * Public resolver to detect 301 / 302 redirects
  */
