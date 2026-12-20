@@ -21,6 +21,7 @@ server/.env
 
 # Large media files (>100MB exceeds GitHub limits)
 *.mp4
+!public/videos/*.mp4
 *.zip
 *.tar.gz
 
