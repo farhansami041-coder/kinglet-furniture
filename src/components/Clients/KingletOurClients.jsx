@@ -220,12 +220,18 @@ export default function KingletOurClients() {
                     maxWidth: "100%",
                     maxHeight: "100%",
                     objectFit: "contain",
-                    filter: "grayscale(100%)",
-                    opacity: 0.65,
-                    transition: "filter 0.3s, opacity 0.3s",
+                    filter: "drop-shadow(0 4px 10px rgba(15, 23, 42, 0.08))",
+                    opacity: 1,
+                    transition: "transform 0.3s ease, filter 0.3s ease",
                   }}
-                  onMouseEnter={(e) => { e.currentTarget.style.filter = "grayscale(0%)"; e.currentTarget.style.opacity = "1"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.filter = "grayscale(100%)"; e.currentTarget.style.opacity = "0.65"; }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = "scale(1.08)";
+                    e.currentTarget.style.filter = "drop-shadow(0 6px 14px rgba(15, 23, 42, 0.16))";
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = "scale(1)";
+                    e.currentTarget.style.filter = "drop-shadow(0 4px 10px rgba(15, 23, 42, 0.08))";
+                  }}
                   onError={(e) => {
                     e.currentTarget.style.display = "none";
                     const fallback = document.createElement('div');
