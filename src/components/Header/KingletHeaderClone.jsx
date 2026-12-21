@@ -355,7 +355,16 @@ export default function KingletHeaderClone({
                     }}
                   >
                     <MapPin size={12} color="#ec2226" />
-                    <span>Showroom: {siteSettings.footer_address ? siteSettings.footer_address.split(",")[0].trim() : (siteSettings.showroom_address ? siteSettings.showroom_address.split(",")[0].trim() : "752/2 West Shewrapara, Mirpur")}</span>
+                    <span>
+                      Showroom:{" "}
+                      {(() => {
+                        const raw = (siteSettings.footer_address || siteSettings.showroom_address || "").trim();
+                        if (!raw || (/752\/2/i.test(raw) && /shewrapara/i.test(raw))) {
+                          return "752/2 Shewrapara, Mirpur, Dhaka";
+                        }
+                        return raw;
+                      })()}
+                    </span>
                   </Link>
                 </div>
 
@@ -1234,7 +1243,14 @@ export default function KingletHeaderClone({
                 onClick={() => setIsMobileMenuOpen(false)}
                 style={{ color: "#ffffff", fontSize: "13px", textDecoration: "none", textAlign: "center", fontWeight: "600" }}
               >
-                Showroom: 752/2 West Shewrapara, Mirpur, Dhaka
+                Showroom:{" "}
+                {(() => {
+                  const raw = (siteSettings.footer_address || siteSettings.showroom_address || "").trim();
+                  if (!raw || (/752\/2/i.test(raw) && /shewrapara/i.test(raw))) {
+                    return "752/2 Shewrapara, Mirpur, Dhaka";
+                  }
+                  return raw;
+                })()}
               </Link>
             </div>
           </div>
