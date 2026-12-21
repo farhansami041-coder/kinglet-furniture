@@ -42,7 +42,7 @@ export const storageService = {
       endpoint: process.env.S3_ENDPOINT || null,
       localStoragePath: LOCAL_STORAGE_ROOT,
       maxFileSizeBytes: 25 * 1024 * 1024, // 25MB images
-      maxVideoSizeBytes: 250 * 1024 * 1024, // 250MB high-res hero videos
+      maxVideoSizeBytes: 500 * 1024 * 1024, // 500MB high-res hero videos
       allowedFormats: [
         "image/jpeg",
         "image/png",
@@ -107,6 +107,40 @@ export const storageService = {
     await fs.promises.writeFile(targetFilePath, buffer);
 
     // Return URL served via static route
+    return `/storage/objects/${sanitizedKey}`;
+  },
+
+  /**
+   * Stream/copy a local file directly to Object Storage without loading hundreds of MB into RAM
+   */
+  async uploadFile(key, sourceFilePath, contentType = "video/mp4") {
+    const { sanitizedKey, targetFilePath } = this._sanitizeAndContainKey(key);
+
+    if (isCloudStorage && s3Client) {
+      const stream = fs.createReadStream(sourceFilePath);
+      const command = new PutObjectCommand({
+        Bucket: process.env.S3_BUCKET,
+        Key: sanitizedKey,
+        Body: stream,
+        ContentType: contentType,
+        CacheControl: "public, max-age=31536000, immutable",
+      });
+
+      await s3Client.send(command);
+
+      const publicBase = process.env.S3_PUBLIC_BASE_URL
+        ? process.env.S3_PUBLIC_BASE_URL.replace(/\/+$/, "")
+        : `https://${process.env.S3_BUCKET}.s3.${process.env.AWS_REGION || "us-east-1"}.amazonaws.com`;
+
+      return `${publicBase}/${sanitizedKey}`;
+    }
+
+    const targetDir = path.dirname(targetFilePath);
+    if (!fs.existsSync(targetDir)) {
+      fs.mkdirSync(targetDir, { recursive: true });
+    }
+
+    await fs.promises.copyFile(sourceFilePath, targetFilePath);
     return `/storage/objects/${sanitizedKey}`;
   },
 

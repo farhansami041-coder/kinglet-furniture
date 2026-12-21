@@ -8,6 +8,7 @@ import prisma from "../db/prisma.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { storageService } from "../services/storage.service.js";
 import { imageProcessor } from "../services/imageProcessor.service.js";
+import { videoProcessor } from "../services/videoProcessor.service.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import cache from "../utils/cache.js";
 
@@ -93,7 +94,7 @@ const upload = multer({
   },
 });
 
-// Disk temp storage for banner media (supports high-res 4K/1080p lossless videos up to 250MB + 25MB images)
+// Disk temp storage for banner media (supports high-res videos up to 500MB + 25MB images)
 const bannerMediaUpload = multer({
   storage: multer.diskStorage({
     destination: (req, file, cb) => cb(null, os.tmpdir()),
@@ -104,7 +105,7 @@ const bannerMediaUpload = multer({
     },
   }),
   limits: {
-    fileSize: 250 * 1024 * 1024, // 250MB limit for uncompressed/high-bitrate 4K hero videos
+    fileSize: 500 * 1024 * 1024, // 500MB limit for high-bitrate / 4K-8K hero videos
     files: 1,
   },
   fileFilter: (req, file, cb) => {
@@ -135,6 +136,7 @@ router.get("/storage-status", ...requireImageAdmin, (req, res) => {
  */
 const handleGeneralUpload = async (req, res, next) => {
   let tempFilePath = null;
+  let processedVideoPath = null;
   try {
     let file = req.file;
     if (!file && req.files) {
@@ -165,11 +167,33 @@ const handleGeneralUpload = async (req, res, next) => {
     const rawFolder = req.body.folder || "banners";
     const folder = String(rawFolder).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || "banners";
 
-    // Read buffer from temp file (when using diskStorage) or memory
-    const fileBuffer = tempFilePath ? await fs.promises.readFile(tempFilePath) : file.buffer;
-
     if (spec.kind === "video") {
-      validateVideoSignature(fileBuffer.subarray(0, 32));
+      // Read ONLY first 32 bytes for header check so 200-500MB files never consume excess RAM
+      let headerBuf;
+      if (tempFilePath) {
+        const fh = await fs.promises.open(tempFilePath, "r");
+        try {
+          headerBuf = Buffer.alloc(32);
+          await fh.read(headerBuf, 0, 32, 0);
+        } finally {
+          await fh.close();
+        }
+      } else {
+        headerBuf = file.buffer.subarray(0, 32);
+      }
+
+      validateVideoSignature(headerBuf);
+
+      // Ensure disk input path exists for FFmpeg conversion (H.264 yuv420p +faststart, auto-upscale <1080p)
+      let sourcePathForFfmpeg = tempFilePath;
+      if (!sourcePathForFfmpeg && file.buffer) {
+        sourcePathForFfmpeg = path.join(os.tmpdir(), `kinglet-src-${Date.now()}.${spec.ext}`);
+        tempFilePath = sourcePathForFfmpeg;
+        await fs.promises.writeFile(sourcePathForFfmpeg, file.buffer);
+      }
+
+      const converted = await videoProcessor.processToHighResWebMp4(sourcePathForFfmpeg);
+      processedVideoPath = converted.outputPath;
 
       const timestamp = Date.now();
       const randomHex = crypto.randomBytes(6).toString("hex");
@@ -180,9 +204,8 @@ const handleGeneralUpload = async (req, res, next) => {
           .replace(/[^a-z0-9_-]+/g, "-")
           .slice(0, 36) || "hero-video";
 
-      const storageKey = `${folder}/videos/${timestamp}-${randomHex}-${baseName}.${spec.ext}`;
-      // Store original video untouched with zero re-compression to preserve native 1080p/4K clarity
-      const videoUrl = await storageService.uploadObject(storageKey, fileBuffer, spec.contentType);
+      const storageKey = `${folder}/videos/${timestamp}-${randomHex}-${baseName}.mp4`;
+      const videoUrl = await storageService.uploadFile(storageKey, processedVideoPath, "video/mp4");
 
       return sendSuccess(
         res,
@@ -190,12 +213,17 @@ const handleGeneralUpload = async (req, res, next) => {
           url: videoUrl,
           originalUrl: videoUrl,
           mediaType: "video",
-          mimeType: spec.contentType,
+          mimeType: "video/mp4",
           storageKey,
-          fileName: file.originalname,
-          fileSize: file.size,
+          width: converted.width,
+          height: converted.height,
+          originalWidth: converted.originalWidth,
+          originalHeight: converted.originalHeight,
+          upscaled: converted.upscaled,
+          fileName: `${baseName}.mp4`,
+          fileSize: converted.fileSize,
         },
-        "High-resolution video uploaded successfully with original clarity preserved!",
+        `Video converted to crisp ${converted.width}x${converted.height} web H.264 (+faststart)!`,
         201
       );
     }
@@ -203,6 +231,8 @@ const handleGeneralUpload = async (req, res, next) => {
     if (file.size > 25 * 1024 * 1024) {
       return sendError(res, "Image file size cannot exceed 25MB.", 413);
     }
+
+    const fileBuffer = tempFilePath ? await fs.promises.readFile(tempFilePath) : file.buffer;
 
     const altText = req.body.altText || req.body.title || "Homepage Hero Banner";
     const processed = await imageProcessor.processAndUpload({
@@ -242,6 +272,9 @@ const handleGeneralUpload = async (req, res, next) => {
   } finally {
     if (tempFilePath) {
       fs.promises.unlink(tempFilePath).catch(() => {});
+    }
+    if (processedVideoPath) {
+      fs.promises.unlink(processedVideoPath).catch(() => {});
     }
   }
 };

@@ -45,10 +45,14 @@ export default defineConfig({
       '/api': {
         target: 'http://localhost:5000',
         changeOrigin: true,
+        timeout: 0,
+        proxyTimeout: 0,
       },
       '/storage': {
         target: 'http://localhost:5000',
         changeOrigin: true,
+        timeout: 0,
+        proxyTimeout: 0,
       },
     },
   },

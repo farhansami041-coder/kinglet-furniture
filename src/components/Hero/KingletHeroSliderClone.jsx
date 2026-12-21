@@ -176,15 +176,18 @@ export default function KingletHeroSliderClone() {
       {/* 100% Full Clear Banners without dark scrims or conflicting text */}
       {slides.map((slide, idx) => {
         const isActive = currentSlide === idx;
+        const isVideo = slide.type === "video";
         return (
           <div
-            key={idx}
+            key={slide.id || slide.videoUrl || slide.image || idx}
             style={{
               position: "absolute",
               inset: 0,
               opacity: isActive ? 1 : 0,
-              transform: isActive ? "scale(1.0)" : "scale(1.02)",
-              transition: "opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 5s cubic-bezier(0.16, 1, 0.3, 1)",
+              transform: isVideo ? "none" : isActive ? "scale(1.0)" : "scale(1.02)",
+              transition: isVideo
+                ? "opacity 0.65s ease"
+                : "opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 5s cubic-bezier(0.16, 1, 0.3, 1)",
               pointerEvents: isActive ? "auto" : "none",
             }}
           >
@@ -199,8 +202,9 @@ export default function KingletHeroSliderClone() {
               }}
               title={slide.title}
             >
-              {slide.type === "video" ? (
+              {isVideo ? (
                 <video
+                  key={slide.videoUrl}
                   ref={(el) => {
                     videoRefs.current[idx] = el;
                   }}

@@ -252,8 +252,8 @@ export default function AdminContentPage() {
       setBannerUploadError("Image size exceeds 25MB limit.");
       return;
     }
-    if (isVideo && file.size > 250 * 1024 * 1024) {
-      setBannerUploadError("Video size exceeds 250MB limit.");
+    if (isVideo && file.size > 500 * 1024 * 1024) {
+      setBannerUploadError("Video size exceeds 500MB limit.");
       return;
     }
 
@@ -277,6 +277,7 @@ export default function AdminContentPage() {
       const json = await new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
         xhr.open("POST", "/api/v1/admin/uploads/banner");
+        xhr.timeout = 0; // Allow large 100-500MB high-res uploads + server transcode without timeout
         xhr.setRequestHeader("Authorization", `Bearer ${token}`);
 
         xhr.upload.onprogress = (evt) => {
@@ -305,10 +306,11 @@ export default function AdminContentPage() {
       const uploadedUrl = json.data?.originalUrl || json.data?.url || json.data?.largeUrl;
       setBannerForm((prev) => ({ ...prev, imageUrl: uploadedUrl }));
       setBannerUploadMediaType(json.data?.mediaType || (isVideo ? "video" : "image"));
+      const dimLabel = json.data?.width && json.data?.height ? ` (${json.data.width}x${json.data.height})` : "";
       setBannerUploadSuccess(
         isVideo
-          ? "High-resolution video uploaded at 100% original clarity!"
-          : "High-resolution image uploaded (4K WebP ready)!"
+          ? `High-resolution Web MP4 ready${dimLabel} — H.264 +faststart!`
+          : `High-resolution image uploaded${dimLabel} (4K WebP ready)!`
       );
       setTimeout(() => setBannerUploadSuccess(null), 5000);
     } catch (err) {
@@ -2233,9 +2235,9 @@ export default function AdminContentPage() {
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px", flexWrap: "wrap", gap: "4px" }}>
                   <label style={{ fontSize: "12px", fontWeight: 700, color: "#1e293b" }}>
-                    Banner Media (High-Res Image or 4K/1080p Video) *
+                    Banner Media (High-Res Image or HD/4K Video) *
                   </label>
-                  <span style={{ fontSize: "11px", color: "#64748b" }}>Image 25MB (4K WebP) • Video 250MB (Lossless)</span>
+                  <span style={{ fontSize: "11px", color: "#64748b" }}>Image 25MB • Video 500MB (Auto HD Web MP4)</span>
                 </div>
 
                 <input
@@ -2262,12 +2264,14 @@ export default function AdminContentPage() {
                         <div style={{ position: "relative", width: "100%", height: "185px", background: "#0f172a", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
                           {previewIsVideo ? (
                             <video
+                              key={bannerForm.imageUrl}
                               src={bannerForm.imageUrl}
                               controls
                               muted
                               loop
                               autoPlay
                               playsInline
+                              preload="auto"
                               style={{ width: "100%", height: "100%", objectFit: "cover" }}
                             />
                           ) : (
@@ -2283,7 +2287,9 @@ export default function AdminContentPage() {
                               <div style={{ width: "24px", height: "24px", border: "3px solid #ffffff", borderTopColor: "transparent", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
                               <span style={{ fontSize: "12px", fontWeight: 700, textAlign: "center" }}>
                                 {bannerUploadMediaType === "video"
-                                  ? `Uploading original high-resolution video... ${bannerUploadProgress}%`
+                                  ? bannerUploadProgress >= 100
+                                    ? "Upload 100% — Converting & enhancing to crisp Full-HD web H.264..."
+                                    : `Uploading high-resolution video... ${bannerUploadProgress}%`
                                   : `Uploading high-resolution image... ${bannerUploadProgress}%`}
                               </span>
                               <div style={{ width: "100%", maxWidth: "240px", height: "6px", borderRadius: "99px", background: "rgba(255,255,255,0.22)", overflow: "hidden" }}>
@@ -2396,7 +2402,7 @@ export default function AdminContentPage() {
                       Drag & Drop Image or High-Resolution Video
                     </div>
                     <div style={{ fontSize: "11.5px", color: "#64748b", marginBottom: "12px" }}>
-                      Images (JPG, PNG, WebP) up to 25MB • Original HD/4K Video (MP4, WebM, MOV) up to 250MB
+                      Images (JPG, PNG, WebP) up to 25MB • High-Res Video (MP4, WebM, MOV, up to 500MB, auto-converted for crisp playback)
                     </div>
                     <div style={{ display: "flex", justifyContent: "center", gap: "8px", flexWrap: "wrap" }}>
                       <button

@@ -17,7 +17,7 @@ export function errorHandler(err, req, res, _next) {
     const code = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
     const msg =
       err.code === "LIMIT_FILE_SIZE"
-        ? "Uploaded file exceeds the allowed size limit (250MB for hero videos, 25MB for images)."
+        ? "Uploaded file exceeds the allowed size limit (500MB for hero videos, 25MB for images)."
         : err.message || "File upload error.";
     return sendError(res, msg, code);
   }
