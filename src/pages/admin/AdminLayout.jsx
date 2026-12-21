@@ -170,6 +170,7 @@ export default function AdminLayout() {
           { label: "Home Notice Scroller", path: "/admin/content?tab=notice_scroller" },
           { label: "Menu Builder", path: "/admin/content?tab=menu_builder" },
           { label: "Home Page", path: "/admin/content?tab=home_page" },
+          { label: "Bridal & Packages Page", path: "/admin/content?tab=packages" },
           { label: "Sliders", path: "/admin/content?tab=sliders" },
           { label: "Services", path: "/admin/content?tab=services" },
           { label: "Visibility", path: "/admin/content?tab=visibility" },

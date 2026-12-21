@@ -647,6 +647,7 @@ function AppInner() {
                 <Route path="users" element={<AdminOrdersPage />} />
                 <Route path="attributes" element={<AdminProductsPage />} />
                 <Route path="features" element={<AdminContentPage />} />
+                <Route path="packages" element={<AdminContentPage />} />
                 <Route path="shipping" element={<AdminContentPage />} />
                 <Route path="sliders" element={<AdminContentPage />} />
                 <Route path="settings" element={<AdminContentPage />} />

@@ -556,6 +556,12 @@ export const DEFAULT_SYSTEM_SETTINGS = [
     group: "system",
     description: "Allow authenticated administrators to view site during maintenance",
   },
+  {
+    key: "offers_page_config",
+    value: "",
+    group: "general",
+    description: "Editable JSON configuration and package product suites for /offers Bridal & Packages page",
+  },
 
   // 15. Schema.org Settings
   {

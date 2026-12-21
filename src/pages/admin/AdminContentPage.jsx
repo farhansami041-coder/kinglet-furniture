@@ -10,6 +10,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   FolderOpen,
+  Gift,
 } from "lucide-react";
 import { adminAuthService } from "../../utils/adminAuthService";
 import {
@@ -17,6 +18,7 @@ import {
   NoticeScrollerTab,
   MenuBuilderTab,
   HomePageTab,
+  PackagesPageTab,
   VisibilityTab,
   StorageSettingsTab,
   SocialLoginTab,
@@ -37,6 +39,8 @@ const ADMIN_CONTENT_PATH_MAP = {
   notice_scroller: "notice_scroller",
   menu_builder: "menu_builder",
   home_page: "home_page",
+  packages: "packages",
+  offers: "packages",
   sliders: "banners",
   banners: "banners",
   services: "features",
@@ -972,7 +976,7 @@ export default function AdminContentPage() {
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
             <span style={{ fontSize: "14px" }}>📑</span>
             <span style={{ fontSize: "12px", fontWeight: 800, textTransform: "uppercase", letterSpacing: "0.6px", color: "#0f172a" }}>
-              Manage Site Configuration (18 Sub-Options)
+              Manage Site Configuration (19 Sub-Options)
             </span>
           </div>
           <div style={{ fontSize: "12px", color: "#64748b" }}>
@@ -980,13 +984,14 @@ export default function AdminContentPage() {
           </div>
         </div>
 
-        {/* Manage Site 18 Options */}
+        {/* Manage Site Options */}
         <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
           {[
             { key: "general_settings", label: "General Settings", icon: "⚙️" },
             { key: "notice_scroller", label: "Home Notice Scroller", icon: "📢" },
             { key: "menu_builder", label: "Menu Builder", icon: "🧭" },
             { key: "home_page", label: "Home Page", icon: "🏠" },
+            { key: "packages", label: "Packages Page", icon: <Gift size={13} /> },
             { key: "banners", label: "Sliders", icon: "🖼️" },
             { key: "features", label: "Services", icon: "⭐" },
             { key: "visibility", label: "Visibility", icon: "👁️" },
@@ -1696,6 +1701,16 @@ export default function AdminContentPage() {
       {activeTab === "home_page" && (
         <HomePageTab
           key={`home-${loading ? "loading" : Object.keys(settings || {}).length}`}
+          settings={settings}
+          onSave={saveSettingBatch}
+          saving={savingSettings}
+        />
+      )}
+
+      {/* 4B. BRIDAL & PACKAGES PAGE (/offers) */}
+      {activeTab === "packages" && (
+        <PackagesPageTab
+          key={`packages-${loading ? "loading" : Object.keys(settings || {}).length}`}
           settings={settings}
           onSave={saveSettingBatch}
           saving={savingSettings}
