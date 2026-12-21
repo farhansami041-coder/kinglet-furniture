@@ -2,63 +2,36 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, ChevronRight, Volume2, VolumeX, Pause, Play } from "lucide-react";
 
-const HERO_VIDEO_SLIDE = {
-  type: "video",
-  videoUrl: "/videos/hero-banner.mp4",
-  poster: "/images/banners/hero-living-room.webp",
-  link: "/category/all",
-  title: "Kinglet Furniture & Interior — Craftsmanship Showcase",
-};
-
 const isVideoUrl = (url = "") => /\.(mp4|webm|ogg|mov|m4v)(\?|$)/i.test(String(url));
 
-const HERO_IMAGE_SLIDES = [
-  {
-    type: "image",
-    image: "/images/banners/hero-dining.webp",
-    link: "/category/dining",
-    title: "Elegant Dining Furniture Collection",
-  },
-  {
-    type: "image",
-    image: "/images/banners/hero-interior.webp",
-    link: "/interior",
-    title: "Professional Interior Design Service",
-  },
-  {
-    type: "image",
-    image: "/images/banners/hero-office.webp",
-    link: "/category/office",
-    title: "Modern Office Furniture Solution",
-  },
-  {
-    type: "image",
-    image: "/images/banners/hero-living-room.webp",
-    link: "/category/living-room",
-    title: "Premium Sofa & Living Furniture Collection",
-  },
-  {
-    type: "image",
-    image: "/images/banners/hero-bedroom.webp",
-    link: "/category/bed-room",
-    title: "Premium Bedroom Furniture Collection",
-  },
-];
+const CMS_BANNERS_CACHE_KEY = "kinglet_cms_banners_cache";
 
-const HERO_SLIDES = [HERO_VIDEO_SLIDE, ...HERO_IMAGE_SLIDES];
+const readCachedCmsSlides = () => {
+  try {
+    const raw = localStorage.getItem(CMS_BANNERS_CACHE_KEY);
+    if (raw === null) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+};
 
 export default function KingletHeroSliderClone() {
-  const [slides, setSlides] = useState([]);
-  const [loaded, setLoaded] = useState(false);
+  const initialCached = readCachedCmsSlides();
+  const [slides, setSlides] = useState(initialCached || []);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
   const [isPlaying, setIsPlaying] = useState(true);
   const videoRefs = useRef({});
-  const hasLoadedCmsRef = useRef(false);
+  const hasLoadedCmsRef = useRef(initialCached !== null);
 
   const loadBanners = useCallback((isMountedCheck = () => true) => {
     fetch(`/api/v1/cms/banners?ts=${Date.now()}`, { cache: "no-store" })
-      .then((res) => res.json())
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((json) => {
         if (!isMountedCheck()) return;
         if (json.success && Array.isArray(json.data)) {
@@ -80,18 +53,22 @@ export default function KingletHeroSliderClone() {
                   title: b.title || "Kinglet Furniture Flagship",
                 }
           );
+          try {
+            localStorage.setItem(CMS_BANNERS_CACHE_KEY, JSON.stringify(dynamicSlides));
+          } catch {
+            // ignore storage quota errors
+          }
           setSlides(dynamicSlides);
           setCurrentSlide((prev) => (dynamicSlides.length === 0 ? 0 : prev >= dynamicSlides.length ? 0 : prev));
-          setLoaded(true);
         }
       })
       .catch((err) => {
         if (!isMountedCheck()) return;
         console.warn("Could not fetch CMS banners:", err.message);
         if (!hasLoadedCmsRef.current) {
-          setSlides(HERO_SLIDES);
+          const cached = readCachedCmsSlides();
+          setSlides(cached !== null ? cached : []);
         }
-        setLoaded(true);
       });
   }, []);
 
@@ -155,7 +132,7 @@ export default function KingletHeroSliderClone() {
   const nextSlide = () => setCurrentSlide((prev) => (prev + 1) % slides.length);
   const prevSlide = () => setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
 
-  if (loaded && slides.length === 0) {
+  if (slides.length === 0) {
     return null;
   }
 
