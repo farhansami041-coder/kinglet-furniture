@@ -47,7 +47,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
     copy_right: getSettingValue(
       settings,
       "copy_right",
-      "Designed and Developed by Ridgeben IT Solutions Ltd. Copyright©2026, All Rights Reserved."
+      "Designed and Developed by Farhan Sami. Copyright©2026, All Rights Reserved."
     ),
 
     // Media

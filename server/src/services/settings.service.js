@@ -186,7 +186,7 @@ export const DEFAULT_SYSTEM_SETTINGS = [
   },
   {
     key: "copy_right",
-    value: "Designed and Developed by Ridgeben IT Solutions Ltd. Copyright©2026, All Rights Reserved.",
+    value: "Designed and Developed by Farhan Sami. Copyright©2026, All Rights Reserved.",
     group: "general",
     description: "Copyright disclaimer displayed at the bottom of the website",
   },

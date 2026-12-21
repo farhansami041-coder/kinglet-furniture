@@ -54,7 +54,7 @@ export default function KingletFooterClone() {
   const currentWhatsapp = siteSettings.whatsapp_number || BRAND_INFO.whatsapp;
   const currentSiteName = siteSettings.title || siteSettings.site_name || "Kinglet Bangladesh Ltd";
   const currentGatewayImg = siteSettings.footer_gateway_img || BRAND_INFO.cardsImg;
-  const currentCopyright = siteSettings.copy_right || `Designed and Developed by Ridgeben IT Solutions Ltd. Copyright©2026 ${currentSiteName}. All Rights Reserved.`;
+  const currentCopyright = siteSettings.copy_right || `Designed and Developed by Farhan Sami. Copyright©2026 ${currentSiteName}. All Rights Reserved.`;
 
   return (
     <footer className="kinglet-authentic-footer" role="contentinfo">
