@@ -3149,12 +3149,13 @@ html.lenis, html.lenis body {
 
 .kinglet-footer-hotline {
   color: #ec2226;
-  font-size: 1.55rem;
+  font-size: 1.12rem;
   font-weight: 850;
   text-decoration: none;
-  display: inline-block;
-  letter-spacing: -0.5px;
-  line-height: 1.2;
+  display: block;
+  white-space: nowrap;
+  letter-spacing: -0.3px;
+  line-height: 1.45;
   transition: all 0.2s ease;
 }
 

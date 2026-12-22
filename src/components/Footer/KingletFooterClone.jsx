@@ -49,6 +49,10 @@ export default function KingletFooterClone() {
 
   const currentAddress = siteSettings.footer_address || siteSettings.showroom_address || "752/2, West Shewrapara, Begum Rokeya Sarani, Mirpur, Dhaka 1216, Bangladesh.";
   const currentPhone = siteSettings.footer_phone || siteSettings.primary_phone || BRAND_INFO.hotlinePrimary;
+  const phoneNumbers = String(currentPhone || "+880 1898-878815")
+    .split(",")
+    .map((num) => num.trim())
+    .filter(Boolean);
   const currentEmail = siteSettings.footer_email || siteSettings.primary_email || "info.kingletbd@gmail.com";
   const currentFacebook = siteSettings.facebook_url || BRAND_INFO.socials.facebook;
   const currentInstagram = siteSettings.instagram_url || BRAND_INFO.socials.instagram;
@@ -125,7 +129,17 @@ export default function KingletFooterClone() {
               <Phone size={17} className="contact-icon" />
               <div>
                 <strong>Phone: </strong>
-                <a href={`tel:${currentPhone}`} style={{ color: "inherit", textDecoration: "none" }}>{currentPhone}</a>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 8px" }}>
+                  {phoneNumbers.map((num, idx) => (
+                    <a
+                      key={idx}
+                      href={`tel:${num.replace(/[^0-9+]/g, "")}`}
+                      style={{ color: "inherit", textDecoration: "none", whiteSpace: "nowrap" }}
+                    >
+                      {num}{idx < phoneNumbers.length - 1 ? "," : ""}
+                    </a>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -479,12 +493,20 @@ export default function KingletFooterClone() {
             
             {/* Interactive Hotline Card */}
             <div className="kinglet-hotline-card">
-              <div style={{ fontSize: "11px", fontWeight: "750", color: "#64748b", textTransform: "uppercase", marginBottom: "4px" }}>
+              <div style={{ fontSize: "11px", fontWeight: "750", color: "#64748b", textTransform: "uppercase", marginBottom: "6px" }}>
                 Dedicated Support Call
               </div>
-              <a href={`tel:${(currentPhone || "+880 1898-878815").replace(/[^0-9+]/g, "")}`} className="kinglet-footer-hotline">
-                {currentPhone || "+880 1898-878815"}
-              </a>
+              <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                {phoneNumbers.map((num, idx) => (
+                  <a
+                    key={idx}
+                    href={`tel:${num.replace(/[^0-9+]/g, "")}`}
+                    className="kinglet-footer-hotline"
+                  >
+                    {num}
+                  </a>
+                ))}
+              </div>
               <div style={{ marginTop: "10px" }}>
                 <a
                   href={`https://wa.me/${(currentWhatsapp || "+880 1898-878815").replace(/[^0-9]/g, "")}?text=${encodeURIComponent("Hello Kinglet! I would like to inquire about furniture.")}`}
