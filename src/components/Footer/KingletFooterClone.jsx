@@ -12,6 +12,7 @@ import {
   TrainFront,
 } from "lucide-react";
 import { BRAND_INFO } from "../../data/kingletData";
+import { BD_BANKS } from "../../utils/emiCalculator";
 import { resolveGoogleMapsEmbedUrl, resolveGoogleMapsDirectUrl } from "../../utils/mapConfig";
 
 export default function KingletFooterClone() {
@@ -54,7 +55,6 @@ export default function KingletFooterClone() {
   const currentYoutube = siteSettings.youtube_url || BRAND_INFO.socials.youtube;
   const currentWhatsapp = siteSettings.whatsapp_number || BRAND_INFO.whatsapp;
   const currentSiteName = siteSettings.title || siteSettings.site_name || "Kinglet Bangladesh Ltd";
-  const currentGatewayImg = siteSettings.footer_gateway_img || BRAND_INFO.cardsImg;
   const currentCopyright = siteSettings.copy_right || `Designed and Developed by Farhan Sami. Copyright©2026 ${currentSiteName}. All Rights Reserved.`;
   const currentMapEmbedUrl = resolveGoogleMapsEmbedUrl(siteSettings.showroom_map_embed_url, currentAddress);
   const currentDirectMapUrl = resolveGoogleMapsDirectUrl(currentAddress);
@@ -255,25 +255,218 @@ export default function KingletFooterClone() {
           {/* Column 5: Pay With */}
           <div>
             <h3 className="kinglet-footer-title">Pay With</h3>
-            <div className="kinglet-pay-container" style={{ marginTop: "10px" }}>
-              <img
-                src={currentGatewayImg}
-                alt="Supported Cards & Mobile Banking (Visa, Mastercard, bKash, Nagad)"
-                width="280"
-                height="42"
-                loading="lazy"
-                onError={(e) => {
-                  e.currentTarget.src = BRAND_INFO.cardsImg;
-                }}
+            <div className="kinglet-pay-container" style={{ marginTop: "10px", padding: "10px" }}>
+              {/* Global Card Networks & Bangladesh MFS */}
+              <div
                 style={{
-                  width: "100%",
-                  maxWidth: "280px",
-                  height: "auto",
-                  display: "block",
-                  borderRadius: "4px",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: "5px",
+                  marginBottom: "8px",
+                  paddingBottom: "8px",
+                  borderBottom: "1px solid #f1f5f9",
                 }}
-              />
-              <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "#16a34a", fontWeight: "700", marginTop: "8px", padding: "0 4px" }}>
+              >
+                {/* VISA */}
+                <span
+                  title="Visa Credit & Debit Cards"
+                  style={{
+                    height: "24px",
+                    padding: "0 7px",
+                    borderRadius: "4px",
+                    border: "1px solid #e2e8f0",
+                    background: "#ffffff",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: "10.5px",
+                    fontWeight: 900,
+                    fontStyle: "italic",
+                    letterSpacing: "0.4px",
+                    color: "#1a1f71",
+                  }}
+                >
+                  VISA
+                </span>
+
+                {/* Mastercard */}
+                <span
+                  title="Mastercard Credit & Debit Cards"
+                  style={{
+                    height: "24px",
+                    padding: "0 6px",
+                    borderRadius: "4px",
+                    border: "1px solid #e2e8f0",
+                    background: "#ffffff",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "3px",
+                    fontSize: "9px",
+                    fontWeight: 800,
+                    color: "#0f172a",
+                  }}
+                >
+                  <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true">
+                    <circle cx="6" cy="6" r="5" fill="#eb001b" />
+                    <circle cx="12" cy="6" r="5" fill="#f79e1b" fillOpacity="0.88" />
+                  </svg>
+                  <span>Master</span>
+                </span>
+
+                {/* bKash */}
+                <span
+                  title="bKash Mobile Banking"
+                  style={{
+                    height: "24px",
+                    padding: "0 7px",
+                    borderRadius: "4px",
+                    border: "1px solid #fbcfe8",
+                    background: "#fdf2f8",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    fontSize: "10px",
+                    fontWeight: 800,
+                    color: "#e2136e",
+                  }}
+                >
+                  bKash
+                </span>
+
+                {/* Nagad */}
+                <span
+                  title="Nagad MFS"
+                  style={{
+                    height: "24px",
+                    padding: "0 7px",
+                    borderRadius: "4px",
+                    border: "1px solid #fed7aa",
+                    background: "#fff7ed",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    fontSize: "10px",
+                    fontWeight: 800,
+                    color: "#ed1c24",
+                  }}
+                >
+                  Nagad
+                </span>
+
+                {/* Rocket */}
+                <span
+                  title="DBBL Rocket"
+                  style={{
+                    height: "24px",
+                    padding: "0 7px",
+                    borderRadius: "4px",
+                    border: "1px solid #e9d5ff",
+                    background: "#faf5ff",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    fontSize: "10px",
+                    fontWeight: 800,
+                    color: "#8c3494",
+                  }}
+                >
+                  Rocket
+                </span>
+
+                {/* Upay */}
+                <span
+                  title="Upay Digital Wallet"
+                  style={{
+                    height: "24px",
+                    padding: "0 7px",
+                    borderRadius: "4px",
+                    border: "1px solid #fde68a",
+                    background: "#fefce8",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    fontSize: "10px",
+                    fontWeight: 800,
+                    color: "#0054a6",
+                  }}
+                >
+                  upay
+                </span>
+              </div>
+
+              {/* All Partner Bangladeshi Banks Logo Grid */}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+                  gap: "5px",
+                }}
+              >
+                {BD_BANKS.map((bank) => (
+                  <div
+                    key={bank.id}
+                    title={bank.name}
+                    style={{
+                      height: "28px",
+                      background: "#ffffff",
+                      border: "1px solid #e2e8f0",
+                      borderRadius: "5px",
+                      padding: "3px 4px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <img
+                      src={bank.logo}
+                      alt={bank.name}
+                      loading="lazy"
+                      style={{
+                        maxWidth: "100%",
+                        maxHeight: "100%",
+                        objectFit: "contain",
+                        display: "block",
+                      }}
+                    />
+                  </div>
+                ))}
+
+                {/* Additional Major BD Commercial Banks */}
+                {[
+                  { id: "ibbl", short: "IBBL", name: "Islami Bank Bangladesh PLC", color: "#006a4e", bg: "#f0fdf4" },
+                  { id: "asia", short: "Bank Asia", name: "Bank Asia PLC", color: "#003399", bg: "#eff6ff" },
+                  { id: "ab", short: "AB Bank", name: "AB Bank PLC", color: "#b91c1c", bg: "#fef2f2" },
+                  { id: "pubali", short: "Pubali", name: "Pubali Bank PLC", color: "#047857", bg: "#ecfdf5" },
+                  { id: "sonali", short: "Sonali", name: "Sonali Bank PLC", color: "#15803d", bg: "#f0fdf4" },
+                  { id: "ific", short: "IFIC", name: "IFIC Bank PLC", color: "#dc2626", bg: "#fef2f2" },
+                ].map((extraBank) => (
+                  <div
+                    key={extraBank.id}
+                    title={extraBank.name}
+                    style={{
+                      height: "28px",
+                      background: extraBank.bg,
+                      border: "1px solid #e2e8f0",
+                      borderRadius: "5px",
+                      padding: "2px 3px",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "9px",
+                      fontWeight: 800,
+                      color: extraBank.color,
+                      textAlign: "center",
+                      lineHeight: 1.05,
+                      letterSpacing: "-0.2px",
+                    }}
+                  >
+                    {extraBank.short}
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ fontSize: "10.5px", color: "#475569", fontWeight: "600", marginTop: "8px", lineHeight: 1.35 }}>
+                All Bangladeshi Debit/Credit Cards, MFS &amp; SSLCOMMERZ Accepted
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "11px", color: "#16a34a", fontWeight: "700", marginTop: "6px", paddingTop: "6px", borderTop: "1px solid #f1f5f9" }}>
                 <Lock size={12} />
                 <span>100% Encrypted &amp; Secure Payment</span>
               </div>
