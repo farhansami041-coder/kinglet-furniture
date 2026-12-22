@@ -12,6 +12,7 @@ import {
   TrainFront,
 } from "lucide-react";
 import { BRAND_INFO } from "../../data/kingletData";
+import { resolveGoogleMapsEmbedUrl, resolveGoogleMapsDirectUrl } from "../../utils/mapConfig";
 
 export default function KingletFooterClone() {
   const [siteSettings, setSiteSettings] = useState(() => {
@@ -55,6 +56,8 @@ export default function KingletFooterClone() {
   const currentSiteName = siteSettings.title || siteSettings.site_name || "Kinglet Bangladesh Ltd";
   const currentGatewayImg = siteSettings.footer_gateway_img || BRAND_INFO.cardsImg;
   const currentCopyright = siteSettings.copy_right || `Designed and Developed by Farhan Sami. Copyright©2026 ${currentSiteName}. All Rights Reserved.`;
+  const currentMapEmbedUrl = resolveGoogleMapsEmbedUrl(siteSettings.showroom_map_embed_url, currentAddress);
+  const currentDirectMapUrl = resolveGoogleMapsDirectUrl(currentAddress);
 
   return (
     <footer className="kinglet-authentic-footer" role="contentinfo">
@@ -105,7 +108,7 @@ export default function KingletFooterClone() {
                 <span>{currentAddress}</span>
                 <div style={{ marginTop: "3px" }}>
                   <a
-                    href={`https://maps.google.com/?q=${encodeURIComponent(currentAddress)}`}
+                    href={currentDirectMapUrl}
                     target="_blank"
                     rel="noreferrer"
                     style={{ fontSize: "11.5px", color: "#ec2226", fontWeight: "700", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "3px" }}
@@ -389,6 +392,67 @@ export default function KingletFooterClone() {
             </div>
           </div>
 
+        </div>
+      </div>
+
+      {/* 2B. Dynamic Interactive Google Map Section */}
+      <div className="container" style={{ maxWidth: "1440px", padding: "0 24px 36px" }}>
+        <div
+          style={{
+            borderRadius: "14px",
+            overflow: "hidden",
+            border: "1px solid #e2e8f0",
+            background: "#ffffff",
+            boxShadow: "0 6px 20px rgba(15, 23, 42, 0.06)",
+          }}
+        >
+          <div
+            style={{
+              padding: "12px 18px",
+              background: "#0f172a",
+              color: "#ffffff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "10px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", fontWeight: 700 }}>
+              <MapPin size={16} color="#ec2226" />
+              <span>Kinglet Furniture &amp; Interior — {currentAddress}</span>
+            </div>
+            <a
+              href={currentDirectMapUrl}
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "5px 12px",
+                background: "#ec2226",
+                color: "#ffffff",
+                borderRadius: "6px",
+                fontSize: "12px",
+                fontWeight: 700,
+                textDecoration: "none",
+              }}
+            >
+              <span>Open Directions in Google Maps</span>
+              <ExternalLink size={12} />
+            </a>
+          </div>
+          <iframe
+            src={currentMapEmbedUrl}
+            title="Kinglet Furniture & Interior Showroom Interactive Map"
+            width="100%"
+            height="240"
+            style={{ border: 0, display: "block" }}
+            allowFullScreen=""
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
         </div>
       </div>
 

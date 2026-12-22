@@ -113,6 +113,11 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
       "footer_address",
       getSettingValue(settings, "showroom_address", "752/2, West Shewrapara, Begum Rokeya Sarani, Mirpur, Dhaka 1216")
     ),
+    showroom_map_embed_url: getSettingValue(
+      settings,
+      "showroom_map_embed_url",
+      "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1825.3615922927083!2d90.3720183670521!3d23.7928697473835!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c198e75b83db%3A0xc2d5ac170720c513!2sKinglet%20Furniture%20%26%20Interior!5e0!3m2!1sen!2sbd!4v1797932532561!5m2!1sen!2sbd"
+    ),
     footer_phone: getSettingValue(
       settings,
       "footer_phone",
@@ -186,6 +191,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
         primary_phone: getSettingValue(settings, "primary_phone", prev.primary_phone || "+8801676900442"),
         whatsapp_number: getSettingValue(settings, "whatsapp_number", prev.whatsapp_number || "+880 1898-878815"),
         footer_address: getSettingValue(settings, "footer_address", prev.footer_address),
+        showroom_map_embed_url: getSettingValue(settings, "showroom_map_embed_url", prev.showroom_map_embed_url),
         footer_phone: getSettingValue(settings, "footer_phone", prev.footer_phone),
         footer_email: getSettingValue(settings, "footer_email", prev.footer_email),
         footer_gateway_img: getSettingValue(settings, "footer_gateway_img", prev.footer_gateway_img),
@@ -848,6 +854,31 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
                         boxSizing: "border-box",
                       }}
                     />
+                  </div>
+
+                  <div>
+                    <label style={{ display: "block", fontSize: "13px", fontWeight: 600, color: "#334155", marginBottom: "8px" }}>
+                      Showroom Interactive Google Maps Embed URL (or &lt;iframe&gt;)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.showroom_map_embed_url || ""}
+                      onChange={(e) => setForm({ ...form, showroom_map_embed_url: e.target.value })}
+                      placeholder="https://www.google.com/maps/embed?pb=..."
+                      style={{
+                        width: "100%",
+                        padding: "10px 14px",
+                        border: "1px solid #cbd5e1",
+                        borderRadius: "6px",
+                        fontSize: "12.5px",
+                        fontFamily: "monospace",
+                        color: "#1e293b",
+                        boxSizing: "border-box",
+                      }}
+                    />
+                    <span style={{ display: "block", marginTop: "4px", fontSize: "11.5px", color: "#64748b" }}>
+                      Paste a Google Maps Embed URL or full iframe code — syncs live to the Footer map and Showrooms page map.
+                    </span>
                   </div>
 
                   <div>

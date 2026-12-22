@@ -1,10 +1,53 @@
-import React, { useState } from "react";
-import { MapPin, Phone, Clock, Check, MessageCircle, Navigation, ExternalLink, ShieldCheck, Sparkles, Loader2, RefreshCw } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { MapPin, Phone, Clock, Check, MessageCircle, Navigation, ExternalLink, ShieldCheck, Sparkles, Loader2, RefreshCw, TrainFront, AlertTriangle } from "lucide-react";
 import { SHOWROOMS, BRAND_INFO } from "../data/kingletData";
+import { resolveGoogleMapsEmbedUrl, resolveGoogleMapsDirectUrl } from "../utils/mapConfig";
 import KingletSEO from "../components/Common/KingletSEO";
 
 export default function ShowroomsPage() {
   const showroom = SHOWROOMS[0];
+  const [siteSettings, setSiteSettings] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("kinglet_site_settings") || "{}");
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    let isMounted = true;
+    const handleUpdate = (e) => {
+      if (e?.detail) setSiteSettings(e.detail);
+    };
+    const handleStorage = (e) => {
+      if (e.key === "kinglet_site_settings" && e.newValue) {
+        try {
+          setSiteSettings(JSON.parse(e.newValue));
+        } catch {}
+      }
+    };
+    window.addEventListener("kinglet_settings_updated", handleUpdate);
+    window.addEventListener("storage", handleStorage);
+
+    fetch(`/api/v1/cms/settings?ts=${Date.now()}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (isMounted && json?.success && json?.data) {
+          setSiteSettings(json.data);
+        }
+      })
+      .catch(() => null);
+
+    return () => {
+      isMounted = false;
+      window.removeEventListener("kinglet_settings_updated", handleUpdate);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, []);
+
+  const currentAddress = siteSettings.showroom_address || siteSettings.footer_address || showroom.address;
+  const currentMapEmbedUrl = resolveGoogleMapsEmbedUrl(siteSettings.showroom_map_embed_url, currentAddress);
+  const currentDirectMapUrl = resolveGoogleMapsDirectUrl(currentAddress);
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [bookingResult, setBookingResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -144,8 +187,8 @@ export default function ShowroomsPage() {
                 lineHeight: "1.5",
               }}
             >
-              <div style={{ fontWeight: "750", color: "#38bdf8", marginBottom: "3px" }}>
-                🚇 Metro Rail Landmark
+              <div style={{ fontWeight: "750", color: "#38bdf8", marginBottom: "3px", display: "flex", alignItems: "center", gap: "6px" }}>
+                <TrainFront size={15} /> Metro Rail Landmark
               </div>
               <div>Located right on Begum Rokeya Sarani beside West Shewrapara Metro Station. Rapid direct access via MRT Line 6!</div>
             </div>
@@ -165,7 +208,7 @@ export default function ShowroomsPage() {
               <div style={{ display: "flex", alignItems: "flex-start", gap: "10px", fontSize: "14px", color: "#334155", marginBottom: "12px", background: "#f8fafc", padding: "12px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
                 <MapPin size={20} color="#ec2226" style={{ flexShrink: 0, marginTop: "2px" }} />
                 <span style={{ fontWeight: "600", lineHeight: "1.5" }}>
-                  {showroom.address}
+                  {currentAddress}
                 </span>
               </div>
 
@@ -227,7 +270,7 @@ export default function ShowroomsPage() {
               </a>
 
               <a
-                href={showroom.mapUrl}
+                href={currentDirectMapUrl}
                 target="_blank"
                 rel="noreferrer"
                 style={{
@@ -271,6 +314,69 @@ export default function ShowroomsPage() {
           </div>
         </div>
 
+        {/* Full-Width Dynamic Interactive Google Map */}
+        <div
+          style={{
+            background: "#ffffff",
+            borderRadius: "16px",
+            border: "1px solid #e2e8f0",
+            overflow: "hidden",
+            boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
+            marginBottom: "50px",
+          }}
+        >
+          <div
+            style={{
+              padding: "16px 24px",
+              background: "#0f172a",
+              color: "#ffffff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              flexWrap: "wrap",
+              gap: "12px",
+            }}
+          >
+            <div>
+              <div style={{ fontSize: "11px", fontWeight: "750", color: "#ef4444", textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: "2px" }}>
+                Interactive Live Google Map
+              </div>
+              <h2 style={{ fontSize: "18px", fontWeight: "800", margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
+                <MapPin size={18} color="#ec2226" /> Kinglet Furniture &amp; Interior — {currentAddress}
+              </h2>
+            </div>
+            <a
+              href={currentDirectMapUrl}
+              target="_blank"
+              rel="noreferrer"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                padding: "9px 16px",
+                background: "#ec2226",
+                color: "#ffffff",
+                borderRadius: "8px",
+                fontSize: "13px",
+                fontWeight: "750",
+                textDecoration: "none",
+              }}
+            >
+              <Navigation size={15} /> Open in Google Maps <ExternalLink size={13} />
+            </a>
+          </div>
+          <iframe
+            src={currentMapEmbedUrl}
+            title="Kinglet Furniture & Interior Official Showroom Map"
+            width="100%"
+            height="450"
+            style={{ border: 0, display: "block" }}
+            allowFullScreen=""
+            loading="lazy"
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+
         {/* VIP Appointment Form */}
         <div style={{ background: "#ffffff", borderRadius: "16px", border: "1px solid #e2e8f0", padding: "36px", maxWidth: "720px", margin: "0 auto", boxShadow: "0 4px 20px rgba(0,0,0,0.05)" }}>
           <div style={{ textAlign: "center", marginBottom: "24px" }}>
@@ -304,8 +410,8 @@ export default function ShowroomsPage() {
                 </div>
               )}
 
-              <div style={{ fontSize: "12.5px", color: "#15803d", fontWeight: "600", marginBottom: "20px" }}>
-                📍 Flagship Center: 752/2, West Shewrapara, Begum Rokeya Sarani, Mirpur, Dhaka-1216, Bangladesh.
+              <div style={{ fontSize: "12.5px", color: "#15803d", fontWeight: "600", marginBottom: "20px", display: "inline-flex", alignItems: "center", gap: "6px" }}>
+                <MapPin size={14} /> Flagship Center: {currentAddress}
               </div>
 
               <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap" }}>
@@ -352,8 +458,9 @@ export default function ShowroomsPage() {
           ) : (
             <form onSubmit={handleBooking} className="showroom-booking-grid">
               {errorMsg && (
-                <div style={{ gridColumn: "span 2", padding: "12px 14px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "8px", color: "#991b1b", fontSize: "13px", fontWeight: "600" }}>
-                  ⚠️ {errorMsg}
+                <div style={{ gridColumn: "span 2", padding: "12px 14px", background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "8px", color: "#991b1b", fontSize: "13px", fontWeight: "600", display: "flex", alignItems: "center", gap: "8px" }}>
+                  <AlertTriangle size={16} style={{ flexShrink: 0 }} />
+                  <span>{errorMsg}</span>
                 </div>
               )}
 

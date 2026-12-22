@@ -89,6 +89,12 @@ export const DEFAULT_SYSTEM_SETTINGS = [
     description: "Official flagship experience hub showroom address",
   },
   {
+    key: "showroom_map_embed_url",
+    value: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1825.3615922927083!2d90.3720183670521!3d23.7928697473835!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3755c198e75b83db%3A0xc2d5ac170720c513!2sKinglet%20Furniture%20%26%20Interior!5e0!3m2!1sen!2sbd!4v1797932532561!5m2!1sen!2sbd",
+    group: "general",
+    description: "Google Maps embed URL (or iframe code) shown interactively in the Footer and Showrooms page",
+  },
+  {
     key: "currency_symbol",
     value: "৳",
     group: "general",
