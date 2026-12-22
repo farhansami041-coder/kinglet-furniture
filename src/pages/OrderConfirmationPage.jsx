@@ -31,7 +31,7 @@ export default function OrderConfirmationPage() {
   const [copiedCode, setCopiedCode] = useState(false);
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
   const [isRetryingPayment, setIsRetryingPayment] = useState(false);
-  const [paymentConfig, setPaymentConfig] = useState({ codAdvanceBdt: 5000, bkashMerchantNumber: "+8801676-900442" });
+  const [paymentConfig, setPaymentConfig] = useState({ codAdvanceBdt: 5000, bkashMerchantNumber: "+880 1898-878815" });
   const [manualTrx, setManualTrx] = useState("");
   const [manualChannel, setManualChannel] = useState("BKASH");
   const [submittingTrx, setSubmittingTrx] = useState(false);

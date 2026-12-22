@@ -222,7 +222,7 @@ export function MaintenanceTab({ settings, onSave, saving }) {
     getSettingValue(
       settings,
       "maintenance_message",
-      "We are currently upgrading Kinglet's timber catalog and online showroom. We will be back online shortly. For urgent inquiries, call: +8801676900442."
+      "We are currently upgrading Kinglet's timber catalog and online showroom. We will be back online shortly. For urgent inquiries, call: +880 1898-878815."
     )
   );
 

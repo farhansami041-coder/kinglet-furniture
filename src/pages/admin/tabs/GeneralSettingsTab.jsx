@@ -104,7 +104,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
     ),
 
     // Direct Hotlines & Contact Numbers
-    primary_phone: getSettingValue(settings, "primary_phone", "+8801676900442"),
+    primary_phone: getSettingValue(settings, "primary_phone", "+880 1898-878815"),
     whatsapp_number: getSettingValue(settings, "whatsapp_number", "+880 1898-878815"),
 
     // Footer & Contact Page - Basic
@@ -188,7 +188,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
         is_single_checkout: getSettingValue(settings, "is_single_checkout", prev.is_single_checkout),
         emi_tenures_available: getSettingValue(settings, "emi_tenures_available", prev.emi_tenures_available || "3,6,9,12,18,24,30,36"),
         emi_rates_json: getSettingValue(settings, "emi_rates_json", prev.emi_rates_json),
-        primary_phone: getSettingValue(settings, "primary_phone", prev.primary_phone || "+8801676900442"),
+        primary_phone: getSettingValue(settings, "primary_phone", prev.primary_phone || "+880 1898-878815"),
         whatsapp_number: getSettingValue(settings, "whatsapp_number", prev.whatsapp_number || "+880 1898-878815"),
         footer_address: getSettingValue(settings, "footer_address", prev.footer_address),
         showroom_map_embed_url: getSettingValue(settings, "showroom_map_embed_url", prev.showroom_map_embed_url),
@@ -250,7 +250,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
   const handleSave = async (e) => {
     if (e) e.preventDefault();
     try {
-      const cleanPhone = (form.primary_phone || (form.footer_phone ? form.footer_phone.split(",")[0].trim() : "+8801676900442")).trim();
+      const cleanPhone = (form.primary_phone || (form.footer_phone ? form.footer_phone.split(",")[0].trim() : "+880 1898-878815")).trim();
       const cleanWhatsapp = (form.whatsapp_number || "+880 1898-878815").trim();
 
       // Also map mirrored fields so storefront components reading showroom_address, primary_phone, etc. get updated
@@ -455,7 +455,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
                   <input
                     type="text"
                     required
-                    placeholder="+8801676900442"
+                    placeholder="+880 1898-878815"
                     value={form.primary_phone}
                     onChange={(e) => setForm({ ...form, primary_phone: e.target.value })}
                     style={{
@@ -550,7 +550,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
                 </p>
                 <input
                   type="text"
-                  placeholder="+880 1898-878815, +880 1898-878816, 01676900442"
+                  placeholder="+880 1898-878815, +880 1898-878816"
                   value={form.footer_phone}
                   onChange={(e) => setForm({ ...form, footer_phone: e.target.value })}
                   style={{
@@ -612,7 +612,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
                     <Phone size={16} strokeWidth={2.4} />
                     <div style={{ textAlign: "left", lineHeight: 1.15 }}>
                       <div style={{ fontSize: "12.5px", fontWeight: 800 }}>
-                        Call: {form.primary_phone || "+8801676900442"}
+                        Call: {form.primary_phone || "+880 1898-878815"}
                       </div>
                       <div style={{ fontSize: "10.5px", color: "#94a3b8", fontWeight: 600 }}>Direct Showroom Desk</div>
                     </div>
@@ -910,7 +910,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
                       <input
                         type="text"
                         required
-                        placeholder="+8801676900442"
+                        placeholder="+880 1898-878815"
                         value={form.primary_phone}
                         onChange={(e) => setForm({ ...form, primary_phone: e.target.value })}
                         style={{
@@ -931,7 +931,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
                       <input
                         type="text"
                         required
-                        placeholder="+8801676900442"
+                        placeholder="+880 1898-878815"
                         value={form.whatsapp_number}
                         onChange={(e) => setForm({ ...form, whatsapp_number: e.target.value })}
                         style={{
@@ -1378,7 +1378,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
                   <input
                     type="text"
                     required
-                    placeholder="+8801676900442"
+                    placeholder="+880 1898-878815"
                     value={form.primary_phone}
                     onChange={(e) => setForm({ ...form, primary_phone: e.target.value })}
                     style={{ width: "100%", padding: "10px 14px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "13px", boxSizing: "border-box", background: "#ffffff" }}

@@ -833,7 +833,7 @@ export default function KingletInfoPage() {
                         <li>Act quickly on spills: Blot immediately with a clean dry cloth—do not rub. Do not use household detergent cleaners.</li>
                         <li>Extend the life of your cushions: Flip and rotate them regularly to ensure even wear, and fluff them to maintain their shape.</li>
                         <li>Regularly vacuum your furniture with a soft brush attachment to remove dust and prevent embedded dirt.</li>
-                        <li>We recommend a professional clean every two years. For Kinglet Care service, contact: <strong style={{ color: "#ec2226" }}>+88-01707073414</strong>.</li>
+                        <li>We recommend a professional clean every two years. For Kinglet Care service, contact: <strong style={{ color: "#ec2226" }}>+880 1898-878815</strong>.</li>
                       </ul>
                     </>
                   )}
@@ -878,7 +878,7 @@ export default function KingletInfoPage() {
                       </div>
                       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                         <Phone size={16} color="#ec2226" />
-                        <span><strong>Sales Desk:</strong> +88-01707073414, 01771776270</span>
+                        <span><strong>Sales Desk:</strong> +880 1898-878816</span>
                       </div>
                       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                         <Mail size={16} color="#ec2226" />

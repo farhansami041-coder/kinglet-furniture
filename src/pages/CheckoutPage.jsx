@@ -22,7 +22,7 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
   const [senderAccount] = useState("");
   const [paymentConfig, setPaymentConfig] = useState({
     codAdvanceBdt: 5000,
-    bkashMerchantNumber: "+8801676-900442",
+    bkashMerchantNumber: "+880 1898-878815",
     bankAccountDetails: "Kinglet Furniture & Interior",
     emiTenures: [3, 6, 9, 12, 18, 24, 30, 36],
     emiGatewayConfigured: false,
@@ -200,7 +200,7 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
   };
 
   const handleCopyBkash = () => {
-    const cleanNum = String(paymentConfig.bkashMerchantNumber || "+8801676-900442").replace(/[^+\d]/g, "");
+    const cleanNum = String(paymentConfig.bkashMerchantNumber || "+880 1898-878815").replace(/[^+\d]/g, "");
     navigator.clipboard.writeText(cleanNum);
     setCopiedBkash(true);
     setTimeout(() => setCopiedBkash(false), 2500);

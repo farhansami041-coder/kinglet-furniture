@@ -13,7 +13,7 @@ export const DEFAULT_SYSTEM_SETTINGS = [
   },
   {
     key: "bkash_merchant_number",
-    value: "+8801676-900442",
+    value: "+880 1898-878815",
     group: "payment",
     description: "Official bKash Merchant / Personal number displayed for manual bKash advance & MFS transfers",
   },
@@ -296,7 +296,7 @@ export const DEFAULT_SYSTEM_SETTINGS = [
   },
   {
     key: "notice_scroller_text",
-    value: "✨ Winter Season Luxury Offer: Get up to 25% Off on Seasoned Solid Mahogany Bedroom Suites • 0% EMI across 18 Banks • Free Assembly in Dhaka • Call Hotline: +8801676900442",
+    value: "✨ Winter Season Luxury Offer: Get up to 25% Off on Seasoned Solid Mahogany Bedroom Suites • 0% EMI across 18 Banks • Free Assembly in Dhaka • Call Hotline: +880 1898-878815",
     group: "appearance",
     description: "Text content scrolling along the top header banner",
   },
@@ -486,7 +486,7 @@ export const DEFAULT_SYSTEM_SETTINGS = [
   },
   {
     key: "sms_dispatch_template",
-    value: "Dear {customer_name}, order {order_number} is out for delivery via {courier_name}. Call hotline: +8801676900442",
+    value: "Dear {customer_name}, order {order_number} is out for delivery via {courier_name}. Call hotline: +880 1898-878815",
     group: "sms",
     description: "SMS template dispatched upon shipment handover",
   },
@@ -552,7 +552,7 @@ export const DEFAULT_SYSTEM_SETTINGS = [
   },
   {
     key: "maintenance_message",
-    value: "We are currently upgrading Kinglet's timber catalog and online showroom. We will be back online shortly. For urgent inquiries, call: +8801676900442.",
+    value: "We are currently upgrading Kinglet's timber catalog and online showroom. We will be back online shortly. For urgent inquiries, call: +880 1898-878815.",
     group: "system",
     description: "Message shown to customers while maintenance mode is active",
   },
@@ -872,7 +872,7 @@ export const settingsService = {
 
     return {
       codAdvanceBdt: Number.isFinite(codAdvanceBdt) && codAdvanceBdt >= 0 ? codAdvanceBdt : 5000,
-      bkashMerchantNumber: map.bkash_merchant_number || "+8801676-900442",
+      bkashMerchantNumber: map.bkash_merchant_number || "+880 1898-878815",
       bankAccountDetails:
         map.bank_account_details ||
         "Kinglet Furniture & Interior • Dutch-Bangla Bank (Mirpur Br.) • A/C: 115.110.0048291",
@@ -1008,9 +1008,9 @@ export const settingsService = {
     });
 
     return {
-      primary_phone: map.primary_phone || "+8801676900442",
+      primary_phone: map.primary_phone || "+880 1898-878815",
       whatsapp_number: map.whatsapp_number || "+880 1898-878815",
-      footer_phone: map.footer_phone || map.primary_phone || "+8801676900442",
+      footer_phone: map.footer_phone || map.primary_phone || "+880 1898-878815",
       primary_email: map.primary_email || "info.kingletbd@gmail.com",
       showroom_address: map.showroom_address || "752/2, West Shewrapara, Begum Rokeya Sarani, Mirpur, Dhaka-1216",
     };

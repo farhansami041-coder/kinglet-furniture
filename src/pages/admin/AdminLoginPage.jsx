@@ -121,7 +121,7 @@ export default function AdminLoginPage() {
               autoComplete="off"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="e.g. +8801676900442 or info.kingletbd@gmail.com"
+              placeholder="e.g. +880 1898-878815 or info.kingletbd@gmail.com"
               style={{
                 width: "100%",
                 padding: "12px 14px",

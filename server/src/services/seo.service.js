@@ -104,7 +104,7 @@ const STATIC_INDEXABLE_PAGES = [
     changefreq: "monthly",
     priority: "0.8",
     title: "Contact Us & Helpline | Kinglet Furniture",
-    metaDescription: "Get in touch with Kinglet Furniture. Call hotline +8801676900442 or WhatsApp for bespoke orders, showroom visits, and interior consultations.",
+    metaDescription: "Get in touch with Kinglet Furniture. Call hotline +880 1898-878815 or WhatsApp for bespoke orders, showroom visits, and interior consultations.",
   },
 ];
 

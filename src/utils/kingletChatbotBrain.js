@@ -229,17 +229,17 @@ export function getChatbotResponse(userInput = "") {
   ) {
     if (lang === "bangla") {
       return {
-        reply: "আমাদের ফ্ল্যাগশিপ শোরুম ও ফ্যাক্টরি হাবের ঠিকানা:\n\n📍 ৭৫২/২, পশ্চিম শেওড়াপাড়া, বেগম রোকেয়া সরণি, মিরপুর, ঢাকা-১২১৬।\n(মিরপুর শেওড়াপাড়া মেট্রোরেল স্টেশন পিলারের নিকটবর্তী)\n\n⏰ খোলার সময়: রবিবার ব্যতীত প্রতিদিন সকাল ৯:০০ টা থেকে রাত ১০:০০ টা পর্যন্ত খোলা।\n📞 শোরুম হটলাইন: +8801676900442 / 01707073414\n\nআপনি শোরুমে এসে কাঠের স্যাম্পল এবং ফিনিশিং সরাসরি পরখ করতে পারেন।",
+        reply: "আমাদের ফ্ল্যাগশিপ শোরুম ও ফ্যাক্টরি হাবের ঠিকানা:\n\n📍 ৭৫২/২, পশ্চিম শেওড়াপাড়া, বেগম রোকেয়া সরণি, মিরপুর, ঢাকা-১২১৬।\n(মিরপুর শেওড়াপাড়া মেট্রোরেল স্টেশন পিলারের নিকটবর্তী)\n\n⏰ খোলার সময়: রবিবার ব্যতীত প্রতিদিন সকাল ৯:০০ টা থেকে রাত ১০:০০ টা পর্যন্ত খোলা।\n📞 শোরুম হটলাইন: +880 1898-878815 / +880 1898-878816\n\nআপনি শোরুমে এসে কাঠের স্যাম্পল এবং ফিনিশিং সরাসরি পরখ করতে পারেন।",
         suggestions: ["গুগল ম্যাপ ডিরেকশন", "হোয়াটসঅ্যাপে ভিডিও কল", "বুক শোরুম ভিজিট"]
       };
     } else if (lang === "banglish") {
       return {
-        reply: "Kinglet Showroom & Factory Hub Address:\n📍 752/2, West Shewrapara, Begum Rokeya Sarani, Mirpur, Dhaka-1216.\n(Near Shewrapara Metro Rail Station)\n\n⏰ Opening Hours: Everyday except Sunday: 9:00 AM – 10:00 PM.\n📞 Hotline: +8801676900442 / 01707073414\n\nApni sorasori eshe wood sample & finishing check korte paren!",
+        reply: "Kinglet Showroom & Factory Hub Address:\n📍 752/2, West Shewrapara, Begum Rokeya Sarani, Mirpur, Dhaka-1216.\n(Near Shewrapara Metro Rail Station)\n\n⏰ Opening Hours: Everyday except Sunday: 9:00 AM – 10:00 PM.\n📞 Hotline: +880 1898-878815 / +880 1898-878816\n\nApni sorasori eshe wood sample & finishing check korte paren!",
         suggestions: ["Google Maps Link", "WhatsApp Call", "Showroom Booking"]
       };
     } else {
       return {
-        reply: "Kinglet Flagship Showroom & Factory Hub:\n📍 752/2, West Shewrapara, Begum Rokeya Sarani, Mirpur, Dhaka-1216, Bangladesh.\n(Adjacent to Shewrapara Metro Rail Station)\n\n⏰ Visiting Hours: Everyday except Sunday: 9:00 AM – 10:00 PM.\n📞 Primary Hotline: +8801676900442\nSecondary Hotline: 01707073414",
+        reply: "Kinglet Flagship Showroom & Factory Hub:\n📍 752/2, West Shewrapara, Begum Rokeya Sarani, Mirpur, Dhaka-1216, Bangladesh.\n(Adjacent to Shewrapara Metro Rail Station)\n\n⏰ Visiting Hours: Everyday except Sunday: 9:00 AM – 10:00 PM.\n📞 Primary Hotline: +880 1898-878815\nSecondary Hotline: +880 1898-878816",
         suggestions: ["Open in Google Maps", "Schedule a Visit", "Call Hotline Now"]
       };
     }

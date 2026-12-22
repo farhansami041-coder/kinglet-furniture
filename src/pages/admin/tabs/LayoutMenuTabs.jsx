@@ -6,7 +6,7 @@ export function NoticeScrollerTab({ settings, onSave, saving }) {
     getSettingValue(
       settings,
       "notice_scroller_text",
-      "✨ Winter Season Luxury Offer: Get up to 25% Off on Seasoned Solid Mahogany Bedroom Suites • 0% EMI across 18 Banks • Free Assembly in Dhaka • Call Hotline: +8801676900442"
+      "✨ Winter Season Luxury Offer: Get up to 25% Off on Seasoned Solid Mahogany Bedroom Suites • 0% EMI across 18 Banks • Free Assembly in Dhaka • Call Hotline: +880 1898-878815"
     )
   );
   const [bg, setBg] = useState(getSettingValue(settings, "notice_scroller_bg", "#0f172a"));

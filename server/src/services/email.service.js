@@ -204,7 +204,7 @@ class EmailService {
           <!-- Footer -->
           <div style="background: #f1f5f9; padding: 20px 32px; text-align: center; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0;">
             Kinglet Furniture &amp; Interior • 752/2 West Shewrapara, Mirpur, Dhaka 1216<br/>
-            Hotline: +8801676900442 • Email: support@kingletbd.com • 10-Year Timber Warranty Protection
+            Hotline: +880 1898-878815 • Email: support@kingletbd.com • 10-Year Timber Warranty Protection
           </div>
         </div>
       </body>
@@ -239,7 +239,7 @@ class EmailService {
         ${comment ? `<p style="color: #4b5563; font-style: italic;">"${escapeHtml(comment)}"</p>` : ""}
         <p><a href="${trackingUrl}" style="background: #111827; color: #fff; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: 700; display: inline-block;">View 7-Step Progress Timeline</a></p>
         <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;" />
-        <small style="color: #9ca3af;">Kinglet Furniture & Interior • Helpline: +8801676900442</small>
+        <small style="color: #9ca3af;">Kinglet Furniture & Interior • Helpline: +880 1898-878815</small>
       </div>
     `;
 

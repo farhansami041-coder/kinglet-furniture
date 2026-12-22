@@ -10,7 +10,7 @@ const SHOWROOMS = [
     name: "Kinglet Flagship Showroom & Experience Center",
     address: "752/2, West Shewrapara, Begum Rokeya Sarani, Mirpur, Dhaka-1216, Bangladesh.",
     timing: "Everyday except Sunday: 9:00 AM - 10:00 PM",
-    phone: "+880 1676 900442",
+    phone: "+880 1898-878815",
   },
 ];
 

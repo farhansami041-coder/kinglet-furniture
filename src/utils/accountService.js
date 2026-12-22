@@ -488,7 +488,7 @@ export async function apiGetPaymentConfig() {
   } catch {}
   return {
     codAdvanceBdt: 5000,
-    bkashMerchantNumber: "+8801676-900442",
+    bkashMerchantNumber: "+880 1898-878815",
     bankAccountDetails: "Kinglet Furniture & Interior",
     emiTenures: [3, 6, 9, 12],
     gatewayMode: "SANDBOX",

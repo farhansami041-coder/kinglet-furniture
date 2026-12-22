@@ -224,8 +224,7 @@ export default function ShowroomsPage() {
                 <span>
                   <strong>Hotlines: </strong>
                   <a href={`tel:${BRAND_INFO.hotlinePrimary}`} style={{ color: "#ec2226", fontWeight: "750", textDecoration: "none" }}>{BRAND_INFO.hotlinePrimary}</a>,{" "}
-                  <a href="tel:+8801707073414" style={{ color: "#334155", fontWeight: "600", textDecoration: "none" }}>+88-01707073414</a>,{" "}
-                  <a href="tel:01771776270" style={{ color: "#334155", fontWeight: "600", textDecoration: "none" }}>01771776270</a>
+                  <a href={`tel:${BRAND_INFO.hotlineSecondary}`} style={{ color: "#334155", fontWeight: "600", textDecoration: "none" }}>{BRAND_INFO.hotlineSecondary}</a>
                 </span>
               </div>
 
