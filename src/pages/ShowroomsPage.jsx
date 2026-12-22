@@ -314,36 +314,25 @@ export default function ShowroomsPage() {
           </div>
         </div>
 
-        {/* Full-Width Dynamic Interactive Google Map */}
-        <div
-          style={{
-            background: "#ffffff",
-            borderRadius: "16px",
-            border: "1px solid #e2e8f0",
-            overflow: "hidden",
-            boxShadow: "0 4px 20px rgba(0,0,0,0.06)",
-            marginBottom: "50px",
-          }}
-        >
+        {/* Clean Editorial Showroom Location Map */}
+        <div style={{ marginBottom: "50px" }}>
           <div
             style={{
-              padding: "16px 24px",
-              background: "#0f172a",
-              color: "#ffffff",
               display: "flex",
-              alignItems: "center",
+              alignItems: "flex-end",
               justifyContent: "space-between",
               flexWrap: "wrap",
               gap: "12px",
+              marginBottom: "14px",
             }}
           >
             <div>
-              <div style={{ fontSize: "11px", fontWeight: "750", color: "#ef4444", textTransform: "uppercase", letterSpacing: "0.8px", marginBottom: "2px" }}>
-                Interactive Live Google Map
-              </div>
-              <h2 style={{ fontSize: "18px", fontWeight: "800", margin: 0, display: "flex", alignItems: "center", gap: "8px" }}>
-                <MapPin size={18} color="#ec2226" /> Kinglet Furniture &amp; Interior — {currentAddress}
+              <h2 style={{ fontSize: "20px", fontWeight: "800", color: "#0f172a", margin: "0 0 4px" }}>
+                Showroom Location Map
               </h2>
+              <p style={{ fontSize: "13.5px", color: "#64748b", margin: 0 }}>
+                {currentAddress}
+              </p>
             </div>
             <a
               href={currentDirectMapUrl}
@@ -353,28 +342,39 @@ export default function ShowroomsPage() {
                 display: "inline-flex",
                 alignItems: "center",
                 gap: "6px",
-                padding: "9px 16px",
-                background: "#ec2226",
-                color: "#ffffff",
+                padding: "8px 14px",
+                background: "#ffffff",
+                color: "#0f172a",
+                border: "1px solid #cbd5e1",
                 borderRadius: "8px",
                 fontSize: "13px",
-                fontWeight: "750",
+                fontWeight: "650",
                 textDecoration: "none",
               }}
             >
-              <Navigation size={15} /> Open in Google Maps <ExternalLink size={13} />
+              <Navigation size={14} color="#ec2226" /> Open in Google Maps <ExternalLink size={12} color="#64748b" />
             </a>
           </div>
-          <iframe
-            src={currentMapEmbedUrl}
-            title="Kinglet Furniture & Interior Official Showroom Map"
-            width="100%"
-            height="450"
-            style={{ border: 0, display: "block" }}
-            allowFullScreen=""
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
+          <div
+            style={{
+              background: "#ffffff",
+              borderRadius: "12px",
+              border: "1px solid #e2e8f0",
+              overflow: "hidden",
+              boxShadow: "0 2px 12px rgba(15, 23, 42, 0.05)",
+            }}
+          >
+            <iframe
+              src={currentMapEmbedUrl}
+              title="Kinglet Furniture & Interior Official Showroom Map"
+              width="100%"
+              height="450"
+              style={{ border: 0, display: "block" }}
+              allowFullScreen=""
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
         </div>
 
         {/* VIP Appointment Form */}

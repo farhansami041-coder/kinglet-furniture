@@ -395,32 +395,29 @@ export default function KingletFooterClone() {
         </div>
       </div>
 
-      {/* 2B. Dynamic Interactive Google Map Section */}
-      <div className="container" style={{ maxWidth: "1440px", padding: "0 24px 36px" }}>
+      {/* 2B. Clean Architectural Showroom Map */}
+      <div className="container" style={{ maxWidth: "1440px", padding: "0 24px 32px" }}>
         <div
           style={{
-            borderRadius: "14px",
-            overflow: "hidden",
-            border: "1px solid #e2e8f0",
-            background: "#ffffff",
-            boxShadow: "0 6px 20px rgba(15, 23, 42, 0.06)",
+            borderTop: "1px solid #e2e8f0",
+            paddingTop: "24px",
           }}
         >
           <div
             style={{
-              padding: "12px 18px",
-              background: "#0f172a",
-              color: "#ffffff",
               display: "flex",
-              alignItems: "center",
+              alignItems: "baseline",
               justifyContent: "space-between",
               flexWrap: "wrap",
-              gap: "10px",
+              gap: "8px",
+              marginBottom: "12px",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", fontWeight: 700 }}>
-              <MapPin size={16} color="#ec2226" />
-              <span>Kinglet Furniture &amp; Interior — {currentAddress}</span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "13px", fontWeight: 700, color: "#0f172a" }}>
+              <MapPin size={15} color="#ec2226" />
+              <span>Visit Our Flagship Showroom</span>
+              <span style={{ color: "#94a3b8", fontWeight: 400 }}>—</span>
+              <span style={{ color: "#475569", fontWeight: 500 }}>{currentAddress}</span>
             </div>
             <a
               href={currentDirectMapUrl}
@@ -429,30 +426,36 @@ export default function KingletFooterClone() {
               style={{
                 display: "inline-flex",
                 alignItems: "center",
-                gap: "6px",
-                padding: "5px 12px",
-                background: "#ec2226",
-                color: "#ffffff",
-                borderRadius: "6px",
-                fontSize: "12px",
-                fontWeight: 700,
+                gap: "4px",
+                fontSize: "12.5px",
+                fontWeight: 600,
+                color: "#ec2226",
                 textDecoration: "none",
               }}
             >
-              <span>Open Directions in Google Maps</span>
+              <span>View larger map</span>
               <ExternalLink size={12} />
             </a>
           </div>
-          <iframe
-            src={currentMapEmbedUrl}
-            title="Kinglet Furniture & Interior Showroom Interactive Map"
-            width="100%"
-            height="240"
-            style={{ border: 0, display: "block" }}
-            allowFullScreen=""
-            loading="lazy"
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
+          <div
+            style={{
+              borderRadius: "10px",
+              overflow: "hidden",
+              border: "1px solid #e2e8f0",
+              background: "#f8fafc",
+            }}
+          >
+            <iframe
+              src={currentMapEmbedUrl}
+              title="Kinglet Furniture & Interior Showroom Location"
+              width="100%"
+              height="240"
+              style={{ border: 0, display: "block" }}
+              allowFullScreen=""
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          </div>
         </div>
       </div>
 
