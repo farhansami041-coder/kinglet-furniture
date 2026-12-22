@@ -121,7 +121,7 @@ export function GeneralSettingsTab({ settings, onSave, saving }) {
     footer_phone: getSettingValue(
       settings,
       "footer_phone",
-      getSettingValue(settings, "primary_phone", "+880 1898-878815, +880 1898-878816, 01676900442")
+      getSettingValue(settings, "primary_phone", "+880 1898-878815, +880 1898-878816")
     ),
     footer_email: getSettingValue(
       settings,

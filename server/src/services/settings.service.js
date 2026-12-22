@@ -144,7 +144,7 @@ export const DEFAULT_SYSTEM_SETTINGS = [
   },
   {
     key: "footer_phone",
-    value: "+880 1898-878815, +880 1898-878816, 01676900442",
+    value: "+880 1898-878815, +880 1898-878816",
     group: "footer",
     description: "Store phone numbers displayed in the footer and contact sections",
   },

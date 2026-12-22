@@ -25,6 +25,7 @@ export default function KingletFooterClone() {
   });
 
   useEffect(() => {
+    let isMounted = true;
     const handleSettingsUpdate = (e) => {
       if (e?.detail) setSiteSettings(e.detail);
     };
@@ -37,7 +38,21 @@ export default function KingletFooterClone() {
     };
     window.addEventListener("kinglet_settings_updated", handleSettingsUpdate);
     window.addEventListener("storage", handleStorage);
+
+    fetch(`/api/v1/cms/settings?ts=${Date.now()}`, { cache: "no-store" })
+      .then((res) => res.json())
+      .then((json) => {
+        if (isMounted && json?.success && json?.data) {
+          setSiteSettings(json.data);
+          try {
+            localStorage.setItem("kinglet_site_settings", JSON.stringify(json.data));
+          } catch {}
+        }
+      })
+      .catch(() => null);
+
     return () => {
+      isMounted = false;
       window.removeEventListener("kinglet_settings_updated", handleSettingsUpdate);
       window.removeEventListener("storage", handleStorage);
     };
