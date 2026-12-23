@@ -392,6 +392,10 @@ export default function CheckoutPage({ cartItems, onClearCart }) {
           id: createdOrder.id,
         });
 
+        try {
+          sessionStorage.setItem(`kinglet_order_phone_${trackingCode}`, formData.phone.trim());
+        } catch {}
+
         if (onClearCart) onClearCart();
 
         // 3. Initiate payment gateway for Full Online Payment OR COD Security Advance (unless manual TrxID already submitted)

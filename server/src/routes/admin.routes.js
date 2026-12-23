@@ -2105,24 +2105,41 @@ router.put("/settings", requireRole(["SUPER_ADMIN"]), async (req, res, next) => 
     }
 
     for (const item of entries) {
+      if (!/^[a-zA-Z0-9_.-]{1,64}$/.test(String(item.key))) {
+        return sendError(res, `Invalid setting key format: ${item.key}`, 400);
+      }
       if (SECRET_SETTING_KEYS.has(item.key) && item.value === "••••••••") {
         continue;
       }
+      const sanitizedValue =
+        item.key === "custom_css"
+          ? String(item.value || "").replace(/<\/?\s*script[^>]*>/gi, "").replace(/expression\s*\(/gi, "").replace(/javascript\s*:/gi, "")
+          : item.value;
       await prisma.websiteSetting.upsert({
         where: { key: item.key },
         update: {
-          value: item.value,
+          value: sanitizedValue,
           group: item.group ?? undefined,
           description: item.description ?? undefined,
         },
         create: {
           key: item.key,
-          value: item.value,
+          value: sanitizedValue,
           group: item.group || "general",
           description: item.description || null,
         },
       });
     }
+
+    await prisma.auditLog.create({
+      data: {
+        userId: req.user?.id || null,
+        action: "SITE_SETTINGS_UPDATED",
+        module: "settings",
+        targetId: "website_settings",
+        diffJson: JSON.stringify({ keys: entries.map((e) => e.key) }),
+      },
+    }).catch(() => {});
 
     cache.flush();
     return sendSuccess(res, { updatedCount: entries.length }, "Settings updated successfully!");
@@ -2742,7 +2759,7 @@ router.get("/backup/export", requireRole(["SUPER_ADMIN"]), async (req, res, next
  * POST /api/v1/admin/backup/restore
  * Idempotent configuration & catalog metadata restore with dryRun preview support
  */
-router.post("/backup/restore", requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
+router.post("/backup/restore", express.json({ limit: "25mb" }), requireRole(["SUPER_ADMIN"]), async (req, res, next) => {
   try {
     const schema = z.object({
       dryRun: z.boolean().optional().default(false),

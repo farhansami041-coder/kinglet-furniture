@@ -2,6 +2,7 @@ import express from "express";
 import { z } from "zod";
 import prisma from "../db/prisma.js";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
+import { orderLookupLimiter } from "../middleware/rateLimiter.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { orderInventoryService, STATUS_STEP_MAP } from "../services/orderInventory.service.js";
 import { settingsService } from "../services/settings.service.js";
@@ -47,6 +48,88 @@ const STATUS_LABELS = {
 
 function normPhoneTail(phone) {
   return String(phone || "").replace(/\D/g, "").slice(-10);
+}
+
+const ADMIN_TRACK_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER", "DISPATCH_OFFICER", "STAFF"]);
+
+function isOrderViewerAuthorized(order, req, inputPhone) {
+  if (!order) return false;
+  const user = req?.user;
+  if (user) {
+    if (
+      ADMIN_TRACK_ROLES.has(user.role) ||
+      (Array.isArray(user.roles) && user.roles.some((r) => ADMIN_TRACK_ROLES.has(r)))
+    ) {
+      return true;
+    }
+    if (order.customer?.userId && order.customer.userId === user.id) return true;
+    if (normPhoneTail(user.phone).length === 10 && normPhoneTail(user.phone) === normPhoneTail(order.customerPhone)) {
+      return true;
+    }
+  }
+  const qTail = normPhoneTail(inputPhone);
+  return qTail.length === 10 && qTail === normPhoneTail(order.customerPhone);
+}
+
+function buildPublicTrackingSummary(order) {
+  const isCancelled = order.orderStatus === "CANCELLED";
+  const isFailed = order.orderStatus === "FAILED";
+  const isOnHold = order.orderStatus === "ON_HOLD";
+  const isStopped = isCancelled || isFailed;
+  const latestHistory = order.statusHistory?.[order.statusHistory.length - 1];
+  const mappedStep = STATUS_STEP_MAP[order.orderStatus];
+  const rawStep = mappedStep !== undefined ? mappedStep : Number(latestHistory?.stepIndex) || 1;
+  const currentStepIndex = isStopped ? 0 : Math.min(STEPS.length, Math.max(1, rawStep));
+
+  return {
+    isPublicSummary: true,
+    orderNumber: order.orderNumber,
+    date: order.createdAt.toLocaleDateString("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
+    createdAt: order.createdAt,
+    updatedAt: order.updatedAt,
+    orderStatus: order.orderStatus,
+    statusLabel: STATUS_LABELS[order.orderStatus] || order.orderStatus.replace(/_/g, " "),
+    paymentStatus: order.paymentStatus,
+    paymentMethod: order.paymentMethod,
+    courierName: order.courierName || null,
+    estimatedDeliveryDate: order.estimatedDeliveryDate || null,
+    deliveredAt: order.deliveredAt || null,
+    currentStepIndex,
+    isCancelled,
+    isFailed,
+    isOnHold,
+    steps: STEPS.map((s) => {
+      const matchingLog = [...(order.statusHistory || [])]
+        .reverse()
+        .find((h) => (STATUS_STEP_MAP[h.status] ?? Number(h.stepIndex)) === s.id);
+      const effectiveTimestamp = matchingLog?.createdAt || (s.id === 1 ? order.createdAt : null);
+      return {
+        ...s,
+        title: s.name,
+        completed: isStopped ? false : s.id < currentStepIndex || (s.id === STEPS.length && order.orderStatus === "DELIVERED"),
+        current: isStopped ? false : s.id === currentStepIndex && order.orderStatus !== "DELIVERED",
+        date: effectiveTimestamp
+          ? new Date(effectiveTimestamp).toLocaleString("en-GB", {
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : isCancelled
+          ? "Cancelled"
+          : isFailed
+          ? "Failed"
+          : s.id <= currentStepIndex
+          ? "Completed"
+          : "Pending",
+      };
+    }),
+    items: [],
+  };
 }
 
 function buildTrackingPayload(order, codAdvanceConfigBdt, { unmaskPhone = false } = {}) {
@@ -352,7 +435,7 @@ router.post("/", optionalAuth, async (req, res, next) => {
  * GET /api/v1/orders/track/:code
  * Public 7-step timeline tracking with flexible query (Order Number, Invoice Code, Phone)
  */
-router.get("/track/:code", async (req, res, next) => {
+router.get("/track/:code", orderLookupLimiter, optionalAuth, async (req, res, next) => {
   try {
     const { code } = req.params;
     const cleanCode = (code || "").trim();
@@ -372,6 +455,7 @@ router.get("/track/:code", async (req, res, next) => {
       },
       orderBy: { createdAt: "desc" },
       include: {
+        customer: { select: { userId: true } },
         items: {
           include: {
             product: {
@@ -400,8 +484,11 @@ router.get("/track/:code", async (req, res, next) => {
 
     // Always serve fresh real-time milestone updates
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    if (!isOrderViewerAuthorized(order, req, req.query.phone)) {
+      return sendSuccess(res, buildPublicTrackingSummary(order));
+    }
     const codAdvanceConfigBdt = await settingsService.getCodSecurityAdvanceBdt();
-    return sendSuccess(res, buildTrackingPayload(order, codAdvanceConfigBdt));
+    return sendSuccess(res, buildTrackingPayload(order, codAdvanceConfigBdt, { unmaskPhone: true }));
   } catch (err) {
     next(err);
   }
@@ -411,7 +498,7 @@ router.get("/track/:code", async (req, res, next) => {
  * POST /api/v1/orders/guest-lookup
  * Secure guest order lookup requiring BOTH exact Order Number/Invoice AND verified phone number
  */
-router.post("/guest-lookup", async (req, res, next) => {
+router.post("/guest-lookup", orderLookupLimiter, async (req, res, next) => {
   try {
     const { orderNumber, phone } = req.body || {};
     const cleanNum = String(orderNumber || "").trim();
@@ -585,7 +672,7 @@ router.get("/my-orders", requireAuth, async (req, res, next) => {
  * GET /api/v1/orders/:orderId/tracking
  * Real-time tracking by Order ID or Order Number
  */
-router.get("/:orderId/tracking", optionalAuth, async (req, res, next) => {
+router.get("/:orderId/tracking", orderLookupLimiter, optionalAuth, async (req, res, next) => {
   try {
     const { orderId } = req.params;
     const order = await prisma.order.findFirst({
@@ -593,6 +680,7 @@ router.get("/:orderId/tracking", optionalAuth, async (req, res, next) => {
         OR: [{ id: orderId }, { orderNumber: orderId }, { invoiceCode: orderId }],
       },
       include: {
+        customer: { select: { userId: true } },
         items: {
           include: {
             product: {
@@ -608,8 +696,11 @@ router.get("/:orderId/tracking", optionalAuth, async (req, res, next) => {
       },
     });
     if (!order) return sendError(res, "Order not found", 404);
+    if (!isOrderViewerAuthorized(order, req, req.query.phone)) {
+      return sendSuccess(res, buildPublicTrackingSummary(order));
+    }
     const codAdvanceConfigBdt = await settingsService.getCodSecurityAdvanceBdt();
-    return sendSuccess(res, buildTrackingPayload(order, codAdvanceConfigBdt));
+    return sendSuccess(res, buildTrackingPayload(order, codAdvanceConfigBdt, { unmaskPhone: true }));
   } catch (err) {
     next(err);
   }
@@ -619,7 +710,7 @@ router.get("/:orderId/tracking", optionalAuth, async (req, res, next) => {
  * POST /api/v1/orders/:orderId/cancel
  * Customer self-cancellation for eligible early-stage orders
  */
-router.post("/:orderId/cancel", optionalAuth, async (req, res, next) => {
+router.post("/:orderId/cancel", orderLookupLimiter, optionalAuth, async (req, res, next) => {
   try {
     const { orderId } = req.params;
     const { reason, phone } = req.body || {};

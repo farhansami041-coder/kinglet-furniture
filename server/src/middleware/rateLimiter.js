@@ -91,3 +91,37 @@ export const reviewRateLimiter = rateLimit({
   },
 });
 
+/**
+ * 6. Strict Sensitive Auth Action Limiter (Login, OTP, Forgot/Reset Password)
+ * 12 attempts per 15 minutes per IP
+ */
+export const strictAuthActionLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 12,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: isTestOrBypass,
+  message: {
+    success: false,
+    message: "Too many authentication attempts. Please wait 15 minutes before trying again.",
+    timestamp: new Date().toISOString(),
+  },
+});
+
+/**
+ * 7. Order Lookup & Payment Status Anti-Enumeration Limiter
+ * 30 lookups per 15 minutes per IP
+ */
+export const orderLookupLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: isTestOrBypass,
+  message: {
+    success: false,
+    message: "Too many order lookup requests. Please wait a few minutes before retrying.",
+    timestamp: new Date().toISOString(),
+  },
+});
+

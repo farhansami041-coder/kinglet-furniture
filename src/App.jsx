@@ -162,18 +162,24 @@ function AppInner() {
     }
   }, [siteSettings?.home_page_title, siteSettings?.site_title, siteSettings?.title, isAdmin]);
 
-  // Synchronize dynamic Custom CSS from Admin Panel
+  // Synchronize sanitized Custom CSS from Admin Panel
   useEffect(() => {
     let styleEl = document.getElementById("kinglet-custom-css");
     if (siteSettings?.custom_css) {
+      const safeCss = String(siteSettings.custom_css)
+        .replace(/<\/?\s*style[^>]*>/gi, "")
+        .replace(/<\/?\s*script[^>]*>/gi, "")
+        .replace(/expression\s*\(/gi, "")
+        .replace(/javascript\s*:/gi, "")
+        .replace(/@import\b/gi, "");
       if (!styleEl) {
         styleEl = document.createElement("style");
         styleEl.id = "kinglet-custom-css";
         document.head.appendChild(styleEl);
       }
-      styleEl.innerHTML = siteSettings.custom_css;
+      styleEl.textContent = safeCss;
     } else if (styleEl) {
-      styleEl.innerHTML = "";
+      styleEl.textContent = "";
     }
   }, [siteSettings?.custom_css]);
 
@@ -287,23 +293,24 @@ function AppInner() {
           }
         }
 
-        // 2. Google Analytics 4 (GA4) Global Site Tag
+        // 2. Google Analytics 4 (GA4) Global Site Tag (strict GA/GTM/UA ID validation)
         if (google_analytics_id && typeof google_analytics_id === "string") {
           const gaId = google_analytics_id.trim();
-          if (gaId && !document.getElementById("kinglet-ga4-script")) {
+          const isValidGaId = /^(G|UA|GTM|AW)-[A-Z0-9-]+$/i.test(gaId);
+          if (isValidGaId && !document.getElementById("kinglet-ga4-script")) {
             const gaScript = document.createElement("script");
             gaScript.id = "kinglet-ga4-script";
             gaScript.async = true;
-            gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+            gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
             document.head.appendChild(gaScript);
 
             const inlineScript = document.createElement("script");
             inlineScript.id = "kinglet-ga4-inline";
-            inlineScript.innerHTML = `
+            inlineScript.textContent = `
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
               gtag('js', new Date());
-              gtag('config', '${gaId}', { send_page_view: true });
+              gtag('config', ${JSON.stringify(gaId)}, { send_page_view: true });
             `;
             document.head.appendChild(inlineScript);
           }

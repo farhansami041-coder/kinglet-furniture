@@ -37,16 +37,53 @@ import {
 } from "./middleware/rateLimiter.js";
 
 const app = express();
+app.disable("x-powered-by");
 
 // Trust single Nginx/Cloudflare reverse proxy hop so req.ip reflects real client IP
 app.set("trust proxy", 1);
 
-// Security Headers via Helmet
+// Strict Security Headers & Content Security Policy via Helmet
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },
     crossOriginEmbedderPolicy: false,
-    contentSecurityPolicy: false,
+    frameguard: { action: "sameorigin" },
+    referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+    strictTransportSecurity:
+      process.env.NODE_ENV === "production"
+        ? { maxAge: 31536000, includeSubDomains: true }
+        : false,
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: [
+          "'self'",
+          "'unsafe-inline'",
+          "https://www.googletagmanager.com",
+          "https://www.google-analytics.com",
+        ],
+        styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+        fontSrc: ["'self'", "data:", "https://fonts.gstatic.com"],
+        imgSrc: ["'self'", "data:", "blob:", "https:"],
+        mediaSrc: ["'self'", "data:", "blob:", "https:"],
+        frameSrc: ["'self'", "https://www.google.com", "https://maps.google.com"],
+        connectSrc: [
+          "'self'",
+          "https://www.google-analytics.com",
+          "https://region1.google-analytics.com",
+          "https://sandbox.sslcommerz.com",
+          "https://securepay.sslcommerz.com",
+        ],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'self'"],
+        formAction: [
+          "'self'",
+          "https://sandbox.sslcommerz.com",
+          "https://securepay.sslcommerz.com",
+        ],
+      },
+    },
   })
 );
 
@@ -81,8 +118,12 @@ app.use(
 // Global API rate limiting
 app.use("/api", generalApiLimiter);
 
-app.use(express.json({ limit: "15mb" }));
-app.use(express.urlencoded({ extended: true, limit: "15mb" }));
+// Tighter 2MB global JSON/urlencoded limit (backup restore overrides with route-specific 25MB limit)
+app.use((req, res, next) => {
+  if (req.path === "/api/v1/admin/backup/restore") return next();
+  return express.json({ limit: "2mb" })(req, res, next);
+});
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
 
 // Persistent Object Storage Static Asset Serving with 1-Year Cache
 app.use(

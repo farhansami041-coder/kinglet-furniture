@@ -8,7 +8,7 @@ import {
 import KingletSEO from "../components/Common/KingletSEO";
 import KingletPrintableInvoiceModal from "../components/Finance/KingletPrintableInvoiceModal";
 import { BRAND_INFO } from "../data/kingletData";
-import { getAllOrders, apiGetPaymentConfig, apiSubmitManualTransaction } from "../utils/accountService";
+import { getAllOrders, getCurrentUser, getCustomerToken, apiGetPaymentConfig, apiSubmitManualTransaction } from "../utils/accountService";
 
 const PRODUCTION_STEPS = [
   { step: 1, title: "Order Placed", desc: "Your order has been placed & recorded in our system" },
@@ -37,10 +37,28 @@ export default function OrderConfirmationPage() {
   const [submittingTrx, setSubmittingTrx] = useState(false);
   const [trxMessage, setTrxMessage] = useState(null);
 
+  const resolveKnownOrderPhone = () => {
+    try {
+      const fromSession = sessionStorage.getItem(`kinglet_order_phone_${orderNumber}`);
+      if (fromSession) return fromSession;
+    } catch {}
+    const userPhone = getCurrentUser()?.phone;
+    if (userPhone) return userPhone;
+    const localOrders = getAllOrders();
+    const match = localOrders.find(
+      (o) => o.trackingCode === orderNumber || o.invoice === orderNumber || o.id === orderNumber
+    );
+    return match?.customerPhone || match?.phone || "";
+  };
+
   // Fetch verified order details from backend API
   const refreshOrder = async () => {
     try {
-      const res = await fetch(`/api/v1/orders/track/${encodeURIComponent(orderNumber)}?t=${Date.now()}`);
+      const knownPhone = resolveKnownOrderPhone();
+      const token = getCustomerToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const phoneParam = knownPhone ? `&phone=${encodeURIComponent(knownPhone)}` : "";
+      const res = await fetch(`/api/v1/orders/track/${encodeURIComponent(orderNumber)}?t=${Date.now()}${phoneParam}`, { headers });
       const json = await res.json();
       if (json.success && json.data) {
         setOrder(json.data);
@@ -62,7 +80,22 @@ export default function OrderConfirmationPage() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`/api/v1/orders/track/${encodeURIComponent(orderNumber)}?t=${Date.now()}`);
+        let knownPhone = "";
+        try {
+          knownPhone = sessionStorage.getItem(`kinglet_order_phone_${orderNumber}`) || "";
+        } catch {}
+        if (!knownPhone) knownPhone = getCurrentUser()?.phone || "";
+        if (!knownPhone) {
+          const localOrders = getAllOrders();
+          const match = localOrders.find(
+            (o) => o.trackingCode === orderNumber || o.invoice === orderNumber || o.id === orderNumber
+          );
+          knownPhone = match?.customerPhone || match?.phone || "";
+        }
+        const token = getCustomerToken();
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const phoneParam = knownPhone ? `&phone=${encodeURIComponent(knownPhone)}` : "";
+        const res = await fetch(`/api/v1/orders/track/${encodeURIComponent(orderNumber)}?t=${Date.now()}${phoneParam}`, { headers });
         const json = await res.json();
 
         if (json.success && json.data) {
@@ -112,8 +145,10 @@ export default function OrderConfirmationPage() {
     setSubmittingTrx(true);
     setTrxMessage(null);
     try {
+      const knownPhone = resolveKnownOrderPhone();
       await apiSubmitManualTransaction({
         orderNumber: order?.orderNumber || orderNumber,
+        phone: knownPhone || undefined,
         channel: manualChannel,
         trxId: manualTrx.trim(),
       });

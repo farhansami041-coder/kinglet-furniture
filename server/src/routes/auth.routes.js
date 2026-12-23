@@ -5,6 +5,7 @@ import jwt from "jsonwebtoken";
 import { z } from "zod";
 import prisma from "../db/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
+import { strictAuthActionLimiter } from "../middleware/rateLimiter.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { notificationService } from "../services/notification.service.js";
 import { smsService } from "../services/sms.service.js";
@@ -67,7 +68,7 @@ const registerSchema = z
   .object({
     fullName: z.string().min(2, "Full name must be at least 2 characters"),
     phone: z.string().min(8, "Valid phone number is required"),
-    password: z.string().min(6, "Password must be at least 6 characters"),
+    password: z.string().min(8, "Password must be at least 8 characters"),
     email: z.string().email("Invalid email address").optional().or(z.literal("")).nullable(),
     address: z.string().optional().nullable(),
     division: z.string().optional().nullable(),
@@ -247,7 +248,7 @@ router.post("/register", async (req, res, next) => {
 /**
  * POST /api/v1/auth/login
  */
-router.post("/login", async (req, res, next) => {
+router.post("/login", strictAuthActionLimiter, async (req, res, next) => {
   try {
     const { phone, password } = loginSchema.parse(req.body);
     const cleanPhone = phone.trim().replace(/[-\s]/g, "");
@@ -277,6 +278,28 @@ router.post("/login", async (req, res, next) => {
         customer: true,
       },
     });
+
+    // Account-level brute-force lockout protection across rotating IPs (8 failures in 15 mins)
+    const lockoutWindowStart = new Date(Date.now() - 15 * 60 * 1000);
+    const recentFailures = await prisma.loginHistory.count({
+      where: {
+        success: false,
+        createdAt: { gte: lockoutWindowStart },
+        OR: [
+          ...phoneVariants.map((p) => ({ identifier: p })),
+          { identifier: cleanPhone },
+          ...(user ? [{ userId: user.id }] : []),
+        ],
+      },
+    });
+
+    if (recentFailures >= 8) {
+      return sendError(
+        res,
+        "Account temporarily locked due to repeated failed login attempts. Please wait 15 minutes or reset your password.",
+        429
+      );
+    }
 
     if (!user) {
       await prisma.loginHistory.create({
@@ -502,7 +525,7 @@ router.post("/addresses", requireAuth, async (req, res, next) => {
  * POST /api/v1/auth/forgot-password
  * Initiates password reset by issuing secure token and dispatching notification
  */
-router.post("/forgot-password", async (req, res, next) => {
+router.post("/forgot-password", strictAuthActionLimiter, async (req, res, next) => {
   try {
     const schema = z.object({
       phone: z.string().optional(),
@@ -558,12 +581,12 @@ router.post("/forgot-password", async (req, res, next) => {
  * POST /api/v1/auth/reset-password
  * Completes password reset with token verification and bcrypt hashing
  */
-router.post("/reset-password", async (req, res, next) => {
+router.post("/reset-password", strictAuthActionLimiter, async (req, res, next) => {
   try {
     const schema = z.object({
       phone: z.string().optional(),
       token: z.string().min(6, "Reset token is required"),
-      newPassword: z.string().min(6, "New password must be at least 6 characters"),
+      newPassword: z.string().min(8, "New password must be at least 8 characters"),
     });
 
     const { phone, token, newPassword } = schema.parse(req.body);
@@ -729,7 +752,7 @@ router.post("/logout", async (req, res, next) => {
  * POST /api/v1/auth/otp/request
  * Generate 6-digit phone verification OTP, store SHA-256 hash, dispatch via SMS
  */
-router.post("/otp/request", async (req, res, next) => {
+router.post("/otp/request", strictAuthActionLimiter, async (req, res, next) => {
   try {
     const { phone } = z.object({ phone: z.string().min(8, "Valid phone number required") }).parse(req.body);
     const formattedPhone = normalizeBdPhone(phone);
@@ -772,7 +795,7 @@ router.post("/otp/request", async (req, res, next) => {
  * POST /api/v1/auth/otp/verify
  * Verify 6-digit OTP code, mark account verified, and optionally issue auth tokens
  */
-router.post("/otp/verify", async (req, res, next) => {
+router.post("/otp/verify", strictAuthActionLimiter, async (req, res, next) => {
   try {
     const schema = z.object({
       phone: z.string().min(8),

@@ -272,7 +272,13 @@ router.post(
     try {
       const redirectSchema = z.object({
         sourcePath: z.string().min(1, "Source path is required"),
-        targetPath: z.string().min(1, "Target path is required"),
+        targetPath: z
+          .string()
+          .min(1, "Target path is required")
+          .refine(
+            (val) => /^\/(?!\/)/.test(val) || /^https?:\/\//i.test(val),
+            "Redirect target must be a safe relative path (/...) or http(s) URL."
+          ),
         statusCode: z.number().int().default(301),
         notes: z.string().optional().nullable(),
       });

@@ -24,7 +24,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { BRAND_INFO } from "../data/kingletData";
-import { getOrderByTrackingCode } from "../utils/accountService";
+import { getOrderByTrackingCode, getCurrentUser, getCustomerToken } from "../utils/accountService";
 import KingletSEO from "../components/Common/KingletSEO";
 import KingletPrintableInvoiceModal from "../components/Finance/KingletPrintableInvoiceModal";
 
@@ -55,8 +55,21 @@ export default function TrackOrderPage() {
     setFetchError(null);
 
     try {
-      const res = await fetch(`/api/v1/orders/track/${encodeURIComponent(code)}?t=${Date.now()}`, {
+      let knownPhone = "";
+      try {
+        knownPhone = sessionStorage.getItem(`kinglet_order_phone_${code}`) || "";
+      } catch {}
+      if (!knownPhone) knownPhone = getCurrentUser()?.phone || "";
+      if (!knownPhone) {
+        const localMatch = getOrderByTrackingCode(code);
+        knownPhone = localMatch?.customerPhone || localMatch?.phone || "";
+      }
+      const token = getCustomerToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const phoneParam = knownPhone ? `&phone=${encodeURIComponent(knownPhone)}` : "";
+      const res = await fetch(`/api/v1/orders/track/${encodeURIComponent(code)}?t=${Date.now()}${phoneParam}`, {
         cache: "no-store",
+        headers,
       });
       const json = await res.json();
 

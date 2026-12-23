@@ -235,9 +235,12 @@ export class PaymentService {
       } catch (err) {
         console.error("SSLCommerz Validation API error:", err);
       }
-    } else {
-      // In sandbox simulation, verify that val_id was issued for this transaction
-      if (val_id && (val_id.startsWith("SIM-") || val_id.startsWith("VAL-") || val_id.startsWith("SSL-"))) {
+    } else if (process.env.NODE_ENV !== "production" && PaymentService.isSimulationMode()) {
+      // Sandbox-only mode: strictly require an existing PENDING SSLCOMMERZ transaction initiated by server
+      const hasPendingGatewayInit = (order.payments || []).some(
+        (p) => p.transactionRef === tran_id && p.gateway === "SSLCOMMERZ" && p.status === "PENDING"
+      );
+      if (hasPendingGatewayInit && val_id && val_id.startsWith("SIM-")) {
         isValid = true;
         bankTrxId = val_id;
       }

@@ -5,8 +5,31 @@ import { paymentService } from "../services/payment.service.js";
 import { settingsService } from "../services/settings.service.js";
 import { sendSuccess, sendError } from "../utils/response.js";
 import { optionalAuth } from "../middleware/auth.js";
+import { orderLookupLimiter } from "../middleware/rateLimiter.js";
 
 const router = express.Router();
+
+const ADMIN_ROLES = new Set(["SUPER_ADMIN", "ADMIN", "STORE_MANAGER", "DISPATCH_OFFICER", "STAFF"]);
+
+function normPhoneTail(val) {
+  return String(val || "").replace(/\D/g, "").slice(-10);
+}
+
+function isOrderAuthorized(order, req, inputPhone) {
+  if (!order) return false;
+  const user = req.user;
+  if (user) {
+    if (ADMIN_ROLES.has(user.role) || (Array.isArray(user.roles) && user.roles.some((r) => ADMIN_ROLES.has(r)))) {
+      return true;
+    }
+    if (order.customer?.userId && order.customer.userId === user.id) return true;
+    if (normPhoneTail(user.phone).length === 10 && normPhoneTail(user.phone) === normPhoneTail(order.customerPhone)) {
+      return true;
+    }
+  }
+  const qTail = normPhoneTail(inputPhone);
+  return qTail.length === 10 && qTail === normPhoneTail(order.customerPhone);
+}
 
 const ALLOWED_REDIRECT_ORIGINS = [
   process.env.CLIENT_ORIGIN,
@@ -227,11 +250,12 @@ router.post("/verify", optionalAuth, async (req, res, next) => {
  * POST /api/v1/payments/submit-transaction
  * Submit manual bKash / Bank / Nagad / EMI TrxID for admin verification
  */
-router.post("/submit-transaction", optionalAuth, async (req, res, next) => {
+router.post("/submit-transaction", orderLookupLimiter, optionalAuth, async (req, res, next) => {
   try {
     const schema = z.object({
       orderNumber: z.string().optional(),
       orderId: z.string().optional(),
+      phone: z.string().optional(),
       channel: z.string().min(2).default("BKASH"),
       trxId: z.string().min(4, "Transaction ID must be at least 4 characters"),
       senderAccount: z.string().optional(),
@@ -243,6 +267,29 @@ router.post("/submit-transaction", optionalAuth, async (req, res, next) => {
     if (!parsed.orderNumber && !parsed.orderId) {
       return sendError(res, "orderNumber or orderId is required", 400);
     }
+
+    const targetOrder = await prisma.order.findFirst({
+      where: {
+        OR: [
+          ...(parsed.orderId ? [{ id: parsed.orderId }] : []),
+          ...(parsed.orderNumber ? [{ orderNumber: parsed.orderNumber }, { invoiceCode: parsed.orderNumber }] : []),
+        ],
+      },
+      include: { customer: { select: { userId: true } } },
+    });
+
+    if (!targetOrder) {
+      return sendError(res, "Order not found.", 404);
+    }
+
+    if (!isOrderAuthorized(targetOrder, req, parsed.phone || parsed.senderAccount)) {
+      return sendError(
+        res,
+        "Order ownership verification required. Please provide the registered mobile number or sign in.",
+        req.user ? 403 : 401
+      );
+    }
+
     const result = await paymentService.submitManualTransaction(parsed);
     return sendSuccess(
       res,
@@ -257,9 +304,9 @@ router.post("/submit-transaction", optionalAuth, async (req, res, next) => {
 
 /**
  * GET /api/v1/payments/status/:orderNumber
- * Public endpoint to fetch verified payment status
+ * Payment status endpoint (PII & TrxID details redacted unless owner/admin/phone-verified)
  */
-router.get("/status/:orderNumber", async (req, res, next) => {
+router.get("/status/:orderNumber", orderLookupLimiter, optionalAuth, async (req, res, next) => {
   try {
     const { orderNumber } = req.params;
     const order = await prisma.order.findFirst({
@@ -267,6 +314,8 @@ router.get("/status/:orderNumber", async (req, res, next) => {
         OR: [{ orderNumber }, { invoiceCode: orderNumber }],
       },
       select: {
+        customerPhone: true,
+        customer: { select: { userId: true } },
         orderNumber: true,
         invoiceCode: true,
         orderStatus: true,
@@ -299,7 +348,18 @@ router.get("/status/:orderNumber", async (req, res, next) => {
       return sendError(res, "Order not found", 404);
     }
 
-    return sendSuccess(res, order);
+    const authorized = isOrderAuthorized(order, req, req.query.phone);
+    if (!authorized) {
+      return sendSuccess(res, {
+        orderNumber: order.orderNumber,
+        orderStatus: order.orderStatus,
+        paymentStatus: order.paymentStatus,
+        paymentMethod: order.paymentMethod,
+      });
+    }
+
+    const { customerPhone: _p, customer: _c, ...safeOrder } = order;
+    return sendSuccess(res, safeOrder);
   } catch (err) {
     next(err);
   }
@@ -533,7 +593,7 @@ router.get("/simulate-sandbox-checkout", (req, res) => {
  * GET /api/v1/payments/:orderNumber
  * Alias to fetch payment details & transactions for an order
  */
-router.get("/:orderNumber", async (req, res, next) => {
+router.get("/:orderNumber", orderLookupLimiter, optionalAuth, async (req, res, next) => {
   try {
     const { orderNumber } = req.params;
     const order = await prisma.order.findFirst({
@@ -542,6 +602,8 @@ router.get("/:orderNumber", async (req, res, next) => {
       },
       select: {
         id: true,
+        customerPhone: true,
+        customer: { select: { userId: true } },
         orderNumber: true,
         invoiceCode: true,
         orderStatus: true,
@@ -569,7 +631,18 @@ router.get("/:orderNumber", async (req, res, next) => {
       },
     });
     if (!order) return sendError(res, "Order not found", 404);
-    return sendSuccess(res, order);
+
+    if (!isOrderAuthorized(order, req, req.query.phone)) {
+      return sendSuccess(res, {
+        orderNumber: order.orderNumber,
+        orderStatus: order.orderStatus,
+        paymentStatus: order.paymentStatus,
+        paymentMethod: order.paymentMethod,
+      });
+    }
+
+    const { customerPhone: _p, customer: _c, ...safeOrder } = order;
+    return sendSuccess(res, safeOrder);
   } catch (err) {
     next(err);
   }
