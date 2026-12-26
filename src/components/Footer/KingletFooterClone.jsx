@@ -108,9 +108,9 @@ export default function KingletFooterClone() {
                 <span className="live-beacon-dot" />
                 <span>Showroom Open</span>
               </div>
-              <div style={{ fontSize: "11px", color: "#64748b", marginTop: "6px", display: "flex", alignItems: "center", gap: "5px" }}>
-                <TrainFront size={13} color="#ec2226" />
-                <span>Beside Metro Rail</span>
+              <div style={{ fontSize: "11px", color: "#64748b", marginTop: "6px", display: "flex", alignItems: "center", gap: "5px", lineHeight: "1.35" }}>
+                <TrainFront size={13} color="#ec2226" style={{ flexShrink: 0 }} />
+                <span>Beside Metro Rail Pillar No. 302</span>
               </div>
             </div>
           </div>

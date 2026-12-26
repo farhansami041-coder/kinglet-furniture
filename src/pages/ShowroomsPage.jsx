@@ -190,7 +190,7 @@ export default function ShowroomsPage() {
               <div style={{ fontWeight: "750", color: "#38bdf8", marginBottom: "3px", display: "flex", alignItems: "center", gap: "6px" }}>
                 <TrainFront size={15} /> Metro Rail Landmark
               </div>
-              <div>Located right on Begum Rokeya Sarani beside West Shewrapara Metro Station. Rapid direct access via MRT Line 6!</div>
+              <div>Located right on Begum Rokeya Sarani beside Metro Rail Pillar No. 302 (West Shewrapara Metro Station). Rapid direct access via MRT Line 6!</div>
             </div>
           </div>
 

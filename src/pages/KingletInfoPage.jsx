@@ -894,7 +894,7 @@ export default function KingletInfoPage() {
                         Get Driving Directions
                       </h3>
                       <p style={{ fontSize: "13.5px", color: "#64748b", lineHeight: 1.5, margin: "0 0 20px" }}>
-                        Located on Begum Rokeya Sarani right by West Shewrapara, easily accessible via Metro Rail (Shewrapara Station).
+                        Located on Begum Rokeya Sarani right by West Shewrapara (Beside Metro Rail Pillar No. 302), easily accessible via Metro Rail (Shewrapara Station).
                       </p>
                     </div>
 
